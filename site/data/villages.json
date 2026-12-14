@@ -1,6 +1,5207 @@
 {
- "updated": "",
- "source": "2026 年新任里長名冊尚未公布。village_code 用內政部村里代碼（11 碼，例如 67000370016）",
- "note": "",
- "rows": []
+ "updated": "2026-12-14",
+ "source": "中選會選舉資料庫 115年村里長選舉當選人（db.cec.gov.tw），650 里。village_code 用內政部村里代碼（11 碼），已用內政部國土測繪中心座標查詢抽查核對",
+ "note": "六甲區七甲里里長姓名第三字為中選會缺字，暫以○代替，請向區公所確認後修正。里長任期 2026-12-25 起",
+ "rows": [
+  {
+   "village_code": "67000010001",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "忠政里",
+   "chief": "程崑藤",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010002",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "民權里",
+   "chief": "王獻德",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010003",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "三仙里",
+   "chief": "范二任",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010007",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "大宏里",
+   "chief": "蔡崇名",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010008",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "王公里",
+   "chief": "沈崑田",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010009",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "中營里",
+   "chief": "蔡牧謙",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010010",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "土庫里",
+   "chief": "林旭清",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010012",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "南興里",
+   "chief": "林玫伶",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010013",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "興業里",
+   "chief": "蔡利發",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010014",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "民生里",
+   "chief": "王佳慶",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010015",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "民榮里",
+   "chief": "黃新義",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010016",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "埤寮里",
+   "chief": "趙振興",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010017",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "護鎮里",
+   "chief": "陳添龍",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010018",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "太南里",
+   "chief": "吳慶義",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010019",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "太北里",
+   "chief": "洪進忠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010020",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "南紙里",
+   "chief": "王郁田",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010021",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "嘉芳里",
+   "chief": "吳正宇",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010025",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "五興里",
+   "chief": "郭茂松",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010026",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "姑爺里",
+   "chief": "王月順",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010027",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "新北里",
+   "chief": "黃宏勝",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010028",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "新南里",
+   "chief": "沈崑寶",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010029",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "新東里",
+   "chief": "盧素香",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000010030",
+   "city": "臺南市",
+   "town": "新營區",
+   "village": "永平里",
+   "chief": "黃彩月",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000020001",
+   "city": "臺南市",
+   "town": "鹽水區",
+   "village": "水秀里",
+   "chief": "顏秀盆",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000020008",
+   "city": "臺南市",
+   "town": "鹽水區",
+   "village": "橋南里",
+   "chief": "吳美香",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000020010",
+   "city": "臺南市",
+   "town": "鹽水區",
+   "village": "汫水里",
+   "chief": "顏瑞欽",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000020011",
+   "city": "臺南市",
+   "town": "鹽水區",
+   "village": "岸內里",
+   "chief": "陳盈利",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000020014",
+   "city": "臺南市",
+   "town": "鹽水區",
+   "village": "歡雅里",
+   "chief": "趙榮其",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000020026",
+   "city": "臺南市",
+   "town": "鹽水區",
+   "village": "津城里",
+   "chief": "柯永茂",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000020027",
+   "city": "臺南市",
+   "town": "鹽水區",
+   "village": "月港里",
+   "chief": "白春桐",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000020028",
+   "city": "臺南市",
+   "town": "鹽水區",
+   "village": "三明里",
+   "chief": "趙添成",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000020029",
+   "city": "臺南市",
+   "town": "鹽水區",
+   "village": "義中里",
+   "chief": "陳續賢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000020030",
+   "city": "臺南市",
+   "town": "鹽水區",
+   "village": "文昌里",
+   "chief": "郭美月",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000020031",
+   "city": "臺南市",
+   "town": "鹽水區",
+   "village": "竹林里",
+   "chief": "佘美卿",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000020032",
+   "city": "臺南市",
+   "town": "鹽水區",
+   "village": "三和里",
+   "chief": "王坤泉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000020033",
+   "city": "臺南市",
+   "town": "鹽水區",
+   "village": "坔頭港里",
+   "chief": "張碩晉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030001",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "白河里",
+   "chief": "沈美菊",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030002",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "永安里",
+   "chief": "林裕翔",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030003",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "外角里",
+   "chief": "盛偉崇",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030004",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "庄內里",
+   "chief": "張賜",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030005",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "秀祐里",
+   "chief": "胡峰誠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030006",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "河東里",
+   "chief": "劉朝仁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030007",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "虎山里",
+   "chief": "吳昕璨",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030008",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "大林里",
+   "chief": "吳豐君",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030009",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "崁頭里",
+   "chief": "陳惠君",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030010",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "六溪里",
+   "chief": "鐘春城",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030011",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "仙草里",
+   "chief": "詹宗梧",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030012",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "關嶺里",
+   "chief": "蔡宗羲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030014",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "大竹里",
+   "chief": "徐偉淞",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030018",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "竹門里",
+   "chief": "陳新店",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030019",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "崎內里",
+   "chief": "林志鴻",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030020",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "昇安里",
+   "chief": "張春美",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030021",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "汴頭里",
+   "chief": "李進財",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030022",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "內角里",
+   "chief": "黃志銘",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030025",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "詔豐里",
+   "chief": "曾中成",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030026",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "廣蓮里",
+   "chief": "包永松",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000030027",
+   "city": "臺南市",
+   "town": "白河區",
+   "village": "馬稠後里",
+   "chief": "黃文勇",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000040001",
+   "city": "臺南市",
+   "town": "柳營區",
+   "village": "士林里",
+   "chief": "林益充",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000040002",
+   "city": "臺南市",
+   "town": "柳營區",
+   "village": "光福里",
+   "chief": "郭宗矗",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000040003",
+   "city": "臺南市",
+   "town": "柳營區",
+   "village": "中埕里",
+   "chief": "王玉葉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000040004",
+   "city": "臺南市",
+   "town": "柳營區",
+   "village": "東昇里",
+   "chief": "歐吉昇",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000040005",
+   "city": "臺南市",
+   "town": "柳營區",
+   "village": "八翁里",
+   "chief": "林靜芳",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000040006",
+   "city": "臺南市",
+   "town": "柳營區",
+   "village": "人和里",
+   "chief": "施明朝",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000040007",
+   "city": "臺南市",
+   "town": "柳營區",
+   "village": "太康里",
+   "chief": "康書彰",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000040008",
+   "city": "臺南市",
+   "town": "柳營區",
+   "village": "重溪里",
+   "chief": "蔡明宏",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000040009",
+   "city": "臺南市",
+   "town": "柳營區",
+   "village": "篤農里",
+   "chief": "陳献堂",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000040010",
+   "city": "臺南市",
+   "town": "柳營區",
+   "village": "大農里",
+   "chief": "劉清源",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000040011",
+   "city": "臺南市",
+   "town": "柳營區",
+   "village": "神農里",
+   "chief": "蔡明燈",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000040012",
+   "city": "臺南市",
+   "town": "柳營區",
+   "village": "果毅里",
+   "chief": "張順士",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000040013",
+   "city": "臺南市",
+   "town": "柳營區",
+   "village": "旭山里",
+   "chief": "張文獻",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050001",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "後壁里",
+   "chief": "陳志成",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050002",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "侯伯里",
+   "chief": "廖俊斌",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050003",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "嘉苳里",
+   "chief": "林基成",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050004",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "土溝里",
+   "chief": "林木己",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050010",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "竹新里",
+   "chief": "蔡宗哲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050011",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "新東里",
+   "chief": "徐育新",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050012",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "頂安里",
+   "chief": "林丁和",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050013",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "長安里",
+   "chief": "王博鴻",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050014",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "福安里",
+   "chief": "林琨邦",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050018",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "菁寮里",
+   "chief": "黃重仁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050019",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "新嘉里",
+   "chief": "李崑木",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050022",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "長短樹里",
+   "chief": "黃麗盆",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050023",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "上茄苳里",
+   "chief": "黃崑茂",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000050024",
+   "city": "臺南市",
+   "town": "後壁區",
+   "village": "菁豐里",
+   "chief": "楊玉年",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060001",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "東山里",
+   "chief": "卓睿杰",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060002",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "東中里",
+   "chief": "蘇廖秀仁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060003",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "東正里",
+   "chief": "蘇明田",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060004",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "三榮里",
+   "chief": "洪世煌",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060005",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "大客里",
+   "chief": "楊蒼文",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060006",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "科里里",
+   "chief": "王元正",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060007",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "東河里",
+   "chief": "潘麗民",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060008",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "南溪里",
+   "chief": "洪志忠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060009",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "水雲里",
+   "chief": "劉庭興",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060010",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "林安里",
+   "chief": "楊騏甄",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060011",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "東原里",
+   "chief": "葉孟亮",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060012",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "嶺南里",
+   "chief": "陳文財",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060013",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "南勢里",
+   "chief": "何致周",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060014",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "青山里",
+   "chief": "沈淑惠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060015",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "高原里",
+   "chief": "胡安東",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000060016",
+   "city": "臺南市",
+   "town": "東山區",
+   "village": "聖賢里",
+   "chief": "林宗勲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070003",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "東角里",
+   "chief": "林釗洧",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070004",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "晋江里",
+   "chief": "榮志強",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070005",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "巷口里",
+   "chief": "莊信哲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070006",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "中興里",
+   "chief": "吳振和",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070007",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "興農里",
+   "chief": "郭忠榮",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070009",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "油車里",
+   "chief": "施福春",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070010",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "北勢里",
+   "chief": "蔡明全",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070011",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "大埕里",
+   "chief": "陳焜儔",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070014",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "南勢里",
+   "chief": "林麗芬",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070015",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "寮廍里",
+   "chief": "黃煌証",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070017",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "埤頭里",
+   "chief": "李開通",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070019",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "海埔里",
+   "chief": "莊宗軒",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070021",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "港尾里",
+   "chief": "蔡淑綢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070022",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "麻口里",
+   "chief": "鍾慧琴",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070024",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "安業里",
+   "chief": "李士博",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070028",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "安正里",
+   "chief": "李勝忠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070030",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "新興里",
+   "chief": "葉侑",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070031",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "謝厝寮里",
+   "chief": "江茂晟",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070032",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "井東里",
+   "chief": "王進文",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000070033",
+   "city": "臺南市",
+   "town": "麻豆區",
+   "village": "清水里",
+   "chief": "李勝平",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000080001",
+   "city": "臺南市",
+   "town": "下營區",
+   "village": "下營里",
+   "chief": "姜協成",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000080002",
+   "city": "臺南市",
+   "town": "下營區",
+   "village": "仁里里",
+   "chief": "姜美芬",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000080003",
+   "city": "臺南市",
+   "town": "下營區",
+   "village": "宅內里",
+   "chief": "曾進發",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000080004",
+   "city": "臺南市",
+   "town": "下營區",
+   "village": "後街里",
+   "chief": "洪丙丁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000080005",
+   "city": "臺南市",
+   "town": "下營區",
+   "village": "新興里",
+   "chief": "林秉融",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000080006",
+   "city": "臺南市",
+   "town": "下營區",
+   "village": "營前里",
+   "chief": "姜忠志",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000080011",
+   "city": "臺南市",
+   "town": "下營區",
+   "village": "開化里",
+   "chief": "王清得",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000080012",
+   "city": "臺南市",
+   "town": "下營區",
+   "village": "西連里",
+   "chief": "林文祥",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000080013",
+   "city": "臺南市",
+   "town": "下營區",
+   "village": "賀建里",
+   "chief": "柯玉堂",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000080016",
+   "city": "臺南市",
+   "town": "下營區",
+   "village": "茅營里",
+   "chief": "馮政凱",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000080017",
+   "city": "臺南市",
+   "town": "下營區",
+   "village": "大吉里",
+   "chief": "王正亮",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000080018",
+   "city": "臺南市",
+   "town": "下營區",
+   "village": "紅甲里",
+   "chief": "顏榮泰",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000090001",
+   "city": "臺南市",
+   "town": "六甲區",
+   "village": "六甲里",
+   "chief": "陳坤佑",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000090002",
+   "city": "臺南市",
+   "town": "六甲區",
+   "village": "甲東里",
+   "chief": "陳子文",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000090003",
+   "city": "臺南市",
+   "town": "六甲區",
+   "village": "甲南里",
+   "chief": "胡文慶",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000090005",
+   "city": "臺南市",
+   "town": "六甲區",
+   "village": "七甲里",
+   "chief": "蔡淵○",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000090006",
+   "city": "臺南市",
+   "town": "六甲區",
+   "village": "二甲里",
+   "chief": "林英慧",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000090007",
+   "city": "臺南市",
+   "town": "六甲區",
+   "village": "水林里",
+   "chief": "陳淑靜",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000090008",
+   "city": "臺南市",
+   "town": "六甲區",
+   "village": "中社里",
+   "chief": "何淑華 Potal‧Panay",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000090009",
+   "city": "臺南市",
+   "town": "六甲區",
+   "village": "龜港里",
+   "chief": "許文祥",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000090010",
+   "city": "臺南市",
+   "town": "六甲區",
+   "village": "菁埔里",
+   "chief": "蔡明賢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000090011",
+   "city": "臺南市",
+   "town": "六甲區",
+   "village": "王爺里",
+   "chief": "許峯榮",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000090012",
+   "city": "臺南市",
+   "town": "六甲區",
+   "village": "大丘里",
+   "chief": "何文雄",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000100001",
+   "city": "臺南市",
+   "town": "官田區",
+   "village": "官田里",
+   "chief": "陳泰興",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000100002",
+   "city": "臺南市",
+   "town": "官田區",
+   "village": "二鎮里",
+   "chief": "陳麒麟",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000100005",
+   "city": "臺南市",
+   "town": "官田區",
+   "village": "大崎里",
+   "chief": "陳凱利",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000100006",
+   "city": "臺南市",
+   "town": "官田區",
+   "village": "隆田里",
+   "chief": "洪榮典",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000100007",
+   "city": "臺南市",
+   "town": "官田區",
+   "village": "隆本里",
+   "chief": "陳炳勳",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000100008",
+   "city": "臺南市",
+   "town": "官田區",
+   "village": "南廍里",
+   "chief": "李榮吉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000100013",
+   "city": "臺南市",
+   "town": "官田區",
+   "village": "社子里",
+   "chief": "胡成任",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000100014",
+   "city": "臺南市",
+   "town": "官田區",
+   "village": "烏山頭里",
+   "chief": "胡宏孟",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000100015",
+   "city": "臺南市",
+   "town": "官田區",
+   "village": "渡拔里",
+   "chief": "賴@2F97F@禮",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000100017",
+   "city": "臺南市",
+   "town": "官田區",
+   "village": "東庄里",
+   "chief": "胡漢榮",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000100018",
+   "city": "臺南市",
+   "town": "官田區",
+   "village": "西庄里",
+   "chief": "陳振昆",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000110001",
+   "city": "臺南市",
+   "town": "大內區",
+   "village": "石湖里",
+   "chief": "陳燕姿",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000110002",
+   "city": "臺南市",
+   "town": "大內區",
+   "village": "石林里",
+   "chief": "楊士人",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000110003",
+   "city": "臺南市",
+   "town": "大內區",
+   "village": "石城里",
+   "chief": "楊@2F97F@進",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000110004",
+   "city": "臺南市",
+   "town": "大內區",
+   "village": "內江里",
+   "chief": "陳俊佑",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000110005",
+   "city": "臺南市",
+   "town": "大內區",
+   "village": "大內里",
+   "chief": "楊王鳳嬌",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000110006",
+   "city": "臺南市",
+   "town": "大內區",
+   "village": "內郭里",
+   "chief": "楊奇峯",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000110007",
+   "city": "臺南市",
+   "town": "大內區",
+   "village": "頭社里",
+   "chief": "羅文宗",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000110008",
+   "city": "臺南市",
+   "town": "大內區",
+   "village": "環湖里",
+   "chief": "李承中",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000110009",
+   "city": "臺南市",
+   "town": "大內區",
+   "village": "二溪里",
+   "chief": "葉榮州",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000110010",
+   "city": "臺南市",
+   "town": "大內區",
+   "village": "曲溪里",
+   "chief": "楊春寶",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120001",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "東寧里",
+   "chief": "林育如",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120002",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "忠仁里",
+   "chief": "楊林錦鴦",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120003",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "鎮山里",
+   "chief": "陳信祿",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120004",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "建南里",
+   "chief": "陳俊銘",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120005",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "安西里",
+   "chief": "黃盈順",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120006",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "六安里",
+   "chief": "林佩玲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120007",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "佳化里",
+   "chief": "張清水",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120012",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "海澄里",
+   "chief": "楊定昌",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120019",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "民安里",
+   "chief": "林淑眞",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120020",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "子龍里",
+   "chief": "謝清安",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120022",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "營溪里",
+   "chief": "莊榮堯",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120023",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "文新里",
+   "chief": "柯淑華",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120024",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "佳興里",
+   "chief": "林黃秋香",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120025",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "下營里",
+   "chief": "林秉達",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120026",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "塭內里",
+   "chief": "黃明輝",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000120027",
+   "city": "臺南市",
+   "town": "佳里區",
+   "village": "南勢里",
+   "chief": "黃進福",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000130001",
+   "city": "臺南市",
+   "town": "學甲區",
+   "village": "仁得里",
+   "chief": "林嘉雄",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000130002",
+   "city": "臺南市",
+   "town": "學甲區",
+   "village": "新榮里",
+   "chief": "謝佑敏",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000130003",
+   "city": "臺南市",
+   "town": "學甲區",
+   "village": "光華里",
+   "chief": "邱益在",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000130004",
+   "city": "臺南市",
+   "town": "學甲區",
+   "village": "宅港里",
+   "chief": "莊天明",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000130005",
+   "city": "臺南市",
+   "town": "學甲區",
+   "village": "慈福里",
+   "chief": "李明席",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000130006",
+   "city": "臺南市",
+   "town": "學甲區",
+   "village": "秀昌里",
+   "chief": "謝金雀",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000130007",
+   "city": "臺南市",
+   "town": "學甲區",
+   "village": "明宜里",
+   "chief": "凃志宏",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000130008",
+   "city": "臺南市",
+   "town": "學甲區",
+   "village": "豐和里",
+   "chief": "賴清田",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000130009",
+   "city": "臺南市",
+   "town": "學甲區",
+   "village": "平和里",
+   "chief": "陳學先",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000130010",
+   "city": "臺南市",
+   "town": "學甲區",
+   "village": "新達里",
+   "chief": "蔡祐倉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000130011",
+   "city": "臺南市",
+   "town": "學甲區",
+   "village": "大灣里",
+   "chief": "王登教",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000130012",
+   "city": "臺南市",
+   "town": "學甲區",
+   "village": "三慶里",
+   "chief": "郭炳洪",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000130013",
+   "city": "臺南市",
+   "town": "學甲區",
+   "village": "中洲里",
+   "chief": "林清發",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000140001",
+   "city": "臺南市",
+   "town": "西港區",
+   "village": "西港里",
+   "chief": "徐國安",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000140002",
+   "city": "臺南市",
+   "town": "西港區",
+   "village": "南海里",
+   "chief": "黃光暉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000140003",
+   "city": "臺南市",
+   "town": "西港區",
+   "village": "港東里",
+   "chief": "方郭秀雲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000140004",
+   "city": "臺南市",
+   "town": "西港區",
+   "village": "檨林里",
+   "chief": "謝文賢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000140005",
+   "city": "臺南市",
+   "town": "西港區",
+   "village": "後營里",
+   "chief": "方瑞和",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000140006",
+   "city": "臺南市",
+   "town": "西港區",
+   "village": "營西里",
+   "chief": "方世雄",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000140007",
+   "city": "臺南市",
+   "town": "西港區",
+   "village": "金砂里",
+   "chief": "蔡信賢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000140008",
+   "city": "臺南市",
+   "town": "西港區",
+   "village": "劉厝里",
+   "chief": "劉盈發",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000140009",
+   "city": "臺南市",
+   "town": "西港區",
+   "village": "竹林里",
+   "chief": "郭慶郎",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000140010",
+   "city": "臺南市",
+   "town": "西港區",
+   "village": "永樂里",
+   "chief": "郭榮琳",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000140011",
+   "city": "臺南市",
+   "town": "西港區",
+   "village": "新復里",
+   "chief": "黃國文",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000140012",
+   "city": "臺南市",
+   "town": "西港區",
+   "village": "慶安里",
+   "chief": "吳明欽",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150001",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "後港里",
+   "chief": "蘇龍標",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150002",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "大潭里",
+   "chief": "陳中正",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150004",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "篤加里",
+   "chief": "邱秩明",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150005",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "頂山里",
+   "chief": "陳博靜",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150006",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "西寮里",
+   "chief": "柯勝强",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150007",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "塩埕里",
+   "chief": "謝勝江",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150008",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "龍山里",
+   "chief": "王文財",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150009",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "溪南里",
+   "chief": "黃郁智",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150010",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "七股里",
+   "chief": "黃進士",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150011",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "玉成里",
+   "chief": "陳國慶",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150012",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "大埕里",
+   "chief": "陳清文",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150015",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "樹林里",
+   "chief": "黃寶田",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150017",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "中寮里",
+   "chief": "許全田",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150018",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "竹橋里",
+   "chief": "郭信忠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150019",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "義合里",
+   "chief": "黃文乾",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150021",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "永吉里",
+   "chief": "莊弘松",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150022",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "三股里",
+   "chief": "黃仙立",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000150023",
+   "city": "臺南市",
+   "town": "七股區",
+   "village": "十份里",
+   "chief": "張明漢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000160001",
+   "city": "臺南市",
+   "town": "將軍區",
+   "village": "長榮里",
+   "chief": "謝杉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000160013",
+   "city": "臺南市",
+   "town": "將軍區",
+   "village": "玉山里",
+   "chief": "邱家和",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000160014",
+   "city": "臺南市",
+   "town": "將軍區",
+   "village": "廣山里",
+   "chief": "吳泰源",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000160015",
+   "city": "臺南市",
+   "town": "將軍區",
+   "village": "長沙里",
+   "chief": "陳@2F843@瑜",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000160016",
+   "city": "臺南市",
+   "town": "將軍區",
+   "village": "平沙里",
+   "chief": "吳志凱",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000160017",
+   "city": "臺南市",
+   "town": "將軍區",
+   "village": "鯤鯓里",
+   "chief": "王燕宗",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000160018",
+   "city": "臺南市",
+   "town": "將軍區",
+   "village": "鯤溟里",
+   "chief": "周吉明",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000160019",
+   "city": "臺南市",
+   "town": "將軍區",
+   "village": "巷埔里",
+   "chief": "吳昭銘",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000160020",
+   "city": "臺南市",
+   "town": "將軍區",
+   "village": "西甲里",
+   "chief": "林昆德",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000160021",
+   "city": "臺南市",
+   "town": "將軍區",
+   "village": "忠嘉里",
+   "chief": "黃@2F97F@惠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000160022",
+   "city": "臺南市",
+   "town": "將軍區",
+   "village": "苓仔寮里",
+   "chief": "黃信升",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000160023",
+   "city": "臺南市",
+   "town": "將軍區",
+   "village": "將軍里",
+   "chief": "周炎祥",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000170001",
+   "city": "臺南市",
+   "town": "北門區",
+   "village": "保吉里",
+   "chief": "王忠城",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000170002",
+   "city": "臺南市",
+   "town": "北門區",
+   "village": "雙春里",
+   "chief": "李連興",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000170005",
+   "city": "臺南市",
+   "town": "北門區",
+   "village": "北門里",
+   "chief": "侯明順",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000170006",
+   "city": "臺南市",
+   "town": "北門區",
+   "village": "錦湖里",
+   "chief": "陳國庸",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000170007",
+   "city": "臺南市",
+   "town": "北門區",
+   "village": "三光里",
+   "chief": "侯進枝",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000170009",
+   "city": "臺南市",
+   "town": "北門區",
+   "village": "玉港里",
+   "chief": "陳來盛",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000170011",
+   "city": "臺南市",
+   "town": "北門區",
+   "village": "慈安里",
+   "chief": "陳昱榮",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000170013",
+   "city": "臺南市",
+   "town": "北門區",
+   "village": "永隆里",
+   "chief": "王益",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000170014",
+   "city": "臺南市",
+   "town": "北門區",
+   "village": "蚵寮里",
+   "chief": "洪松茂",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000170015",
+   "city": "臺南市",
+   "town": "北門區",
+   "village": "文山里",
+   "chief": "李英信",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180001",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "武安里",
+   "chief": "賴延銓",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180002",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "東榮里",
+   "chief": "許明輝",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180003",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "護國里",
+   "chief": "姚偉仁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180004",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "太平里",
+   "chief": "李朝勝",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180009",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "協興里",
+   "chief": "孫麒傑",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180010",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "唪口里",
+   "chief": "蔡福成",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180011",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "北勢里",
+   "chief": "鄭國正",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180012",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "豐榮里",
+   "chief": "蔡素眞",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180013",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "全興里",
+   "chief": "林慶隆",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180014",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "崙頂里",
+   "chief": "許軒豪",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180015",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "知義里",
+   "chief": "張嘉榮",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180016",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "山脚里",
+   "chief": "陳英秀",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180017",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "大坑里",
+   "chief": "劉木雄",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180018",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "𦰡拔里",
+   "chief": "李瑞雄",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180019",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "羊林里",
+   "chief": "黃啟展",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000180020",
+   "city": "臺南市",
+   "town": "新化區",
+   "village": "礁坑里",
+   "chief": "蔡丁貴",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190001",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "東關里",
+   "chief": "張碩峯",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190002",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "坐駕里",
+   "chief": "林怡珊",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190003",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "光文里",
+   "chief": "廖宛崢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190004",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "文昌里",
+   "chief": "李立先",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190005",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "南關里",
+   "chief": "許義方",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190008",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "文正里",
+   "chief": "胡志賢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190009",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "胡家里",
+   "chief": "陳彥宏",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190010",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "胡厝里",
+   "chief": "陳順隆",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190011",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "什乃里",
+   "chief": "王榮勳",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190012",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "溪美里",
+   "chief": "李志明",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190013",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "六分里",
+   "chief": "蘇文俊",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190014",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "六德里",
+   "chief": "楊蘇秋香",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190015",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "田寮里",
+   "chief": "林德勝",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190018",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "牛庄里",
+   "chief": "蘇坤修",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190019",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "嘉北里",
+   "chief": "梁楊玉華",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190020",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "嘉南里",
+   "chief": "林儀伍",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190021",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "小新里",
+   "chief": "李周通",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190022",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "頂街里",
+   "chief": "洪秉鴻",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190023",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "昌隆里",
+   "chief": "蘇展儀",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000190024",
+   "city": "臺南市",
+   "town": "善化區",
+   "village": "蓮潭里",
+   "chief": "陳紫晶",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000200001",
+   "city": "臺南市",
+   "town": "新市區",
+   "village": "新市里",
+   "chief": "鄭明堂",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000200002",
+   "city": "臺南市",
+   "town": "新市區",
+   "village": "新和里",
+   "chief": "李富文",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000200003",
+   "city": "臺南市",
+   "town": "新市區",
+   "village": "社內里",
+   "chief": "魏千富",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000200004",
+   "city": "臺南市",
+   "town": "新市區",
+   "village": "大洲里",
+   "chief": "張雅倫",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000200005",
+   "city": "臺南市",
+   "town": "新市區",
+   "village": "豐華里",
+   "chief": "謝成",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000200006",
+   "city": "臺南市",
+   "town": "新市區",
+   "village": "三舍里",
+   "chief": "曾煥鑽",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000200007",
+   "city": "臺南市",
+   "town": "新市區",
+   "village": "大營里",
+   "chief": "朱文奎",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000200008",
+   "city": "臺南市",
+   "town": "新市區",
+   "village": "大社里",
+   "chief": "鄭美香",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000200009",
+   "city": "臺南市",
+   "town": "新市區",
+   "village": "潭頂里",
+   "chief": "林芳甄",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000200010",
+   "city": "臺南市",
+   "town": "新市區",
+   "village": "港墘里",
+   "chief": "王有義",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000200011",
+   "city": "臺南市",
+   "town": "新市區",
+   "village": "永就里",
+   "chief": "李昭慶",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000210001",
+   "city": "臺南市",
+   "town": "安定區",
+   "village": "蘇林里",
+   "chief": "楊國華",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000210002",
+   "city": "臺南市",
+   "town": "安定區",
+   "village": "蘇厝里",
+   "chief": "張勝其",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000210003",
+   "city": "臺南市",
+   "town": "安定區",
+   "village": "安定里",
+   "chief": "歐陽春彥",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000210004",
+   "city": "臺南市",
+   "town": "安定區",
+   "village": "安加里",
+   "chief": "丁主亮",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000210006",
+   "city": "臺南市",
+   "town": "安定區",
+   "village": "港尾里",
+   "chief": "鄭道隆",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000210007",
+   "city": "臺南市",
+   "town": "安定區",
+   "village": "中榮里",
+   "chief": "翁炳煙",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000210008",
+   "city": "臺南市",
+   "town": "安定區",
+   "village": "港口里",
+   "chief": "林秋色",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000210009",
+   "city": "臺南市",
+   "town": "安定區",
+   "village": "港南里",
+   "chief": "方文賢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000210012",
+   "city": "臺南市",
+   "town": "安定區",
+   "village": "中沙里",
+   "chief": "王猷欽",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000210013",
+   "city": "臺南市",
+   "town": "安定區",
+   "village": "新吉里",
+   "chief": "方振漢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000210014",
+   "city": "臺南市",
+   "town": "安定區",
+   "village": "海寮里",
+   "chief": "王昭彬",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000210017",
+   "city": "臺南市",
+   "town": "安定區",
+   "village": "文科里",
+   "chief": "蕭瑞興",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000210018",
+   "city": "臺南市",
+   "town": "安定區",
+   "village": "嘉同里",
+   "chief": "王文章",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000220001",
+   "city": "臺南市",
+   "town": "山上區",
+   "village": "明和里",
+   "chief": "許世沂",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000220002",
+   "city": "臺南市",
+   "town": "山上區",
+   "village": "南洲里",
+   "chief": "李振家",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000220003",
+   "city": "臺南市",
+   "town": "山上區",
+   "village": "山上里",
+   "chief": "郭文仁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000220004",
+   "city": "臺南市",
+   "town": "山上區",
+   "village": "新莊里",
+   "chief": "陳朝家",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000220005",
+   "city": "臺南市",
+   "town": "山上區",
+   "village": "玉峯里",
+   "chief": "陳啓瑞",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000220006",
+   "city": "臺南市",
+   "town": "山上區",
+   "village": "平陽里",
+   "chief": "董振錫",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000220007",
+   "city": "臺南市",
+   "town": "山上區",
+   "village": "豐德里",
+   "chief": "劉進祿",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000230001",
+   "city": "臺南市",
+   "town": "玉井區",
+   "village": "玉井里",
+   "chief": "葉俊甫",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000230002",
+   "city": "臺南市",
+   "town": "玉井區",
+   "village": "玉田里",
+   "chief": "劉進順",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000230003",
+   "city": "臺南市",
+   "town": "玉井區",
+   "village": "中正里",
+   "chief": "王清風",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000230004",
+   "city": "臺南市",
+   "town": "玉井區",
+   "village": "竹圍里",
+   "chief": "劉木圍",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000230005",
+   "city": "臺南市",
+   "town": "玉井區",
+   "village": "沙田里",
+   "chief": "王美華",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000230006",
+   "city": "臺南市",
+   "town": "玉井區",
+   "village": "三埔里",
+   "chief": "阮忠興",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000230007",
+   "city": "臺南市",
+   "town": "玉井區",
+   "village": "三和里",
+   "chief": "李寶雄",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000230008",
+   "city": "臺南市",
+   "town": "玉井區",
+   "village": "望明里",
+   "chief": "黃怡菁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000230009",
+   "city": "臺南市",
+   "town": "玉井區",
+   "village": "層林里",
+   "chief": "嚴福春",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000230010",
+   "city": "臺南市",
+   "town": "玉井區",
+   "village": "豐里里",
+   "chief": "羅銘輝",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000240001",
+   "city": "臺南市",
+   "town": "楠西區",
+   "village": "楠西里",
+   "chief": "劉富誠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000240002",
+   "city": "臺南市",
+   "town": "楠西區",
+   "village": "灣丘里",
+   "chief": "龎順吉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000240003",
+   "city": "臺南市",
+   "town": "楠西區",
+   "village": "密枝里",
+   "chief": "林明杉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000240004",
+   "city": "臺南市",
+   "town": "楠西區",
+   "village": "照興里",
+   "chief": "江森原",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000240005",
+   "city": "臺南市",
+   "town": "楠西區",
+   "village": "鹿田里",
+   "chief": "胡文杰",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000240006",
+   "city": "臺南市",
+   "town": "楠西區",
+   "village": "龜丹里",
+   "chief": "林茂松",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000240007",
+   "city": "臺南市",
+   "town": "楠西區",
+   "village": "東勢里",
+   "chief": "張事民",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000250001",
+   "city": "臺南市",
+   "town": "南化區",
+   "village": "南化里",
+   "chief": "曾國賓",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000250002",
+   "city": "臺南市",
+   "town": "南化區",
+   "village": "小崙里",
+   "chief": "張毓仁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000250003",
+   "city": "臺南市",
+   "town": "南化區",
+   "village": "中坑里",
+   "chief": "錢百萬",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000250004",
+   "city": "臺南市",
+   "town": "南化區",
+   "village": "北平里",
+   "chief": "洪明石",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000250005",
+   "city": "臺南市",
+   "town": "南化區",
+   "village": "東和里",
+   "chief": "鄂文斌",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000250006",
+   "city": "臺南市",
+   "town": "南化區",
+   "village": "西埔里",
+   "chief": "陳志得",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000250007",
+   "city": "臺南市",
+   "town": "南化區",
+   "village": "北寮里",
+   "chief": "李坤童",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000250008",
+   "city": "臺南市",
+   "town": "南化區",
+   "village": "玉山里",
+   "chief": "邱永霖",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000250009",
+   "city": "臺南市",
+   "town": "南化區",
+   "village": "關山里",
+   "chief": "張興發",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000260001",
+   "city": "臺南市",
+   "town": "左鎮區",
+   "village": "光和里",
+   "chief": "卓勝安",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000260002",
+   "city": "臺南市",
+   "town": "左鎮區",
+   "village": "榮和里",
+   "chief": "胡添丁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000260003",
+   "city": "臺南市",
+   "town": "左鎮區",
+   "village": "左鎮里",
+   "chief": "簡仙良",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000260004",
+   "city": "臺南市",
+   "town": "左鎮區",
+   "village": "中正里",
+   "chief": "尤世旭",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000260005",
+   "city": "臺南市",
+   "town": "左鎮區",
+   "village": "睦光里",
+   "chief": "黃永發",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000260006",
+   "city": "臺南市",
+   "town": "左鎮區",
+   "village": "內庄里",
+   "chief": "謝龍泉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000260007",
+   "city": "臺南市",
+   "town": "左鎮區",
+   "village": "澄山里",
+   "chief": "穆宏男",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000260008",
+   "city": "臺南市",
+   "town": "左鎮區",
+   "village": "岡林里",
+   "chief": "林順通",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000260009",
+   "city": "臺南市",
+   "town": "左鎮區",
+   "village": "草山里",
+   "chief": "溫榮泰",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000260010",
+   "city": "臺南市",
+   "town": "左鎮區",
+   "village": "二寮里",
+   "chief": "穆春德",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270001",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "太子里",
+   "chief": "鄭悅生",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270002",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "土庫里",
+   "chief": "黃富建",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270003",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "一甲里",
+   "chief": "楊富田",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270004",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "仁德里",
+   "chief": "林家正",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270005",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "仁義里",
+   "chief": "郭書秀",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270006",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "新田里",
+   "chief": "王俊傑",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270007",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "後壁里",
+   "chief": "陳青憲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270008",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "上崙里",
+   "chief": "許永鄰",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270011",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "保安里",
+   "chief": "黃眉雅",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270012",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "成功里",
+   "chief": "鄭晴而",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270013",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "仁和里",
+   "chief": "梁珍全",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270014",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "仁愛里",
+   "chief": "張台昇",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270015",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "二行里",
+   "chief": "林子傑",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270016",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "大甲里",
+   "chief": "許榮宗",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270017",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "中洲里",
+   "chief": "葉清仁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000270019",
+   "city": "臺南市",
+   "town": "仁德區",
+   "village": "文賢里",
+   "chief": "林江溪",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280001",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "南保里",
+   "chief": "黃良生",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280002",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "六甲里",
+   "chief": "林志豪",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280003",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "歸仁里",
+   "chief": "嚴銓鑫",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280004",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "後市里",
+   "chief": "翁世峯",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280005",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "辜厝里",
+   "chief": "邱玉華",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280006",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "許厝里",
+   "chief": "卓秉威",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280007",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "看西里",
+   "chief": "王添君",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280008",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "看東里",
+   "chief": "王正慎",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280009",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "崙頂里",
+   "chief": "徐耿得",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280010",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "沙崙里",
+   "chief": "李明山",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280011",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "大潭里",
+   "chief": "林世明",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280012",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "武東里",
+   "chief": "劉延欽",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280013",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "八甲里",
+   "chief": "黃國勛",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280014",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "七甲里",
+   "chief": "郭世文",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280015",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "媽廟里",
+   "chief": "張宏志",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280016",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "西埔里",
+   "chief": "鄭福利",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280017",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "大廟里",
+   "chief": "陳淩澤",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280018",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "南興里",
+   "chief": "朱璟漢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280019",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "新厝里",
+   "chief": "林文斌",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280020",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "歸南里",
+   "chief": "吳忠霖",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000280021",
+   "city": "臺南市",
+   "town": "歸仁區",
+   "village": "文化里",
+   "chief": "楊慶誠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290001",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "關廟里",
+   "chief": "楊宗輝",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290002",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "山西里",
+   "chief": "楊啓賢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290003",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "香洋里",
+   "chief": "盧建平",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290004",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "北勢里",
+   "chief": "郭水道",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290005",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "新埔里",
+   "chief": "張敬仁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290006",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "新光里",
+   "chief": "黃瑞池",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290007",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "五甲里",
+   "chief": "盧振良",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290008",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "東勢里",
+   "chief": "方耀南",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290009",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "松腳里",
+   "chief": "楊文慶",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290012",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "深坑里",
+   "chief": "李美女",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290013",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "布袋里",
+   "chief": "陳龍目",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290016",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "埤頭里",
+   "chief": "許文進",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290017",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "下湖里",
+   "chief": "董錦松",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290018",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "花園里",
+   "chief": "郭文郁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000290020",
+   "city": "臺南市",
+   "town": "關廟區",
+   "village": "龜洞里",
+   "chief": "洪世東",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000300001",
+   "city": "臺南市",
+   "town": "龍崎區",
+   "village": "崎頂里",
+   "chief": "黃勝營",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000300002",
+   "city": "臺南市",
+   "town": "龍崎區",
+   "village": "土崎里",
+   "chief": "林宏忠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000300003",
+   "city": "臺南市",
+   "town": "龍崎區",
+   "village": "中坑里",
+   "chief": "陳茂全",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000300004",
+   "city": "臺南市",
+   "town": "龍崎區",
+   "village": "楠坑里",
+   "chief": "洪坤木",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000300005",
+   "city": "臺南市",
+   "town": "龍崎區",
+   "village": "牛埔里",
+   "chief": "陳文章",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000300006",
+   "city": "臺南市",
+   "town": "龍崎區",
+   "village": "大坪里",
+   "chief": "余文生",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000300007",
+   "city": "臺南市",
+   "town": "龍崎區",
+   "village": "龍船里",
+   "chief": "林萬億",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000300008",
+   "city": "臺南市",
+   "town": "龍崎區",
+   "village": "石𥕢里",
+   "chief": "余瑞凱",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310001",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "五王里",
+   "chief": "陳志宏",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310002",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "網寮里",
+   "chief": "魏銘城",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310003",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "永康里",
+   "chief": "魏萬順",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310004",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "埔園里",
+   "chief": "柯景維",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310005",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "大橋里",
+   "chief": "李建志",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310006",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "王行里",
+   "chief": "陳丁為",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310007",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "烏竹里",
+   "chief": "鄭美妙",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310008",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "蔦松里",
+   "chief": "許金龍",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310009",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "三民里",
+   "chief": "陳和志",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310010",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "塩行里",
+   "chief": "劉天福",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310011",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "甲頂里",
+   "chief": "吳和祥",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310012",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "大灣里",
+   "chief": "鄭文義",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310013",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "東灣里",
+   "chief": "李明堂",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310014",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "西灣里",
+   "chief": "李元慶",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310015",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "南灣里",
+   "chief": "劉國棟",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310016",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "崑山里",
+   "chief": "李忠信",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310017",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "北灣里",
+   "chief": "方富詳",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310018",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "新樹里",
+   "chief": "陳日祥",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310019",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "復興里",
+   "chief": "吳秋明",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310020",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "復國里",
+   "chief": "林水池",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310021",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "建國里",
+   "chief": "鍾國寶",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310022",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "神洲里",
+   "chief": "歐煌崇",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310023",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "西勢里",
+   "chief": "賀連玫",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310024",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "成功里",
+   "chief": "曾文俊",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310025",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "中興里",
+   "chief": "楊家銘",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310026",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "勝利里",
+   "chief": "楊遠波",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310027",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "龍潭里",
+   "chief": "楊惠如",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310028",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "光復里",
+   "chief": "蔡金山",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310029",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "塩洲里",
+   "chief": "林豊男",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310030",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "二王里",
+   "chief": "謝文奇",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310031",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "六合里",
+   "chief": "李信輝",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310032",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "三合里",
+   "chief": "葉鴻娥",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310033",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "東橋里",
+   "chief": "王怡舜",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310034",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "安康里",
+   "chief": "王君哲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310035",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "西橋里",
+   "chief": "黃博和",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310036",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "尚頂里",
+   "chief": "黃浩修",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310037",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "復華里",
+   "chief": "王松俊",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310038",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "正強里",
+   "chief": "遊國生",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310039",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "中華里",
+   "chief": "林再益",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310040",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "北興里",
+   "chief": "鄭文生",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310041",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "龍埔里",
+   "chief": "沈育濃",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310042",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "永明里",
+   "chief": "吳深濤",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000310043",
+   "city": "臺南市",
+   "town": "永康區",
+   "village": "塩興里",
+   "chief": "鄭進在",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320001",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "富裕里",
+   "chief": "董進龍",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320002",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "裕農里",
+   "chief": "陳良濱",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320003",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "大智里",
+   "chief": "黃日新",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320004",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "崇學里",
+   "chief": "陳長提",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320005",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "泉南里",
+   "chief": "洪孟甫",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320006",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "仁和里",
+   "chief": "李苑菁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320007",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "後甲里",
+   "chief": "王南寶",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320008",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "東光里",
+   "chief": "劉金幸",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320009",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "新東里",
+   "chief": "潘玉淳",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320010",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "中西里",
+   "chief": "郭信成",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320011",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "東安里",
+   "chief": "吳參賢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320012",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "崇明里",
+   "chief": "李仁慈",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320013",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "自強里",
+   "chief": "魏伊鈴",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320014",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "和平里",
+   "chief": "洪榮俊",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320015",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "路東里",
+   "chief": "楊華珍",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320016",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "大德里",
+   "chief": "黃玉女",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320017",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "關聖里",
+   "chief": "杜儀淳",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320018",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "衛國里",
+   "chief": "陳積慶",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320019",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "崇善里",
+   "chief": "陳建銘",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320020",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "富強里",
+   "chief": "李寶猜",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320021",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "圍下里",
+   "chief": "石桂霖",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320022",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "小東里",
+   "chief": "余天翔",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320023",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "大學里",
+   "chief": "黄荀武",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320024",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "龍山里",
+   "chief": "許福銘",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320025",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "虎尾里",
+   "chief": "李泓嶢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320026",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "德高里",
+   "chief": "蘇秀敏",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320027",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "莊敬里",
+   "chief": "林志勲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320028",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "大福里",
+   "chief": "陳錦秀",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320029",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "忠孝里",
+   "chief": "吳清安",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320030",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "崇誨里",
+   "chief": "洪茗謚",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320031",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "東明里",
+   "chief": "郭秀琴",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320032",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "崇德里",
+   "chief": "陳福來",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320033",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "東智里",
+   "chief": "劉沁瑜",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320034",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "東聖里",
+   "chief": "黃英慈",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320035",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "崇成里",
+   "chief": "陳文進",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320036",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "東門里",
+   "chief": "劉家銘",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320037",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "成大里",
+   "chief": "張歸樵",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320038",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "大同里",
+   "chief": "林東波",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320039",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "德光里",
+   "chief": "曾國全",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320040",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "崇信里",
+   "chief": "葉輝宏",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320041",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "崇文里",
+   "chief": "陳冠瑒",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320042",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "復興里",
+   "chief": "陳郭玉指",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320043",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "裕聖里",
+   "chief": "黃姿雅",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320044",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "南聖里",
+   "chief": "王旭新",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000320045",
+   "city": "臺南市",
+   "town": "東區",
+   "village": "文聖里",
+   "chief": "鄭林勝時",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330001",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "竹溪里",
+   "chief": "曾銘澤",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330003",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "明德里",
+   "chief": "陳瑞華",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330004",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "大成里",
+   "chief": "楊世平",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330005",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "廣州里",
+   "chief": "許林麗玉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330006",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "新昌里",
+   "chief": "郭志興",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330007",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "新興里",
+   "chief": "邱志初",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330008",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "田寮里",
+   "chief": "王姸倩",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330009",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "國宅里",
+   "chief": "史進財",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330011",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "光明里",
+   "chief": "郭柏緯",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330013",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "明亮里",
+   "chief": "蘇三柱",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330014",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "喜東里",
+   "chief": "蔡祠重",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330015",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "喜北里",
+   "chief": "林鴻儒",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330016",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "喜南里",
+   "chief": "曹和田",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330017",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "省躬里",
+   "chief": "杜枝文",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330018",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "興農里",
+   "chief": "段美珠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330019",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "同安里",
+   "chief": "蔡文閔",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330020",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "佛壇里",
+   "chief": "林寶生",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330021",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "大林里",
+   "chief": "劉相明",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330022",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "大忠里",
+   "chief": "許智雄",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330023",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "大恩里",
+   "chief": "施國熙",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330024",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "新生里",
+   "chief": "王安國",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330025",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "再興里",
+   "chief": "黃明仁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330026",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "明興里",
+   "chief": "王俊生",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330027",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "文華里",
+   "chief": "李尚霖",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330028",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "金華里",
+   "chief": "柯崑城",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330029",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "南都里",
+   "chief": "高麗雲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330030",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "開南里",
+   "chief": "梁坤財",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330031",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "彰南里",
+   "chief": "吳明達",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330032",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "建南里",
+   "chief": "江勝雄",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330033",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "郡南里",
+   "chief": "王全益",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330034",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "府南里",
+   "chief": "尤俊銘",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330035",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "文南里",
+   "chief": "陳清泉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330036",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "鯤鯓里",
+   "chief": "吳宗熙",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330037",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "松安里",
+   "chief": "黃高能",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330038",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "永寧里",
+   "chief": "王育貞",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330039",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "南華里",
+   "chief": "辜福恩",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000330040",
+   "city": "臺南市",
+   "town": "南區",
+   "village": "鹽埕里",
+   "chief": "蔡進原",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340001",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "開元里",
+   "chief": "侯國輝",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340004",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "東興里",
+   "chief": "王泉尚",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340005",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "力行里",
+   "chief": "鄭昆福",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340007",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "振興里",
+   "chief": "侯美惠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340008",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "仁愛里",
+   "chief": "郭宜緁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340018",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "大豐里",
+   "chief": "余禮南",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340019",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "重興里",
+   "chief": "鄭林阿雪",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340020",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "和順里",
+   "chief": "雷兆恩",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340023",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "正覺里",
+   "chief": "吳銅吉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340024",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "成功里",
+   "chief": "鄭景元",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340025",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "文元里",
+   "chief": "吳春美",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340026",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "大港里",
+   "chief": "黃良賢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340032",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "中樓里",
+   "chief": "楊政衡",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340033",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "公園里",
+   "chief": "張米足",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340038",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "元寶里",
+   "chief": "李文豪",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340039",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "永祥里",
+   "chief": "高凱旋",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340040",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "成德里",
+   "chief": "王登炎",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340041",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "文成里",
+   "chief": "蘇來椿",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340042",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "大和里",
+   "chief": "陳美惠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340043",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "賢北里",
+   "chief": "王邑捷",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340044",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "長勝里",
+   "chief": "吳澐晏",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340045",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "合興里",
+   "chief": "吳承芳",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340046",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "北門里",
+   "chief": "許雅晴",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340047",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "小北里",
+   "chief": "謝水泉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340048",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "大光里",
+   "chief": "夏文君",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340049",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "大興里",
+   "chief": "黃文宗",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340050",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "長興里",
+   "chief": "廖美鈴",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340051",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "北華里",
+   "chief": "王黃春子",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340052",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "華德里",
+   "chief": "宋建隆",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340053",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "福德里",
+   "chief": "林勝緞",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340054",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "立人里",
+   "chief": "陳春津",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340055",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "雙安里",
+   "chief": "周志展",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000340056",
+   "city": "臺南市",
+   "town": "北區",
+   "village": "元美里",
+   "chief": "侯喬蓁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350001",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "東和里",
+   "chief": "曾靖凱",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350002",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "安順里",
+   "chief": "林佳偉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350003",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "塭南里",
+   "chief": "林同寳",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350004",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "州南里",
+   "chief": "劉坤記",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350005",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "州北里",
+   "chief": "康瀚仁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350006",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "安東里",
+   "chief": "吳佳芳",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350007",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "安西里",
+   "chief": "鄭乃誠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350008",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "頂安里",
+   "chief": "吳勝智",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350009",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "安慶里",
+   "chief": "王崑茂",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350010",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "新順里",
+   "chief": "陳賈",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350011",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "原佃里",
+   "chief": "莊國隆",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350012",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "總頭里",
+   "chief": "蔡忠明",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350013",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "長安里",
+   "chief": "鄭銘學",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350014",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "公親里",
+   "chief": "王金樹",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350015",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "海東里",
+   "chief": "郭東勛",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350016",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "海西里",
+   "chief": "邱坤煌",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350017",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "海南里",
+   "chief": "蔡泯羲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350018",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "溪心里",
+   "chief": "莊佳憲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350019",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "塩田里",
+   "chief": "謝博勳",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350020",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "淵東里",
+   "chief": "廖國權",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350021",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "淵西里",
+   "chief": "王建盛",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350022",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "佃東里",
+   "chief": "程全祿",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350023",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "佃西里",
+   "chief": "高進見",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350024",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "公塭里",
+   "chief": "林宏男",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350025",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "南興里",
+   "chief": "施柏男",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350026",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "學東里",
+   "chief": "黃南忠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350027",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "城東里",
+   "chief": "郭峻民",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350028",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "城北里",
+   "chief": "郭昆財",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350029",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "城中里",
+   "chief": "郭美惠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350030",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "城南里",
+   "chief": "蔡清龍",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350031",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "城西里",
+   "chief": "嚴文正",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350032",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "青草里",
+   "chief": "魏武雄",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350033",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "砂崙里",
+   "chief": "陳泰豐",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350035",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "鹿耳里",
+   "chief": "蕭琮憲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350036",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "四草里",
+   "chief": "王秋萍",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350037",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "安和里",
+   "chief": "江宗穎",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350038",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "溪北里",
+   "chief": "黃美蓉",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350039",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "溪頂里",
+   "chief": "陳小菁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350040",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "溪墘里",
+   "chief": "蕭旭峰",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350041",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "海佃里",
+   "chief": "陳輝勝",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350042",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "幸福里",
+   "chief": "凃錦綢",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350043",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "鳳凰里",
+   "chief": "施文瑞",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350044",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "梅花里",
+   "chief": "林思萍",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350045",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "理想里",
+   "chief": "陳綵汝",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350046",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "溪東里",
+   "chief": "林清遙",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350047",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "淵中里",
+   "chief": "吳孟忠",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350048",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "布袋里",
+   "chief": "陳明堂",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350049",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "國安里",
+   "chief": "陳蓓楨",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350050",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "安富里",
+   "chief": "王俊斌",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350051",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "大安里",
+   "chief": "廖玉菁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000350052",
+   "city": "臺南市",
+   "town": "安南區",
+   "village": "媽祖宮里",
+   "chief": "林志英",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000360002",
+   "city": "臺南市",
+   "town": "安平區",
+   "village": "金城里",
+   "chief": "楊凱閎",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000360004",
+   "city": "臺南市",
+   "town": "安平區",
+   "village": "漁光里",
+   "chief": "林寧峰",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000360005",
+   "city": "臺南市",
+   "town": "安平區",
+   "village": "建平里",
+   "chief": "傅建峰",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000360006",
+   "city": "臺南市",
+   "town": "安平區",
+   "village": "怡平里",
+   "chief": "蔡錦庭",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000360007",
+   "city": "臺南市",
+   "town": "安平區",
+   "village": "華平里",
+   "chief": "李文江",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000360008",
+   "city": "臺南市",
+   "town": "安平區",
+   "village": "平通里",
+   "chief": "魏富翔",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000360009",
+   "city": "臺南市",
+   "town": "安平區",
+   "village": "文平里",
+   "chief": "李瑞福",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000360010",
+   "city": "臺南市",
+   "town": "安平區",
+   "village": "國平里",
+   "chief": "胡晴柔",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000360011",
+   "city": "臺南市",
+   "town": "安平區",
+   "village": "育平里",
+   "chief": "王國信",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000360012",
+   "city": "臺南市",
+   "town": "安平區",
+   "village": "億載里",
+   "chief": "鄭聰維",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000360015",
+   "city": "臺南市",
+   "town": "安平區",
+   "village": "平安里",
+   "chief": "蔡陳阿麗",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000360016",
+   "city": "臺南市",
+   "town": "安平區",
+   "village": "天妃里",
+   "chief": "周明財",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000360017",
+   "city": "臺南市",
+   "town": "安平區",
+   "village": "王城里",
+   "chief": "謝王美玲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370005",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "赤嵌里",
+   "chief": "張耕華",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370007",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "郡王里",
+   "chief": "陳建宇",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370009",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "法華里",
+   "chief": "吳育融",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370011",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "開山里",
+   "chief": "呂基正",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370016",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "永華里",
+   "chief": "鄭雀燕",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370022",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "藥王里",
+   "chief": "邱彌文",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370025",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "光賢里",
+   "chief": "洪金安",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370031",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "大涼里",
+   "chief": "陳香君",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370033",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "西湖里",
+   "chief": "柯茂全",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370034",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "西賢里",
+   "chief": "黃聖凱",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370039",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "城隍里",
+   "chief": "曾景亮",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370040",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "南美里",
+   "chief": "曾朝欽",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370041",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "南門里",
+   "chief": "陳俊傑",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370042",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "小西門里",
+   "chief": "曾俊仁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370043",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "五條港里",
+   "chief": "沈廉哲",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370044",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "兌悅里",
+   "chief": "曾雅志",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370045",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "淺草里",
+   "chief": "洪梓傑",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370046",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "府前里",
+   "chief": "劉至剛",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370047",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "南廠里",
+   "chief": "陳柏仁",
+   "council_district": ""
+  },
+  {
+   "village_code": "67000370048",
+   "city": "臺南市",
+   "town": "中西區",
+   "village": "西和里",
+   "chief": "廖昇英",
+   "council_district": ""
+  }
+ ]
 }
