@@ -8,7 +8,7 @@ const path = require('path');
 const vm = require('vm');
 const crypto = require('crypto');
 
-const ROOT = path.join(__dirname, '..', 'apps-script');
+const ROOT = process.env.GAS_ROOT || path.join(__dirname, '..', 'apps-script'); // GAS_ROOT=dist 可以測合併後的檔案
 
 /* ---------- 模擬的 Google 服務 ---------- */
 
