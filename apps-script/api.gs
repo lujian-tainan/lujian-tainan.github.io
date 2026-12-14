@@ -28,7 +28,7 @@ function photoUrls_(ids) {
   });
 }
 
-function publicIssueObj_(r, topicNames, confirmedCards) {
+function publicIssueObj_(r, topicNames, confirmedCards, trackers) {
   return {
     id: r.id, status: String(r.status), topic: r.topic, topic_name: topicNames[r.topic] || r.topic,
     condition: r.condition, severity: r.severity, position: r.position,
@@ -43,6 +43,7 @@ function publicIssueObj_(r, topicNames, confirmedCards) {
     still_count: Number(r.still_count) || 0, fixed_count: Number(r.fixed_count) || 0,
     created_at: fmtDate_(r.created_at), last_seen_at: fmtDate_(r.last_seen_at),
     referred: !!r.case_no,
+    trackers: (trackers && trackers[r.id]) || [],
     contested_id: confirmedCards[r.contested_id] ? r.contested_id : ''
   };
 }
@@ -60,18 +61,18 @@ function confirmedCards_() {
 }
 
 function publicIssues_() {
-  var names = topicNames_(), cards = confirmedCards_();
+  var names = topicNames_(), cards = confirmedCards_(), trk = trackerNamesByIssue_();
   var list = rows_('issues').filter(function (r) { return truthy_(r.public) && r.status !== '不公開'; })
-    .map(function (r) { return publicIssueObj_(r, names, cards); });
+    .map(function (r) { return publicIssueObj_(r, names, cards, trk); });
   return { updated: new Date().toISOString(), issues: list };
 }
 
 function publicIssue_(id) {
   var r = find_('issues', 'id', id);
   if (!r || !truthy_(r.public)) return { error: 'not found' };
-  var out = publicIssueObj_(r, topicNames_(), confirmedCards_());
+  var out = publicIssueObj_(r, topicNames_(), confirmedCards_(), trackerNamesByIssue_());
   out.timeline = rows_('timeline').filter(function (t) { return t.issue_id === id; })
-    .map(function (t) { return { date: fmtDate_(t.date), text: String(t.text) }; });
+    .map(function (t) { return { date: fmtDate_(t.date), text: String(t.text), by_tracker: String(t.source).indexOf('tracker') === 0 }; });
   if (out.contested_id) {
     var c = find_('contested', 'id', out.contested_id);
     out.contested_with = String(c.issue_ids).split(',').filter(function (x) { return x && x !== id; })

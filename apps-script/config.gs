@@ -24,6 +24,8 @@ var SCHEMA = {
   timeline: ['issue_id', 'date', 'text', 'source'],
   exceptions: ['id', 'created_at', 'type', 'ref_id', 'detail', 'decision', 'note', 'resolved_at'],
   observers: ['user_hash', 'city', 'town', 'registered_at', 'nickname', 'consent_credit', 'active'],
+  trackers: ['user_hash', 'display_name', 'status', 'applied_at', 'agreed_at', 'approved_at', 'note'],
+  claims: ['id', 'issue_id', 'user_hash', 'claimed_at', 'last_update_at', 'status', 'reminded', 'ended_at', 'end_reason'],
   contacts: ['user_hash', 'line_user_id', 'updated_at'],
   contested: ['id', 'issue_ids', 'lat', 'lng', 'confirmed', 'created_at', 'note'],
   posts: ['id', 'kind', 'text', 'scheduled_at', 'status', 'threads_id', 'note', 'created_at'],
@@ -61,6 +63,9 @@ var CONFIG_DEFAULTS = [
   ['feedback_max_per_day', 5, '同一個 LINE 帳號每天最多送幾則意見回饋'],
   ['feedback_theme_bump', 5, '同一個建議主題累積到幾人，自動升一級優先度（0 表示不升級）'],
   ['feedback_auto_hide', 2, '同一個問題 72 小時內有幾人回饋隱私或內容不妥，就先暫時下架（0 表示不自動下架）'],
+  ['tracker_max_claims', 5, '每位追蹤志工同時最多追蹤幾個問題（0 表示不限）；同一個問題可以有多位志工'],
+  ['tracker_release_days', 30, '追蹤志工幾天沒有更新進度就自動停止追蹤（提前 7 天提醒；0 表示不自動停止）'],
+  ['tracker_notify', 'TRUE', '是否用 LINE 通知志工審核結果、提醒與自動停止（會用到推播額度）'],
   ['notify_feedback', 'TRUE', '建議改好（backlog 改成已完成）時，是否用 LINE 通知提出的人（會用到推播額度）']
 ];
 

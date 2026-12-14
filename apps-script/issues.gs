@@ -247,6 +247,12 @@ function processDecisions() {
   invalidate_('exceptions'); invalidate_('issues');
   rows_('exceptions').forEach(function (e) {
     if (!e.decision || e.resolved_at) return;
+    if (e.type === '志工進度待確認') {
+      var mm = String(e.detail).match(/^公開文字：(.+)$/m);
+      if (e.decision === '公開' && mm) { addTimeline_(e.ref_id, mm[1], 'tracker'); clearApiCache_(); }
+      update_('exceptions', 'id', e.id, { resolved_at: now_() });
+      return;
+    }
     var iss = find_('issues', 'id', e.ref_id);
     if (iss && e.decision === '公開') {
       var patch = { public: true, updated_at: now_() };
@@ -280,6 +286,9 @@ function onSheetEdit(e) {
     var sh = e.range.getSheet();
     var name = sh.getName();
     if (name === 'exceptions') return processDecisions();
+    if (name === 'trackers' && e.range.getRow() >= 2 && e.range.getColumn() === SCHEMA.trackers.indexOf('status') + 1) {
+      return onTrackerStatus_(sh.getRange(e.range.getRow(), 1).getValue(), String(e.value || ''));
+    }
     if (name === 'backlog' && e.range.getRow() >= 2 && e.range.getColumn() === SCHEMA.backlog.indexOf('status') + 1) {
       if (String(e.value) === '已完成') onBacklogDone_(sh.getRange(e.range.getRow(), 1).getValue());
       return;

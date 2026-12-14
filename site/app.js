@@ -155,12 +155,23 @@
       var photos = (i.photos || []).length
         ? '<div class="photos">' + i.photos.map(function (u) { return '<img loading="lazy" alt="回報照片" src="' + esc(u) + '">'; }).join('') + '</div>'
         : '<div class="nophoto">📷 還沒有照片。路過時（停好車後）可以幫忙補一張。</div>';
-      var resp = '';
-      if (i.agency) resp += '<div><span class="k">可能的主管機關：</span>' + esc(i.agency) + '</div>';
-      if (i.village) resp += '<div><span class="k">里：</span>' + esc(i.village) + (i.village_chief ? '（里長 ' + esc(i.village_chief) + '）' : '') + '</div>';
-      if (i.councilors) resp += '<div><span class="k">' + esc(i.council_district || '選區') + '議員（依姓名順序並列）：</span>' + esc(i.councilors) + '</div>';
-      if (!resp) resp = '<div class="hint">目前只在臺南標註負責單位與選區民代。</div>';
-      var tl = (i.timeline || []).map(function (t) { return '<li><div class="d">' + esc(t.date) + '</div>' + esc(t.text) + '</li>'; }).join('');
+      var resp = i.agency
+        ? '<div class="agency"><span class="k">主管機關（可能）</span><b>' + esc(i.agency) + '</b></div>'
+        : '<div class="hint">目前只在臺南標註主管機關。</div>';
+      if (i.village_chief || i.councilors) {
+        resp += '<details class="reps"><summary>也可以請他們協助反映（里長、議員）</summary>' +
+          (i.village_chief ? '<div><span class="k">' + esc(i.village || '') + '里長：</span>' + esc(i.village_chief) + '</div>' : '') +
+          (i.councilors ? '<div><span class="k">' + esc(i.council_district || '選區') + '議員：</span>' + esc(i.councilors) + '</div>' : '') +
+          '<div class="hint">依地點列出，不代表問題是他們造成的；議員依姓名順序並列。資料來源：中選會選舉資料庫。</div></details>';
+      }
+      var trackers = i.trackers || [];
+      var open = ['回報中', '已轉介', '處理中'].indexOf(i.status) >= 0;
+      var trk = trackers.length
+        ? '<div class="trackers">🔎 <b>追蹤中的志工：</b>' + trackers.map(esc).join('、') + '</div>'
+        : (open ? '<div class="hint">目前還沒有志工追蹤這個問題。</div>' : '');
+      if (open) trk += '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('認領 ' + i.id)) + '">🔎 我也想追蹤這個問題</a>';
+      if (trk) trk += '<p class="hint">追蹤志工是自願幫忙打 1999、記下回覆、回去看修好沒有的民眾，不代表市府或任何單位；同一個問題可以有好幾位志工。</p>';
+      var tl = (i.timeline || []).map(function (t) { return '<li' + (t.by_tracker ? ' class="by-tracker"' : '') + '><div class="d">' + esc(t.date) + (t.by_tracker ? '・志工' : '') + '</div>' + esc(t.text) + '</li>'; }).join('');
       var contested = '';
       if (i.contested_with && i.contested_with.length) {
         contested = '<div class="contested"><b>這個地點有不同的困擾</b><br>' +
@@ -184,7 +195,8 @@
         contested +
         '<h3>狀態：' + esc(i.status) + (i.referred ? '（已轉介）' : '') + '</h3>' +
         (tl ? '<ol class="timeline">' + tl + '</ol>' : '') +
-        '<h3>誰可以處理</h3><div class="resp">' + resp + '</div>' +
+        '<h3>負責單位</h3><div class="resp">' + resp + '</div>' +
+        (trk ? '<h3>民間追蹤</h3><div class="track">' + trk + '</div>' : '') +
         '<p class="hint">問題編號 ' + esc(i.id) + '。自己打了 1999？在 LINE 傳「案號 ' + esc(i.id) + ' 你的案號」，我們一起放上來。</p>' +
         '<p class="hint"><a target="_blank" rel="noopener" href="' + esc(lineMsgUrl('意見回饋 ' + i.id + ' ')) + '">這頁資料有錯，或內容不妥？告訴我們</a></p>';
       $('detail').hidden = false;

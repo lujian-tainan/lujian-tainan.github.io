@@ -86,13 +86,21 @@ button, input { font: inherit; }
 .photos img { width: 100%; border-radius: 10px; background: var(--bg); }
 .nophoto { background: #fff7e6; color: var(--warn); border-radius: 10px; padding: 10px; font-size: 14px; }
 .actions { display: grid; gap: 8px; margin: 14px 0; }
-.actions a { text-align: center; text-decoration: none; padding: 10px; border-radius: 10px; font-weight: 600; }
+.actions a, .track a.secondary { text-align: center; text-decoration: none; padding: 10px; border-radius: 10px; font-weight: 600; }
 .actions .primary { background: var(--brand); color: #fff; }
-.actions .secondary { border: 1px solid var(--line); color: var(--ink); }
+.actions .secondary, .track a.secondary { border: 1px solid var(--line); color: var(--ink); }
 .actions .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .detail h3 { font-size: 15px; margin: 18px 0 6px; }
 .resp { font-size: 14px; display: grid; gap: 4px; }
 .resp .k { color: var(--muted); }
+.resp .agency { display: flex; flex-direction: column; gap: 2px; }
+.resp .agency b { font-size: 16px; }
+.reps { margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 6px; }
+.reps summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.reps[open] summary { margin-bottom: 4px; }
+.reps > div { margin: 2px 0; }
+.track { font-size: 14px; display: grid; gap: 6px; }
+.timeline li.by-tracker::before { background: #c77a12; }
 .timeline { list-style: none; padding: 0; margin: 0; font-size: 14px; border-left: 2px solid var(--line); }
 .timeline li { padding: 0 0 8px 12px; position: relative; }
 .timeline li::before { content: ""; position: absolute; left: -6px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--brand); }

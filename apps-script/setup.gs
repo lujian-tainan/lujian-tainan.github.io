@@ -51,6 +51,11 @@ function setup() {
   sheet_('backlog').getRange(2, SCHEMA.backlog.indexOf('status') + 1, 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['待決定', '採納', '不採納', '已完成'], true).build());
 
+  sheet_('trackers').getRange(2, SCHEMA.trackers.indexOf('status') + 1, 1000, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['申請中', '已通過', '停權', '已退出'], true).build());
+  sheet_('claims').getRange(2, SCHEMA.claims.indexOf('status') + 1, 1000, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['追蹤中', '已釋出', '已結束'], true).build());
+
   // 雜湊鹽值
   var props = PropertiesService.getScriptProperties();
   if (!props.getProperty('HASH_SALT')) props.setProperty('HASH_SALT', Utilities.getUuid());
@@ -100,4 +105,5 @@ function installTriggers() {
 function dailyMaintenance() {
   try { if (cfg_('threads_enabled')) refreshThreadsToken(); } catch (e) { notifyAdmin_('Threads 權杖更新失敗', String(e)); }
   try { processDecisions(); } catch (e) { log_('processDecisions 失敗 ' + e); }
+  try { trackerMaintenance(); } catch (e) { log_('trackerMaintenance 失敗 ' + e); }
 }
