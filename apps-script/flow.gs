@@ -42,6 +42,7 @@ function handleText_(u, text) {
   if (/^我這區(的問題)?$/.test(t)) return observerList_(u);
   if (/^(🔎\s*)?(我想當)?追蹤志工$/.test(t)) return trackerStart_(u);
   if (/^我的追蹤$/.test(t)) return trackerMine_(u);
+  if (/^(🏅\s*)?我的(貢獻|等級|稱號)$/.test(t)) return myPoints_(u);
   if ((m = t.match(/^(?:認領|我也想追蹤|我要追蹤)\s*#?\s*(I[0-9a-z]+)\s*$/i))) return claimIssue_(u, m[1]);
   if ((m = t.match(/^(?:追蹤)?進度\s*#?\s*(I[0-9a-z]+)\s*([\s\S]*)$/i))) return trackerProgress_(u, m[1], m[2]);
   if ((m = t.match(/^(?:不追了|停止追蹤)\s*#?\s*(I[0-9a-z]+)\s*$/i))) return unclaim_(u, m[1]);
@@ -55,6 +56,7 @@ function handleText_(u, text) {
 
   if (st && st.step === 'obs_town') return observerSetTown_(u, t, null);
   if (st && st.step === 'trk_name') return trackerSetName_(u, t);
+  if (st && st.step === 'pts_name') return pointsSetName_(u, t);
   if (st && st.step === 'feedback') return finishFeedback_(u, st, t);
 
   if (st && (st.step === 'extra' || st.step === 'fix')) {
@@ -168,6 +170,7 @@ function handlePostback_(u, data) {
   if (p.a === 'vote') return voteFromLine_(u, p.id, p.k || 'vote');
   if (p.a === 'obs') return observerAction_(u, p);
   if (p.a === 'trk') return trackerAction_(u, p);
+  if (p.a === 'pts') return pointsAction_(u, p);
   if (p.a === 'fb') return feedbackPick_(u, p.c);
   if (!st) return reply_(u.replyToken, '這個按鈕已經過期了。輸入「回報問題」重新開始 🙏');
 
@@ -371,5 +374,5 @@ function welcomeText_() {
 
 function helpText_() {
   return '怎麼回報：\n1. 按「回報問題」\n2. 傳位置（可以拖動圖釘，不用在現場）\n3. 點按鈕選類別和狀況\n4. 有照片就傳，沒有也可以\n\n' +
-    '其他指令：\n・我也遇過 I+編號：附議\n・還在 / 修好了 I+編號：路過確認\n・補照片 I+編號：幫問題補照片\n・案號 I+編號 1999案號：你自己打 1999 後，把案號交給我們一起追蹤\n・追蹤志工：自願追蹤問題進度，名字會顯示在問題頁\n・取消：結束目前的回報\n\n💬 對路見臺南有建議、發現資料有錯，或有內容不妥：輸入「意見回饋」告訴我們。';
+    '其他指令：\n・我也遇過 I+編號：附議\n・還在 / 修好了 I+編號：路過確認\n・補照片 I+編號：幫問題補照片\n・案號 I+編號 1999案號：你自己打 1999 後，把案號交給我們一起追蹤\n・追蹤志工：自願追蹤問題進度，名字會顯示在問題頁\n・我的貢獻：看你的貢獻值、等級和稱號\n・取消：結束目前的回報\n\n💬 對路見臺南有建議、發現資料有錯，或有內容不妥：輸入「意見回饋」告訴我們。';
 }

@@ -249,7 +249,8 @@ function processDecisions() {
     if (!e.decision || e.resolved_at) return;
     if (e.type === '志工進度待確認') {
       var mm = String(e.detail).match(/^公開文字：(.+)$/m);
-      if (e.decision === '公開' && mm) { addTimeline_(e.ref_id, mm[1], 'tracker'); clearApiCache_(); }
+      var mh = String(e.detail).match(/^志工代號：(\S+)$/m);
+      if (e.decision === '公開' && mm) { addTimeline_(e.ref_id, mm[1], mh ? 'tracker:' + mh[1] : 'tracker'); clearApiCache_(); }
       update_('exceptions', 'id', e.id, { resolved_at: now_() });
       return;
     }
@@ -285,13 +286,13 @@ function onSheetEdit(e) {
   try {
     var sh = e.range.getSheet();
     var name = sh.getName();
-    if (name === 'exceptions') return processDecisions();
+    if (name === 'exceptions') { processDecisions(); return syncPointsSafe_(); }
     if (name === 'trackers' && e.range.getRow() >= 2 && e.range.getColumn() === SCHEMA.trackers.indexOf('status') + 1) {
       return onTrackerStatus_(sh.getRange(e.range.getRow(), 1).getValue(), String(e.value || ''));
     }
     if (name === 'backlog' && e.range.getRow() >= 2 && e.range.getColumn() === SCHEMA.backlog.indexOf('status') + 1) {
       if (String(e.value) === '已完成') onBacklogDone_(sh.getRange(e.range.getRow(), 1).getValue());
-      return;
+      return syncPointsSafe_();
     }
     if (name !== 'issues' || e.range.getRow() < 2) return;
     var col = SCHEMA.issues.indexOf('status') + 1;
@@ -303,9 +304,14 @@ function onSheetEdit(e) {
     if (['已轉介', '處理中', '已完成'].indexOf(status) >= 0) {
       notifyFollowers_(id, '「' + title + '」有新進度：' + status + '\n' + issueUrl_(id));
     }
+    syncPointsSafe_();
   } catch (err) {
     log_('onSheetEdit 失敗 ' + err);
   }
+}
+
+function syncPointsSafe_() {
+  try { syncPoints_(); } catch (err) { log_('syncPoints_ 失敗 ' + err); }
 }
 
 /** 用 LINE 推播通知回報與附議的人（會占推播額度，可在 config 關閉）。 */

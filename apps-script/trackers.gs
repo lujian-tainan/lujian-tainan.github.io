@@ -155,7 +155,7 @@ function trackerProgress_(u, issueId, text) {
   update_('claims', 'id', claim.id, { last_update_at: now_(), reminded: '' });
   if (flags.length || chk.text.length < body.length) {
     addException_('志工進度待確認', issueId, '公開文字：' + pub.slice(0, 260) + '\n原因：' + uniq_(flags).join('、') +
-      '\n（決定「公開」會把上面這行放上問題頁的時間軸；「不公開」就不放）');
+      '\n（決定「公開」會把上面這行放上問題頁的時間軸；「不公開」就不放）\n志工代號：' + u.hash);
     return reply_(u.replyToken, '收到進度，謝謝你 🙏 這則需要先確認一下內容，確認後會放上問題頁。');
   }
   addTimeline_(issueId, pub, 'tracker:' + u.hash);

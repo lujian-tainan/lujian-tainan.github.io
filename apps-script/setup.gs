@@ -55,6 +55,8 @@ function setup() {
     SpreadsheetApp.newDataValidation().requireValueInList(['申請中', '已通過', '停權', '已退出'], true).build());
   sheet_('claims').getRange(2, SCHEMA.claims.indexOf('status') + 1, 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['追蹤中', '已釋出', '已結束'], true).build());
+  sheet_('points').getRange(2, SCHEMA.points.indexOf('revoked') + 1, 1000, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['FALSE', 'TRUE'], true).build());
 
   // 雜湊鹽值
   var props = PropertiesService.getScriptProperties();
@@ -106,4 +108,5 @@ function dailyMaintenance() {
   try { if (cfg_('threads_enabled')) refreshThreadsToken(); } catch (e) { notifyAdmin_('Threads 權杖更新失敗', String(e)); }
   try { processDecisions(); } catch (e) { log_('processDecisions 失敗 ' + e); }
   try { trackerMaintenance(); } catch (e) { log_('trackerMaintenance 失敗 ' + e); }
+  try { syncPoints_(); } catch (e) { log_('syncPoints_ 失敗 ' + e); }
 }

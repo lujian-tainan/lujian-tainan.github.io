@@ -26,6 +26,8 @@ var SCHEMA = {
   observers: ['user_hash', 'city', 'town', 'registered_at', 'nickname', 'consent_credit', 'active'],
   trackers: ['user_hash', 'display_name', 'status', 'applied_at', 'agreed_at', 'approved_at', 'note'],
   claims: ['id', 'issue_id', 'user_hash', 'claimed_at', 'last_update_at', 'status', 'reminded', 'ended_at', 'end_reason'],
+  points: ['id', 'created_at', 'user_hash', 'kind', 'ref', 'pts', 'revoked', 'note'],
+  profiles: ['user_hash', 'nickname', 'show_public', 'updated_at'],
   contacts: ['user_hash', 'line_user_id', 'updated_at'],
   contested: ['id', 'issue_ids', 'lat', 'lng', 'confirmed', 'created_at', 'note'],
   posts: ['id', 'kind', 'text', 'scheduled_at', 'status', 'threads_id', 'note', 'created_at'],
@@ -66,6 +68,9 @@ var CONFIG_DEFAULTS = [
   ['tracker_max_claims', 5, '每位追蹤志工同時最多追蹤幾個問題（0 表示不限）；同一個問題可以有多位志工'],
   ['tracker_release_days', 30, '追蹤志工幾天沒有更新進度就自動停止追蹤（提前 7 天提醒；0 表示不自動停止）'],
   ['tracker_notify', 'TRUE', '是否用 LINE 通知志工審核結果、提醒與自動停止（會用到推播額度）'],
+  ['points_enabled', 'TRUE', '是否計算貢獻值與等級'],
+  ['points_notify', 'TRUE', '升等時是否用 LINE 恭喜（會用到推播額度）'],
+  ['points_levels', '0 路過的人,30 留心的人,100 街角觀察家,300 巷弄守望者,800 城市守護者', '等級門檻與稱號，格式「分數 稱號」用逗號分隔'],
   ['notify_feedback', 'TRUE', '建議改好（backlog 改成已完成）時，是否用 LINE 通知提出的人（會用到推播額度）']
 ];
 

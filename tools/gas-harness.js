@@ -12,6 +12,8 @@ const ROOT = process.env.GAS_ROOT || path.join(__dirname, '..', 'apps-script'); 
 
 /* ---------- 模擬的 Google 服務 ---------- */
 
+// 和真的試算表一樣：開頭的 ' 只是「當成文字」的標記，讀回來時不會出現
+const cell = (v) => (typeof v === 'string' && v.startsWith("'") ? v.slice(1) : v);
 function makeSheet(name) {
   const data = []; // 二維陣列
   const sh = {
@@ -19,7 +21,7 @@ function makeSheet(name) {
     getName: () => name,
     getLastRow: () => data.length,
     getLastColumn: () => data.reduce((m, r) => Math.max(m, r.length), 0),
-    appendRow: (row) => { data.push(row.slice()); },
+    appendRow: (row) => { data.push(row.map(cell)); },
     setFrozenRows: () => {},
     getDataRange: () => ({ getValues: () => data.map((r) => { const w = sh.getLastColumn(); const o = r.slice(); while (o.length < w) o.push(''); return o; }) }),
     getRange: (r, c, nr, nc) => {
@@ -27,8 +29,8 @@ function makeSheet(name) {
       const rng = {
         getValues: () => { const out = []; for (let i = 0; i < nr; i++) { const row = []; for (let j = 0; j < nc; j++) row.push(((data[r - 1 + i] || [])[c - 1 + j]) ?? ''); out.push(row); } return out; },
         getValue: () => ((data[r - 1] || [])[c - 1]) ?? '',
-        setValues: (vals) => { vals.forEach((row, i) => { while (data.length < r + i) data.push([]); row.forEach((v, j) => { data[r - 1 + i][c - 1 + j] = v; }); }); return rng; },
-        setValue: (v) => { while (data.length < r) data.push([]); data[r - 1][c - 1] = v; return rng; },
+        setValues: (vals) => { vals.forEach((row, i) => { while (data.length < r + i) data.push([]); row.forEach((v, j) => { data[r - 1 + i][c - 1 + j] = cell(v); }); }); return rng; },
+        setValue: (v) => { while (data.length < r) data.push([]); data[r - 1][c - 1] = cell(v); return rng; },
         setFontWeight: () => rng,
         setDataValidation: () => rng,
         clearContent: () => { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) if (data[r - 1 + i]) data[r - 1 + i][c - 1 + j] = ''; return rng; },
@@ -543,6 +545,86 @@ run(`update_('trackers','user_hash',hashUser_('U_T2'),{status:'停權'}); onTrac
 check(pubIssue(tId).trackers.length === 0, '停權 → 追蹤一併結束，問題頁不再顯示');
 say('U_T2', '認領 ' + tId);
 check(!lastReplyText().includes('開始追蹤'), '停權後不能再認領');
+
+console.log('\n== 貢獻值與等級 ==');
+const HU = (u) => run(`hashUser_('${u}')`);
+const pts = (filter) => sheetRows('points').filter(filter || (() => true));
+check(run(`levelOf_(0).title`) === '路過的人' && run(`levelOf_(29).level`) === 1 && run(`levelOf_(30).level`) === 2 &&
+  run(`levelOf_(800).title`) === '城市守護者' && run(`levelOf_(800).next`) === null, '等級門檻與稱號');
+let sp = ctx.syncPoints_();
+check(sp.added > 0, '整理出既有的貢獻（' + sp.added + ' 筆）');
+const refs = pts().map((p) => p.ref);
+check(new Set(refs).size === refs.length, '同一個來源只記一次');
+check(ctx.syncPoints_().added === 0, '再整理一次不會重複加分');
+const pubIds = new Set(sheetRows('issues').filter((r) => String(r.public) === 'true' && r.status !== '不公開').map((r) => r.id));
+check(pts((p) => /^(new|join|photo|fixed|trk):/.test(p.ref)).every((p) => pubIds.has(p.ref.split(':')[1]) || String(p.revoked) === 'true'), '只有公開的問題才給分');
+const hidden = sheetRows('issues').filter((r) => String(r.public) !== 'true');
+check(!hidden.length || !pts((p) => p.ref === 'new:' + hidden[0].id).length, '還沒公開（待確認）的問題不給分');
+const trkRefs = pts((p) => p.ref.startsWith('trk:' + tId + ':' + HU('U_T1')));
+check(trkRefs.length === 1 && Number(trkRefs[0].pts) === 5, '志工同一題同一週寫好幾次進度，只算一次');
+const newRows = pts((p) => p.ref.startsWith('new:'));
+check(newRows.length > 0 && newRows.every((p) => Number(p.pts) === 10 && p.user_hash), '回報新問題 +10（記在第一位回報者）');
+// 升等通知：先放 25 點，再回報修好並經確認結案（+5）→ 30 點升到 Lv.2
+run(`append_('points',{id:'Ptest',created_at:now_(),user_hash:hashUser_('U_L'),kind:'測試',ref:'manual:1',pts:25,revoked:false,note:''}); rememberContact_(hashUser_('U_L'),'U_L')`);
+ctx.syncPoints_();
+run(`append_('votes',{issue_id:'${tId}',user_hash:hashUser_('U_L'),kind:'fixed',created_at:now_()})`);
+sp = ctx.syncPoints_();
+check(!pts((p) => p.ref === 'fixed:' + tId + ':' + HU('U_L')).length, '回報修好：結案前不給分');
+run(`update_('issues','id','${tId}',{status:'已完成'})`);
+p0 = pushes().length;
+sp = ctx.syncPoints_();
+check(pts((p) => p.ref === 'fixed:' + tId + ':' + HU('U_L')).length === 1, '確認結案後 +5');
+check(sp.levelUps >= 1 && JSON.stringify(pushes().slice(p0)).includes('Lv.2') && JSON.stringify(pushes().slice(p0)).includes('留心的人'), '升等 → LINE 恭喜');
+p0 = pushes().length;
+ctx.syncPoints_();
+check(pushes().length === p0, '不重複恭喜');
+say('U_L', '我的貢獻');
+check(lastReplyText().includes('Lv.2「留心的人」') && lastReplyText().includes('貢獻值：30') && lastReplyText().includes('再 70 點'), '我的貢獻：等級、分數、離下一級多遠');
+check(lastReplyText().includes('只有你自己看得到') && lastQuick().includes('在問題頁顯示稱號'), '預設不公開');
+check(!pubIssue(tId).contributors.length, '沒同意前，問題頁不列出');
+pb('U_L', 'a=pts&v=show');
+check(lastReplyText().includes('猜到你常經過的地方'), '公開前說明風險');
+say('U_L', '市府小幫手');
+check(lastReplyText().includes('官方'), '暱稱不能讓人以為是官方');
+say('U_L', '小雨');
+check(lastReplyText().includes('會顯示「小雨」'), '設定暱稱');
+check(JSON.stringify(pubIssue(tId).contributors) === JSON.stringify([{ name: '小雨', title: '留心的人' }]), '問題頁顯示暱稱與稱號');
+pb('U_L', 'a=pts&v=hide');
+check(!pubIssue(tId).contributors.length, '取消後不再顯示');
+// 一起回報、補照片：找回報最多的問題，公開後再整理
+const counts = {};
+sheetRows('reports').forEach((r) => { counts[r.issue_id] = (counts[r.issue_id] || 0) + 1; });
+const busy = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+run(`update_('issues','id','${busy}',{public:true,status:'回報中'})`);
+ctx.syncPoints_();
+const busyRows = pts((p) => p.ref.split(':')[1] === busy);
+check(busyRows.some((p) => p.ref.startsWith('join:') && Number(p.pts) === 3), '回報別人回報過的問題 +3');
+check(busyRows.some((p) => p.ref.startsWith('photo:') && Number(p.pts) === 5), '照片可以公開 +5');
+check(!busyRows.some((p) => p.ref.startsWith('join:') && p.user_hash === (busyRows.find((x) => x.ref.startsWith('new:')) || {}).user_hash), '第一位回報者不會再拿「一起回報」');
+// 手動收回、自動收回
+const revOne = pts((p) => p.ref.startsWith('new:'))[0];
+run(`update_('points','id','${revOne.id}',{revoked:true})`);
+ctx.syncPoints_();
+check(pts((p) => p.ref === revOne.ref).length === 1, '手動收回的分數不會被補回來');
+run(`update_('points','id','${revOne.id}',{revoked:false})`);
+const anyJoin = pts((p) => /^(new|join):/.test(p.ref) && String(p.revoked) !== 'true' && p.ref.split(':')[1] !== tId)[0];
+if (anyJoin) {
+  const iid = anyJoin.ref.split(':')[1];
+  run(`update_('issues','id','${iid}',{public:false,status:'不公開'})`);
+  sp = ctx.syncPoints_();
+  check(sp.revoked >= 1 && pts((p) => p.ref.split(':')[1] === iid).every((p) => String(p.revoked) === 'true'), '問題下架 → 相關分數自動收回');
+}
+// 建議被採納
+const fbTheme = sheetRows('feedback').find((f) => f.theme_id && f.user_hash);
+if (fbTheme) {
+  run(`update_('backlog','id','${fbTheme.theme_id}',{status:'採納'})`);
+  ctx.syncPoints_();
+  check(pts((p) => p.ref === 'fb:' + fbTheme.theme_id + ':' + fbTheme.user_hash && Number(p.pts) === 10).length === 1, '建議被採納 +10');
+}
+check(ctx.pointsWeeklySection_().includes('【貢獻值】') && ctx.pointsWeeklySection_().includes('各等級人數'), '每週信只有整體數字');
+run(`update_('config','key','points_levels',{value:'0 新手,10 老手'}); _cfg = null;`);
+check(run(`levelOf_(12).title`) === '老手', 'config 可以改門檻與稱號');
+run(`update_('config','key','points_levels',{value:'0 路過的人,30 留心的人,100 街角觀察家,300 巷弄守望者,800 城市守護者'}); _cfg = null;`);
 
 console.log('\n== Claude 請求格式 ==');
 const haiku = calls.claude.find((b) => b.model === 'claude-haiku-5-5');

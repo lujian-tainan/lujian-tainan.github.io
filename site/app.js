@@ -172,6 +172,9 @@
       if (open) trk += '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('認領 ' + i.id)) + '">🔎 我也想追蹤這個問題</a>';
       if (trk) trk += '<p class="hint">追蹤志工是自願幫忙打 1999、記下回覆、回去看修好沒有的民眾，不代表市府或任何單位；同一個問題可以有好幾位志工。</p>';
       var tl = (i.timeline || []).map(function (t) { return '<li' + (t.by_tracker ? ' class="by-tracker"' : '') + '><div class="d">' + esc(t.date) + (t.by_tracker ? '・志工' : '') + '</div>' + esc(t.text) + '</li>'; }).join('');
+      var ctb = (i.contributors || []).map(function (c) { return esc(c.name) + '<span class="title">・' + esc(c.title) + '</span>'; });
+      var thanks = ctb.length ? '<div class="thanks">🙌 <b>一起出力的人：</b>' + ctb.join('、') +
+        '<div class="hint">只列出同意公開暱稱的人。在 LINE 傳「我的貢獻」可以看自己的稱號。</div></div>' : '';
       var contested = '';
       if (i.contested_with && i.contested_with.length) {
         contested = '<div class="contested"><b>這個地點有不同的困擾</b><br>' +
@@ -192,6 +195,7 @@
         '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('修好了 ' + i.id)) + '">✅ 修好了</a></div>' +
         (i.needs_photo ? '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('補照片 ' + i.id)) + '">📷 幫忙補照片</a>' : '') +
         '<div class="hint">每個 LINE 帳號每個問題只算一次。</div></div>' +
+        thanks +
         contested +
         '<h3>狀態：' + esc(i.status) + (i.referred ? '（已轉介）' : '') + '</h3>' +
         (tl ? '<ol class="timeline">' + tl + '</ol>' : '') +
