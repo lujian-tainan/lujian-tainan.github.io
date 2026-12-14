@@ -51,7 +51,7 @@ function handleEvent_(ev) {
   else if (m.type === 'location') handleLocation_(u, m);
   else if (m.type === 'image') handleImage_(u, m);
   else if (m.type === 'audio') reply_(u.replyToken, '目前還沒辦法辨識語音 🙏 可以改打一句話，或直接按「完成」跳過。');
-  else if (m.type === 'video') reply_(u.replyToken, '影片檔太大，系統還沒辦法處理。行車紀錄器的畫面可以改傳截圖 🙏');
+  else if (m.type === 'video') reply_(u.replyToken, '影片檔太大，系統還沒辦法處理。可以改傳照片，或影片的截圖 🙏');
   else reply_(u.replyToken, '請照按鈕的提示操作，或輸入「回報問題」重新開始。');
 }
 

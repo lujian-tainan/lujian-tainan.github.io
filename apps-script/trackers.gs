@@ -16,7 +16,7 @@ var TRACKER_RULES =
   '・只寫看到的事實（例如「已打 1999」「市府回覆會在 3 月施工」）\n' +
   '・不做人身攻擊，不寫政黨、不點名民代或個人\n' +
   '・不自稱代表市府、路見臺南或任何單位\n' +
-  '・路過查看時注意安全，停好車再操作手機\n\n' +
+  '・路過查看時注意安全，停下來再操作手機\n\n' +
   '🙈 公開的只有你自己取的名稱（可以用暱稱），不會公開你的 LINE 或聯絡方式。隨時可以退出。';
 
 var TRACKER_NAME_BLOCK = /官方|市府|市政府|政府|議員|里長|區長|局長|路見|管理員|客服|admin/i;
@@ -132,7 +132,7 @@ function claimIssue_(u, issueId) {
   clearApiCache_();
   var others = activeClaims_(function (c) { return c.issue_id === issueId && c.user_hash !== u.hash; }).length;
   reply_(u.replyToken, '開始追蹤「' + iss.title + '」🔎' + (others ? '\n另外還有 ' + others + ' 位志工也在追蹤，可以在問題頁看到彼此的進度。' : '') +
-    '\n\n' + trackerHowTo_(issueId) + '\n\n⚠️ 路過查看時請注意安全。');
+    '\n\n' + trackerHowTo_(issueId) + '\n\n⚠️ 路過查看時請注意安全，停下來再操作手機。');
 }
 
 function trackerProgress_(u, issueId, text) {

@@ -69,6 +69,6 @@ function observerList_(u) {
     lines.push('', '👀 好一陣子沒人確認（傳「還在 編號」或「修好了 編號」）');
     stale.forEach(function (r) { lines.push('・' + r.id + '｜' + r.title + '（' + fmtDate_(r.last_seen_at) + '）'); });
   }
-  lines.push('', '⚠️ 路過時請注意安全，停好車再操作手機。');
+  lines.push('', '⚠️ 路過時請注意安全，停下來再操作手機。');
   reply_(u.replyToken, lines.join('\n'));
 }

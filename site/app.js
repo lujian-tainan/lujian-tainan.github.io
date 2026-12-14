@@ -154,7 +154,7 @@
       if (i.shape === 'segment' && i.length_m) where += '｜一段路約 ' + i.length_m + ' 公尺' + (i.direction ? '，' + i.direction : '');
       var photos = (i.photos || []).length
         ? '<div class="photos">' + i.photos.map(function (u) { return '<img loading="lazy" alt="回報照片" src="' + esc(u) + '">'; }).join('') + '</div>'
-        : '<div class="nophoto">📷 還沒有照片。路過時（停好車後）可以幫忙補一張。</div>';
+        : '<div class="nophoto">📷 還沒有照片。下次經過時，可以在安全的地方幫忙補一張。</div>';
       var resp = i.agency
         ? '<div class="agency"><span class="k">主管機關（可能）</span><b>' + esc(i.agency) + '</b></div>'
         : '<div class="hint">目前只在臺南標註主管機關。</div>';

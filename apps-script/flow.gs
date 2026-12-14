@@ -89,7 +89,7 @@ function startReport_(u, init) {
   if (init.photo) st.photos.push(init.photo);
   setState_(u, st);
   reply_(u.replyToken, quick_(
-    '請傳送問題的位置 📍\n\n不在現場也沒關係：打開位置後可以拖動地圖上的圖釘，騎完再回報就好。\n⚠️ 騎車時請不要操作手機。',
+    '請傳送問題的位置 📍\n\n不在現場也沒關係：打開位置後可以拖動地圖上的圖釘，到家再回報就好。\n⚠️ 開車、騎車或走路時，請先停下來，到安全的地方再操作手機。',
     [{ location: true, label: '傳送位置' }, { label: '取消', data: 'a=cancel' }]));
 }
 
@@ -226,7 +226,7 @@ function askCurrent_(u, st, prefix) {
         { label: '↔️ 一段路', data: 'a=shape&v=segment' }]);
       break;
     case 'end':
-      msg = quick_(prefix + '請依照你騎的方向，再傳一次位置當作「終點」。這樣也能知道是哪個方向的車道。',
+      msg = quick_(prefix + '請沿著你經過的方向，再傳一次位置當作「終點」。如果問題只在某一側，這樣也能知道是哪一側。',
         [{ location: true, label: '傳送終點' }, { label: '改成一個點', data: 'a=shape&v=point' }]);
       break;
     case 'topic':
@@ -251,7 +251,7 @@ function askCurrent_(u, st, prefix) {
       }).concat([{ label: '跳過', data: 'a=pos&v=skip' }]));
       break;
     case 'extra':
-      msg = quick_(prefix + (st.photos && st.photos.length ? '已經有照片了。' : '有照片或行車紀錄器截圖嗎？（選填）') +
+      msg = quick_(prefix + (st.photos && st.photos.length ? '已經有照片了。' : '有照片嗎？（選填，手機照片或行車紀錄器截圖都可以）') +
         '\n也可以打一句話補充。沒有的話直接按「完成」。', [
         { label: '✅ 完成', data: 'a=done' }, { cameraRoll: true, label: '選照片' }, { camera: true, label: '拍照' }]);
       break;
@@ -366,7 +366,7 @@ function finishFillPhoto_(u, st, fileId) {
 function welcomeText_() {
   return '歡迎加入路見臺南 👋\n\n這裡可以回報臺南的交通問題：坑洞、號誌、人行道、危險路口……\n\n' +
     '📷 按選單的「回報問題」開始，點幾個按鈕就完成，照片選填\n🗺️「看地圖」可以看你家附近有哪些問題\n🙋「我想當觀察員」一起照顧你那一區\n\n' +
-    '⚠️ 騎車時請不要操作手機，騎完再回報就好。';
+    '⚠️ 開車、騎車或走路時，請先停下來，到安全的地方再操作手機。';
 }
 
 function helpText_() {
