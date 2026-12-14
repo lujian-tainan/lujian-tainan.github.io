@@ -1,0 +1,91 @@
+{
+ "updated": "2026-12-14",
+ "source": "依臺南市政府各局處業務職掌整理的預設對照；1999 回覆實際承辦單位後請修正",
+ "note": "",
+ "rows": [
+  {
+   "topic": "road",
+   "condition": "",
+   "city": "臺南市",
+   "agency": "工務局",
+   "note": ""
+  },
+  {
+   "topic": "road",
+   "condition": "人孔蓋高低差",
+   "city": "臺南市",
+   "agency": "工務局（人孔蓋可能屬台電、自來水、電信或污水單位，由 1999 分派）",
+   "note": ""
+  },
+  {
+   "topic": "road",
+   "condition": "積水",
+   "city": "臺南市",
+   "agency": "水利局",
+   "note": ""
+  },
+  {
+   "topic": "marking",
+   "condition": "",
+   "city": "臺南市",
+   "agency": "交通局",
+   "note": ""
+  },
+  {
+   "topic": "sidewalk",
+   "condition": "",
+   "city": "臺南市",
+   "agency": "工務局",
+   "note": ""
+  },
+  {
+   "topic": "sidewalk",
+   "condition": "被佔用",
+   "city": "臺南市",
+   "agency": "警察局（騎樓佔用由各分局處理）",
+   "note": ""
+  },
+  {
+   "topic": "intersection",
+   "condition": "",
+   "city": "臺南市",
+   "agency": "交通局",
+   "note": ""
+  },
+  {
+   "topic": "parking",
+   "condition": "",
+   "city": "臺南市",
+   "agency": "警察局",
+   "note": ""
+  },
+  {
+   "topic": "school",
+   "condition": "",
+   "city": "臺南市",
+   "agency": "交通局、教育局",
+   "note": ""
+  },
+  {
+   "topic": "scooter",
+   "condition": "",
+   "city": "臺南市",
+   "agency": "交通局",
+   "note": ""
+  },
+  {
+   "topic": "bus",
+   "condition": "",
+   "city": "臺南市",
+   "agency": "交通局",
+   "note": ""
+  },
+  {
+   "topic": "other",
+   "condition": "",
+   "city": "臺南市",
+   "agency": "請 1999 協助分派",
+   "note": ""
+  }
+ ]
+}

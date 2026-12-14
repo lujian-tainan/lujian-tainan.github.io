@@ -1,0 +1,392 @@
+{
+ "updated": "2026-11-29",
+ "source": "新聞整理（數位時代 2026-11-29 報導），中選會正式公告後請核對：https://db.cec.gov.tw/",
+ "note": "原住民選區（第12、13選區）不依地理位置對應，不列入。",
+ "rows": [
+  {
+   "council_district": "第1選區",
+   "towns": "後壁區、白河區、東山區、鹽水區、新營區、柳營區",
+   "name": "陳詩薇",
+   "party": "台灣民眾黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第1選區",
+   "towns": "後壁區、白河區、東山區、鹽水區、新營區、柳營區",
+   "name": "沈家鳳",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第1選區",
+   "towns": "後壁區、白河區、東山區、鹽水區、新營區、柳營區",
+   "name": "王宣貿",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第1選區",
+   "towns": "後壁區、白河區、東山區、鹽水區、新營區、柳營區",
+   "name": "李宗翰",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第1選區",
+   "towns": "後壁區、白河區、東山區、鹽水區、新營區、柳營區",
+   "name": "蔡育輝",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第2選區",
+   "towns": "北門區、學甲區、將軍區、七股區、佳里區、西港區",
+   "name": "蔡秋蘭",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第2選區",
+   "towns": "北門區、學甲區、將軍區、七股區、佳里區、西港區",
+   "name": "蔡蘇秋金",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第2選區",
+   "towns": "北門區、學甲區、將軍區、七股區、佳里區、西港區",
+   "name": "陳昆和",
+   "party": "無黨籍",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第2選區",
+   "towns": "北門區、學甲區、將軍區、七股區、佳里區、西港區",
+   "name": "謝舒凡",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第2選區",
+   "towns": "北門區、學甲區、將軍區、七股區、佳里區、西港區",
+   "name": "方一峰",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第3選區",
+   "towns": "下營區、六甲區、麻豆區、官田區、大內區",
+   "name": "吳通龍",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第3選區",
+   "towns": "下營區、六甲區、麻豆區、官田區、大內區",
+   "name": "陳秋宏",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第3選區",
+   "towns": "下營區、六甲區、麻豆區、官田區、大內區",
+   "name": "尤淨寬",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第4選區",
+   "towns": "楠西區、南化區、玉井區、左鎮區",
+   "name": "周奕齊",
+   "party": "無黨籍",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第5選區",
+   "towns": "善化區、安定區、新市區、山上區、新化區",
+   "name": "李文俊",
+   "party": "無黨籍",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第5選區",
+   "towns": "善化區、安定區、新市區、山上區、新化區",
+   "name": "李偉智",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第5選區",
+   "towns": "善化區、安定區、新市區、山上區、新化區",
+   "name": "林志展",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第5選區",
+   "towns": "善化區、安定區、新市區、山上區、新化區",
+   "name": "余柷青",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第5選區",
+   "towns": "善化區、安定區、新市區、山上區、新化區",
+   "name": "李佳蓉",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第6選區",
+   "towns": "安南區",
+   "name": "蔡麗青",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第6選區",
+   "towns": "安南區",
+   "name": "郭信良",
+   "party": "無黨籍",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第6選區",
+   "towns": "安南區",
+   "name": "邱昭勝",
+   "party": "無黨籍",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第6選區",
+   "towns": "安南區",
+   "name": "黃麗招",
+   "party": "無黨籍",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第6選區",
+   "towns": "安南區",
+   "name": "郭品辰",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第6選區",
+   "towns": "安南區",
+   "name": "李中岑",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第7選區",
+   "towns": "永康區",
+   "name": "林燕祝",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第7選區",
+   "towns": "永康區",
+   "name": "楊中成",
+   "party": "台灣團結聯盟",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第7選區",
+   "towns": "永康區",
+   "name": "卞宗康",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第7選區",
+   "towns": "永康區",
+   "name": "朱正軒",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第7選區",
+   "towns": "永康區",
+   "name": "林冠維",
+   "party": "無黨籍",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第7選區",
+   "towns": "永康區",
+   "name": "陳秋萍",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第7選區",
+   "towns": "永康區",
+   "name": "黃肇輝",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第8選區",
+   "towns": "北區、中西區",
+   "name": "許至椿",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第8選區",
+   "towns": "北區、中西區",
+   "name": "蔡宗豪",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第8選區",
+   "towns": "北區、中西區",
+   "name": "邱莉莉",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第8選區",
+   "towns": "北區、中西區",
+   "name": "周嘉韋",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第8選區",
+   "towns": "北區、中西區",
+   "name": "童小芸",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第8選區",
+   "towns": "北區、中西區",
+   "name": "沈震南",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第9選區",
+   "towns": "安平區、南區",
+   "name": "李伯利",
+   "party": "無黨籍",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第9選區",
+   "towns": "安平區、南區",
+   "name": "林依婷",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第9選區",
+   "towns": "安平區、南區",
+   "name": "葉翰勳",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第9選區",
+   "towns": "安平區、南區",
+   "name": "李啟維",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第9選區",
+   "towns": "安平區、南區",
+   "name": "周麗津",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第9選區",
+   "towns": "安平區、南區",
+   "name": "盧崑福",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第10選區",
+   "towns": "東區",
+   "name": "蔡筱薇",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第10選區",
+   "towns": "東區",
+   "name": "李宗霖",
+   "party": "無黨籍",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第10選區",
+   "towns": "東區",
+   "name": "歐政豪",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第10選區",
+   "towns": "東區",
+   "name": "王家貞",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第10選區",
+   "towns": "東區",
+   "name": "曾之婕",
+   "party": "無黨籍",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第11選區",
+   "towns": "仁德區、歸仁區、關廟區、龍崎區",
+   "name": "翁語含",
+   "party": "中國國民黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第11選區",
+   "towns": "仁德區、歸仁區、關廟區、龍崎區",
+   "name": "杜素吟",
+   "party": "無黨籍",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第11選區",
+   "towns": "仁德區、歸仁區、關廟區、龍崎區",
+   "name": "許又仁",
+   "party": "無黨籍",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第11選區",
+   "towns": "仁德區、歸仁區、關廟區、龍崎區",
+   "name": "陳皇宇",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第11選區",
+   "towns": "仁德區、歸仁區、關廟區、龍崎區",
+   "name": "郭鴻儀",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  },
+  {
+   "council_district": "第11選區",
+   "towns": "仁德區、歸仁區、關廟區、龍崎區",
+   "name": "鄭佳欣",
+   "party": "民主進步黨",
+   "term_start": "2026-12-25"
+  }
+ ]
+}

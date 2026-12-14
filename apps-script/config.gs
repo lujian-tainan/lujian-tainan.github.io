@@ -1,0 +1,243 @@
+/**
+ * 路見臺南：共用設定、試算表結構與小工具。
+ * 金鑰一律放在「指令碼屬性」，不要寫在程式碼或試算表裡。
+ */
+
+var APP = {
+  NAME: '路見臺南',
+  HOME_CITY: '臺南市',
+  MODEL_FAST: 'claude-haiku-5-5',   // 民眾端整理：便宜、快
+  MODEL_DRAFT: 'claude-sonnet-5-5', // 每週草稿
+  ANTHROPIC_VERSION: '2026-10-21'
+};
+
+/** 各分頁的欄位。setup() 會依這裡建立分頁與標題列。 */
+var SCHEMA = {
+  issues: ['id', 'created_at', 'updated_at', 'status', 'public', 'topic', 'condition', 'severity', 'position',
+    'shape', 'lat', 'lng', 'lat2', 'lng2', 'direction', 'length_m', 'city', 'town', 'village', 'village_chief',
+    'council_district', 'councilors', 'agency', 'title', 'location_desc', 'urgency', 'safety', 'contested_id',
+    'needs_photo', 'photo_ids', 'report_count', 'vote_count', 'still_count', 'fixed_count', 'last_seen_at',
+    'case_no'],
+  reports: ['id', 'created_at', 'channel', 'user_hash', 'issue_id', 'raw_text', 'photo_file_id', 'photo_public',
+    'llm_json', 'flags', 'status'],
+  votes: ['issue_id', 'user_hash', 'kind', 'created_at'],
+  timeline: ['issue_id', 'date', 'text', 'source'],
+  exceptions: ['id', 'created_at', 'type', 'ref_id', 'detail', 'decision', 'note', 'resolved_at'],
+  observers: ['user_hash', 'city', 'town', 'registered_at', 'nickname', 'consent_credit', 'active'],
+  contacts: ['user_hash', 'line_user_id', 'updated_at'],
+  contested: ['id', 'issue_ids', 'lat', 'lng', 'confirmed', 'created_at', 'note'],
+  posts: ['id', 'kind', 'text', 'scheduled_at', 'status', 'threads_id', 'note', 'created_at'],
+  threads_seen: ['reply_id', 'media_id', 'username', 'processed_at', 'result'],
+  topics: ['id', 'name', 'conditions', 'active', 'order', 'note'],
+  villages: ['village_code', 'city', 'town', 'village', 'chief', 'council_district'],
+  councilors: ['council_district', 'towns', 'name', 'party', 'term_start'],
+  agencies: ['topic', 'condition', 'city', 'agency', 'note'],
+  feedback: ['id', 'created_at', 'channel', 'user_hash', 'issue_id', 'category', 'priority', 'text', 'photo_ids', 'summary',
+    'theme_id', 'status', 'flags', 'reported_at'],
+  backlog: ['id', 'title', 'category', 'priority', 'count', 'first_at', 'last_at', 'feedback_ids', 'status', 'decision_note',
+    'done_at', 'notified'],
+  config: ['key', 'value', 'note']
+};
+
+/** 可在 config 分頁調整的參數與預設值。 */
+var CONFIG_DEFAULTS = [
+  ['merge_radius_m', 80, '幾公尺內視為可能重複'],
+  ['merge_days', 30, '幾天內的回報才比對'],
+  ['segment_overlap', 0.5, '兩段路重疊超過多少比例，視為可能重複'],
+  ['segment_max_m', 2000, '一段路最長幾公尺，超過就請回報者分段'],
+  ['petition_votes', 15, '附議數達到多少產生 1999 陳情草稿'],
+  ['spike_votes_per_hour', 20, '一小時內附議超過多少視為異常'],
+  ['spike_votes_contested', 10, '議題卡上的問題，一小時內附議超過多少視為異常'],
+  ['max_reports_per_hour', 5, '同一個 LINE 帳號每小時最多回報幾則'],
+  ['max_reports_per_day', 20, '同一個 LINE 帳號每天最多回報幾則'],
+  ['open_cities', '臺南市', '完整經營的縣市，用逗號分隔；其他縣市只收錄、不轉介'],
+  ['city_review_reports', 200, '其他縣市回報累積到多少，週報會提醒你評估'],
+  ['title_max_len', 30, '公開標題最多幾個字'],
+  ['text_max_len', 500, '民眾文字超過幾個字直接送例外佇列'],
+  ['refdata_url', '', '對照資料的網址（第 6 章部署地圖後填入，例如 https://lujian-tainan.github.io/data/）'],
+  ['threads_enabled', 'FALSE', 'Threads 串接完成後改成 TRUE'],
+  ['threads_autoreply', 'TRUE', '是否自動回覆 Threads 留言'],
+  ['notify_progress', 'TRUE', '問題有進度時，是否用 LINE 推播通知回報者（會用到推播額度）'],
+  ['feedback_max_per_day', 5, '同一個 LINE 帳號每天最多送幾則意見回饋'],
+  ['feedback_theme_bump', 5, '同一個建議主題累積到幾人，自動升一級優先度（0 表示不升級）'],
+  ['feedback_auto_hide', 2, '同一個問題 72 小時內有幾人回饋隱私或內容不妥，就先暫時下架（0 表示不自動下架）'],
+  ['notify_feedback', 'TRUE', '建議改好（backlog 改成已完成）時，是否用 LINE 通知提出的人（會用到推播額度）']
+];
+
+/** 第一個月的 8 個交通子議題（setup 時寫入 topics 分頁，之後在分頁裡增修）。 */
+var TOPIC_DEFAULTS = [
+  ['road', '路面坑洞、人孔蓋', '坑洞,龜裂,補丁不平,人孔蓋高低差,積水,路面其他'],
+  ['marking', '號誌、標線', '號誌故障,號誌時間不合理,標線看不清楚,標線設計不合理,標誌被擋住'],
+  ['sidewalk', '人行道、騎樓', '高低落差,被佔用,沒有人行道,鋪面破損,無障礙設施不足'],
+  ['intersection', '危險路口', '視線被擋,車速太快,動線混亂,行人穿越危險'],
+  ['parking', '違停熱點', '佔用車道,佔用人行道,佔用路口,佔用公車站'],
+  ['school', '通學路安全', '沒有安全步行空間,接送車輛混亂,過馬路危險'],
+  ['scooter', '機車停車與待轉區', '待轉區設計不良,機車停車格不足,機車道設計不良'],
+  ['bus', '公車班次、站牌', '班次太少或不準,站牌資訊不清,候車環境差,站位難以上下車'],
+  ['other', '交通以外的問題', '']
+];
+
+var SEVERITIES = ['輕微', '要小心閃避', '很危險'];
+var POSITIONS = ['機車道或慢車道', '汽車道', '路口內', '人行道或騎樓', '整條路'];
+
+/* ---------- 指令碼屬性 ---------- */
+
+function prop_(key, required) {
+  var v = PropertiesService.getScriptProperties().getProperty(key);
+  if (required && !v) throw new Error('缺少指令碼屬性 ' + key + '，請見《技術操作手冊》第 4 章');
+  return v || '';
+}
+
+/* ---------- 試算表存取 ---------- */
+
+var _ss = null;
+var _rowsCache = {};
+
+function ss_() {
+  if (!_ss) _ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(prop_('SHEET_ID', true));
+  return _ss;
+}
+
+function sheet_(name) {
+  var sh = ss_().getSheetByName(name);
+  if (!sh) throw new Error('找不到分頁 ' + name + '，請先執行 setup');
+  return sh;
+}
+
+/** 讀出整個分頁，回傳物件陣列（每列加上 _row 列號）。同一次執行內會快取。 */
+function rows_(name) {
+  if (_rowsCache[name]) return _rowsCache[name];
+  var sh = sheet_(name);
+  var values = sh.getDataRange().getValues();
+  var head = values.shift() || [];
+  var out = values.map(function (r, i) {
+    var o = { _row: i + 2 };
+    head.forEach(function (h, j) { o[h] = r[j]; });
+    return o;
+  });
+  _rowsCache[name] = out;
+  return out;
+}
+
+function invalidate_(name) { delete _rowsCache[name]; }
+
+function append_(name, obj) {
+  var cols = SCHEMA[name];
+  var row = cols.map(function (c) { return obj[c] === undefined ? '' : toCell_(obj[c]); });
+  sheet_(name).appendRow(row);
+  invalidate_(name);
+}
+
+/** 依 key 欄找到第一列，更新 patch 中的欄位。找不到回傳 false。 */
+function update_(name, keyCol, keyVal, patch) {
+  var cols = SCHEMA[name];
+  var list = rows_(name);
+  for (var i = 0; i < list.length; i++) {
+    if (String(list[i][keyCol]) === String(keyVal)) {
+      var sh = sheet_(name);
+      Object.keys(patch).forEach(function (k) {
+        var c = cols.indexOf(k);
+        if (c >= 0) sh.getRange(list[i]._row, c + 1).setValue(toCell_(patch[k]));
+        list[i][k] = patch[k];
+      });
+      return true;
+    }
+  }
+  return false;
+}
+
+function find_(name, keyCol, keyVal) {
+  var list = rows_(name);
+  for (var i = 0; i < list.length; i++) if (String(list[i][keyCol]) === String(keyVal)) return list[i];
+  return null;
+}
+
+function toCell_(v) {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'object' && !(v instanceof Date)) return JSON.stringify(v);
+  // 避免民眾文字被試算表當成公式執行
+  if (typeof v === 'string' && /^[=+\-@]/.test(v)) return "'" + v;
+  return v;
+}
+
+function parseJson_(s, fallback) {
+  if (!s) return fallback;
+  try { return JSON.parse(s); } catch (e) { return fallback; }
+}
+
+/* ---------- 參數 ---------- */
+
+var _cfg = null;
+function cfg_(key) {
+  if (!_cfg) {
+    _cfg = {};
+    CONFIG_DEFAULTS.forEach(function (d) { _cfg[d[0]] = d[1]; });
+    try {
+      rows_('config').forEach(function (r) { if (r.key !== '') _cfg[r.key] = r.value; });
+    } catch (e) { /* setup 之前 */ }
+  }
+  var v = _cfg[key];
+  if (v === 'TRUE' || v === true) return true;
+  if (v === 'FALSE' || v === false) return false;
+  return v;
+}
+
+function cfgNum_(key) { return Number(cfg_(key)) || 0; }
+
+function openCities_() {
+  return String(cfg_('open_cities') || APP.HOME_CITY).split(/[,，]/).map(function (s) { return s.trim(); });
+}
+
+/* ---------- 子議題 ---------- */
+
+function topics_() {
+  var list = [];
+  try { list = rows_('topics'); } catch (e) { list = []; }
+  if (!list.length) {
+    list = TOPIC_DEFAULTS.map(function (t, i) {
+      return { id: t[0], name: t[1], conditions: t[2], active: true, order: i + 1 };
+    });
+  }
+  return list.filter(function (t) { return t.active === true || t.active === 'TRUE'; })
+    .sort(function (a, b) { return Number(a.order) - Number(b.order); })
+    .map(function (t) {
+      return {
+        id: String(t.id), name: String(t.name),
+        conditions: String(t.conditions || '').split(/[,，]/).map(function (s) { return s.trim(); }).filter(String)
+      };
+    });
+}
+
+function topicById_(id) {
+  var t = topics_().filter(function (x) { return x.id === id; });
+  return t[0] || null;
+}
+
+/* ---------- 小工具 ---------- */
+
+function now_() { return new Date(); }
+
+function newId_(prefix) {
+  var d = Utilities.formatDate(new Date(), APP_TZ_(), 'yyMMdd');
+  var r = Math.floor(Math.random() * 46656).toString(36);
+  while (r.length < 3) r = '0' + r;
+  return prefix + d + r;
+}
+
+function APP_TZ_() { return 'Asia/Taipei'; }
+
+/** LINE 使用者代碼只存雜湊值。鹽值放在指令碼屬性 HASH_SALT（setup 時自動產生）。 */
+function hashUser_(userId) {
+  var salt = prop_('HASH_SALT', true);
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + ':' + userId, Utilities.Charset.UTF_8);
+  return Utilities.base64EncodeWebSafe(bytes).slice(0, 22);
+}
+
+function fmtDate_(d) {
+  if (!d) return '';
+  return Utilities.formatDate(new Date(d), APP_TZ_(), 'yyyy/MM/dd');
+}
+
+function log_(msg, obj) {
+  console.log(msg + (obj ? ' ' + JSON.stringify(obj) : ''));
+}

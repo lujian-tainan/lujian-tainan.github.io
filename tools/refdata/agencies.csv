@@ -1,0 +1,13 @@
+﻿topic,condition,city,agency,note
+road,,臺南市,工務局,
+road,人孔蓋高低差,臺南市,工務局（人孔蓋可能屬台電、自來水、電信或污水單位，由 1999 分派）,
+road,積水,臺南市,水利局,
+marking,,臺南市,交通局,
+sidewalk,,臺南市,工務局,
+sidewalk,被佔用,臺南市,警察局（騎樓佔用由各分局處理）,
+intersection,,臺南市,交通局,
+parking,,臺南市,警察局,
+school,,臺南市,交通局、教育局,
+scooter,,臺南市,交通局,
+bus,,臺南市,交通局,
+other,,臺南市,請 1999 協助分派,

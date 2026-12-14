@@ -1,0 +1,78 @@
+/**
+ * 網頁應用程式入口。
+ * - doPost：接收 LINE webhook。
+ * - doGet：提供公開地圖讀取的資料（只輸出可公開的欄位，見 api.gs）。
+ *
+ * 安全說明：Apps Script 讀不到 HTTP 標頭，所以無法驗證 LINE 的 X-Line-Signature。
+ * 改用「網址裡的密鑰」：Webhook 網址設成 .../exec?k=<WEBHOOK_KEY>，沒有帶正確密鑰的請求一律忽略。
+ * 照片一律透過 LINE API 用 messageId 下載，偽造的事件拿不到照片。
+ */
+
+function doPost(e) {
+  var key = (e && e.parameter && e.parameter.k) || '';
+  if (!key || key !== prop_('WEBHOOK_KEY')) return ok_();
+  var body = parseJson_(e.postData && e.postData.contents, null);
+  if (!body || !Array.isArray(body.events)) return ok_();
+
+  body.events.forEach(function (ev) {
+    try {
+      handleEvent_(ev);
+    } catch (err) {
+      log_('處理事件失敗', { err: String(err), stack: err && err.stack });
+      try { reply_(ev.replyToken, '系統暫時出了點問題，請稍後再試一次 🙏'); } catch (e2) {}
+      notifyAdmin_('LINE 事件處理失敗', String(err) + '\n' + (err && err.stack));
+    }
+  });
+  return ok_();
+}
+
+function ok_() {
+  return ContentService.createTextOutput('OK');
+}
+
+function handleEvent_(ev) {
+  if (!ev.source || ev.source.type !== 'user') return; // 只處理一對一聊天
+  var userId = ev.source.userId;
+  var u = { id: userId, hash: hashUser_(userId), replyToken: ev.replyToken };
+
+  if (ev.type === 'follow') {
+    rememberContact_(u.hash, userId);
+    reply_(u.replyToken, welcomeText_());
+    return;
+  }
+  if (ev.type === 'postback') {
+    handlePostback_(u, ev.postback.data);
+    return;
+  }
+  if (ev.type !== 'message') return;
+
+  var m = ev.message;
+  if (m.type === 'text') handleText_(u, m.text);
+  else if (m.type === 'location') handleLocation_(u, m);
+  else if (m.type === 'image') handleImage_(u, m);
+  else if (m.type === 'audio') reply_(u.replyToken, '目前還沒辦法辨識語音 🙏 可以改打一句話，或直接按「完成」跳過。');
+  else if (m.type === 'video') reply_(u.replyToken, '影片檔太大，系統還沒辦法處理。行車紀錄器的畫面可以改傳截圖 🙏');
+  else reply_(u.replyToken, '請照按鈕的提示操作，或輸入「回報問題」重新開始。');
+}
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  var out;
+  try {
+    out = apiRoute_(p);
+  } catch (err) {
+    out = { error: String(err.message || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** 寄信通知管理者（例外、錯誤）。 */
+function notifyAdmin_(subject, body) {
+  var to = prop_('ADMIN_EMAIL');
+  if (!to) return;
+  var cache = CacheService.getScriptCache();
+  var k = 'mail:' + subject;
+  if (cache.get(k)) return; // 同一主旨 10 分鐘內只寄一次，避免洗信箱
+  cache.put(k, '1', 600);
+  MailApp.sendEmail(to, '[' + APP.NAME + '] ' + subject, body);
+}

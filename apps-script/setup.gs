@@ -1,0 +1,103 @@
+/**
+ * 初始化：建立分頁、預設參數、子議題、雜湊鹽值與公開照片資料夾。
+ * 可以重複執行，不會覆蓋已經存在的資料。
+ */
+function setup() {
+  var ss = ss_();
+  Object.keys(SCHEMA).forEach(function (name) {
+    var sh = ss.getSheetByName(name);
+    if (!sh) sh = ss.insertSheet(name);
+    var cols = SCHEMA[name];
+    var head = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0];
+    if (!head[0]) {
+      sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
+      sh.setFrozenRows(1);
+    } else {
+      // 補上新版本新增的欄位
+      cols.forEach(function (c) {
+        if (head.indexOf(c) < 0) sh.getRange(1, sh.getLastColumn() + 1).setValue(c).setFontWeight('bold');
+      });
+    }
+  });
+  var first = ss.getSheetByName('工作表1') || ss.getSheetByName('Sheet1');
+  if (first && first.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(first);
+
+  // 預設參數
+  _rowsCache = {};
+  var existing = rows_('config').map(function (r) { return r.key; });
+  CONFIG_DEFAULTS.forEach(function (d) {
+    if (existing.indexOf(d[0]) < 0) append_('config', { key: d[0], value: d[1], note: d[2] });
+  });
+
+  // 子議題
+  if (!rows_('topics').length) {
+    TOPIC_DEFAULTS.forEach(function (t, i) {
+      append_('topics', { id: t[0], name: t[1], conditions: t[2], active: true, order: i + 1 });
+    });
+  }
+
+  // exceptions 的決定欄加上下拉選單
+  var ex = sheet_('exceptions');
+  var dCol = SCHEMA.exceptions.indexOf('decision') + 1;
+  ex.getRange(2, dCol, 1000, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['公開', '不公開', '已處理'], true).build());
+  var posts = sheet_('posts');
+  var sCol = SCHEMA.posts.indexOf('status') + 1;
+  posts.getRange(2, sCol, 1000, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['草稿', '核准', '已發布', '失敗', '不發'], true).build());
+
+  sheet_('feedback').getRange(2, SCHEMA.feedback.indexOf('status') + 1, 1000, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['新', '已讀', '已處理'], true).build());
+  sheet_('backlog').getRange(2, SCHEMA.backlog.indexOf('status') + 1, 1000, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['待決定', '採納', '不採納', '已完成'], true).build());
+
+  // 雜湊鹽值
+  var props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('HASH_SALT')) props.setProperty('HASH_SALT', Utilities.getUuid());
+
+  // 公開照片資料夾（只有這個資料夾裡的照片會用「知道連結的人可檢視」分享）
+  var photoFolderId = prop_('PHOTO_FOLDER_ID', true);
+  if (!props.getProperty('PUBLIC_PHOTO_FOLDER_ID')) {
+    var parent = DriveApp.getFolderById(photoFolderId);
+    var it = parent.getFoldersByName('公開照片');
+    var pub = it.hasNext() ? it.next() : parent.createFolder('公開照片');
+    props.setProperty('PUBLIC_PHOTO_FOLDER_ID', pub.getId());
+  }
+
+  checkProps();
+  log_('setup 完成');
+}
+
+/** 檢查必要的指令碼屬性是否都填了。 */
+function checkProps() {
+  var need = ['CLAUDE_API_KEY', 'LINE_CHANNEL_SECRET', 'LINE_ACCESS_TOKEN', 'PHOTO_FOLDER_ID', 'ADMIN_EMAIL', 'MAP_URL'];
+  var missing = need.filter(function (k) { return !prop_(k); });
+  if (missing.length) log_('還沒填的指令碼屬性：' + missing.join('、'));
+  else log_('必要的指令碼屬性都已填寫');
+  return missing;
+}
+
+/**
+ * 建立所有排程。重複執行會先刪掉舊的，避免重複。
+ * Threads 相關排程只有在 config 的 threads_enabled 為 TRUE 時才建立。
+ */
+function installTriggers() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('weeklyDigest').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(21).create();
+  ScriptApp.newTrigger('dailyMaintenance').timeBased().everyDays(1).atHour(4).create();
+  ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(ss_()).onEdit().create();
+  ScriptApp.newTrigger('importRefData').timeBased().onMonthDay(2).atHour(5).create();
+  ScriptApp.newTrigger('feedbackDaily').timeBased().everyDays(1).atHour(8).create();
+  ScriptApp.newTrigger('feedbackMonthly').timeBased().onMonthDay(1).atHour(9).create();
+  if (cfg_('threads_enabled')) {
+    ScriptApp.newTrigger('pollThreadsReplies').timeBased().everyMinutes(15).create();
+    ScriptApp.newTrigger('publishDuePosts').timeBased().everyMinutes(15).create();
+  }
+  log_('排程已建立', ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }));
+}
+
+/** 每天凌晨：更新 Threads 權杖、檢查附議異常、清理過期的對話狀態。 */
+function dailyMaintenance() {
+  try { if (cfg_('threads_enabled')) refreshThreadsToken(); } catch (e) { notifyAdmin_('Threads 權杖更新失敗', String(e)); }
+  try { processDecisions(); } catch (e) { log_('processDecisions 失敗 ' + e); }
+}

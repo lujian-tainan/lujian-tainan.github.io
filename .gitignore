@@ -1,0 +1,8 @@
+.claude/settings.local.json
+__pycache__/
+*.pyc
+.clasp.json
+路見臺南_計畫.html
+路見臺南_技術操作手冊.html
+.claude/
+line-richmenu/line-qr.png

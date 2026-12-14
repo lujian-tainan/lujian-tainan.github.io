@@ -1,0 +1,96 @@
+/**
+ * 公開地圖讀取的資料。只輸出「已公開」的問題與可公開的欄位：
+ * 不輸出回報者、原文、未公開的照片、例外佇列。
+ */
+
+function apiRoute_(p) {
+  var action = p.action || 'issues';
+  if (action === 'issues') return cachedJson_('api:issues', 60, publicIssues_);
+  if (action === 'issue') return publicIssue_(String(p.id || ''));
+  if (action === 'meta') return cachedJson_('api:meta', 300, publicMeta_);
+  return { error: 'unknown action' };
+}
+
+function cachedJson_(key, ttl, fn) {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  var data = fn();
+  try { cache.put(key, JSON.stringify(data), ttl); } catch (e) { /* 超過快取大小就不快取 */ }
+  return data;
+}
+
+function round5_(x) { return x === '' || x === null ? null : Math.round(Number(x) * 100000) / 100000; }
+
+function photoUrls_(ids) {
+  return String(ids || '').split(',').filter(String).map(function (id) {
+    return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1200';
+  });
+}
+
+function publicIssueObj_(r, topicNames, confirmedCards) {
+  return {
+    id: r.id, status: String(r.status), topic: r.topic, topic_name: topicNames[r.topic] || r.topic,
+    condition: r.condition, severity: r.severity, position: r.position,
+    shape: r.shape, lat: round5_(r.lat), lng: round5_(r.lng),
+    lat2: r.lat2 ? round5_(r.lat2) : null, lng2: r.lng2 ? round5_(r.lng2) : null,
+    direction: r.direction, length_m: r.length_m || null,
+    city: r.city, town: r.town, village: r.village, village_chief: r.village_chief,
+    council_district: r.council_district, councilors: r.councilors, agency: r.agency,
+    title: r.title, location_desc: r.location_desc, safety: truthy_(r.safety),
+    needs_photo: truthy_(r.needs_photo), photos: photoUrls_(r.photo_ids),
+    report_count: Number(r.report_count) || 0, vote_count: Number(r.vote_count) || 0,
+    still_count: Number(r.still_count) || 0, fixed_count: Number(r.fixed_count) || 0,
+    created_at: fmtDate_(r.created_at), last_seen_at: fmtDate_(r.last_seen_at),
+    referred: !!r.case_no,
+    contested_id: confirmedCards[r.contested_id] ? r.contested_id : ''
+  };
+}
+
+function topicNames_() {
+  var o = {};
+  topics_().forEach(function (t) { o[t.id] = t.name; });
+  return o;
+}
+
+function confirmedCards_() {
+  var o = {};
+  rows_('contested').forEach(function (c) { if (truthy_(c.confirmed)) o[c.id] = 1; });
+  return o;
+}
+
+function publicIssues_() {
+  var names = topicNames_(), cards = confirmedCards_();
+  var list = rows_('issues').filter(function (r) { return truthy_(r.public) && r.status !== '不公開'; })
+    .map(function (r) { return publicIssueObj_(r, names, cards); });
+  return { updated: new Date().toISOString(), issues: list };
+}
+
+function publicIssue_(id) {
+  var r = find_('issues', 'id', id);
+  if (!r || !truthy_(r.public)) return { error: 'not found' };
+  var out = publicIssueObj_(r, topicNames_(), confirmedCards_());
+  out.timeline = rows_('timeline').filter(function (t) { return t.issue_id === id; })
+    .map(function (t) { return { date: fmtDate_(t.date), text: String(t.text) }; });
+  if (out.contested_id) {
+    var c = find_('contested', 'id', out.contested_id);
+    out.contested_with = String(c.issue_ids).split(',').filter(function (x) { return x && x !== id; })
+      .map(function (x) { var o = find_('issues', 'id', x); return o && truthy_(o.public) ? { id: o.id, title: o.title, count: Number(o.report_count) + Number(o.vote_count) } : null; })
+      .filter(Boolean);
+  }
+  return out;
+}
+
+function publicMeta_() {
+  var list = rows_('issues').filter(function (r) { return truthy_(r.public); });
+  return {
+    topics: topics_().map(function (t) { return { id: t.id, name: t.name }; }),
+    line_basic_id: prop_('LINE_BASIC_ID'),
+    counts: {
+      issues: list.length,
+      reports: list.reduce(function (s, r) { return s + Number(r.report_count); }, 0),
+      votes: list.reduce(function (s, r) { return s + Number(r.vote_count); }, 0),
+      fixed: list.filter(function (r) { return r.status === '已完成'; }).length
+    }
+  };
+}
