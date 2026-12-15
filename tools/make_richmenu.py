@@ -1,4 +1,5 @@
-"""產生 LINE 圖文選單圖片（LINE 規格：大型 2500x1686、小型 2500x843，PNG/JPEG，1 MB 以內）。
+"""產生 LINE 圖文選單圖片（大型 2500x1686，六格 3x2，PNG/JPEG，1 MB 以內）。
+官方帳號後台的版型 A B C 在上排、D E F 在下排，順序和 BUTTONS 一樣。
 用法：python tools/make_richmenu.py
 """
 from pathlib import Path
@@ -18,7 +19,9 @@ ACCENT = (230, 119, 0)
 BUTTONS = [
     ("camera", "回報問題", "到家再回報也可以", True),
     ("map", "看地圖", "大家遇到的問題", False),
+    ("share", "分享給親友", "一起讓路變好", False),
     ("hand", "我想當觀察員", "幫你這區補照片", False),
+    ("medal", "我的貢獻", "等級和稱號", False),
     ("help", "怎麼用", "回報方式說明", False),
 ]
 
@@ -66,6 +69,32 @@ def icon(d, kind, cx, cy, s, fg, bg):
         sr = br * .62
         d.polygon([(bx, by - sr), (bx + sr * .3, by - sr * .3), (bx + sr, by), (bx + sr * .3, by + sr * .3),
                    (bx, by + sr), (bx - sr * .3, by + sr * .3), (bx - sr, by), (bx - sr * .3, by - sr * .3)], fill=WHITE)
+    elif kind == "share":
+        # 三個圓點連線（常見的分享符號）
+        r = s * .15
+        pts = [(cx + s * .3, cy - s * .32), (cx - s * .3, cy), (cx + s * .3, cy + s * .32)]
+        lw = int(w * 1.6)
+        d.line([pts[0], pts[1]], fill=fg, width=lw)
+        d.line([pts[1], pts[2]], fill=fg, width=lw)
+        for i, (px, py) in enumerate(pts):
+            d.ellipse([px - r, py - r, px + r, py + r], fill=ACCENT if i == 1 else fg)
+    elif kind == "medal":
+        # 緞帶＋獎章＋星星
+        rw = s * .16
+        d.polygon([(cx - s * .3, cy - s * .5), (cx - s * .3 + rw, cy - s * .5), (cx + s * .02, cy - s * .02), (cx - s * .14, cy + s * .04)], fill=fg)
+        d.polygon([(cx + s * .3, cy - s * .5), (cx + s * .3 - rw, cy - s * .5), (cx - s * .02, cy - s * .02), (cx + s * .14, cy + s * .04)], fill=fg)
+        r = s * .3
+        my = cy + s * .18
+        d.ellipse([cx - r - w, my - r - w, cx + r + w, my + r + w], fill=bg)
+        d.ellipse([cx - r, my - r, cx + r, my + r], fill=ACCENT)
+        import math
+        sr, si = r * .62, r * .26
+        star = []
+        for k in range(10):
+            a = -math.pi / 2 + k * math.pi / 5
+            rr = sr if k % 2 == 0 else si
+            star.append((cx + rr * math.cos(a), my + rr * math.sin(a)))
+        d.polygon(star, fill=WHITE)
     elif kind == "help":
         r = s * .46
         d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=fg, width=int(w * 1.3))
@@ -92,17 +121,15 @@ def cell(img, box, btn, primary, size):
         d.text((cx, y0 + h * .76), title, font=ImageFont.truetype(FONT, 92 if len(title) < 6 else 80), fill=WHITE if primary else INK, anchor="mm")
 
 
-def make(size):
-    W, H = (2500, 1686) if size == "large" else (2500, 843)
+def make():
+    W, H = 2500, 1686
     img = Image.new("RGB", (W, H), CREAM)
-    if size == "large":
-        boxes = [(0, 0, 1250, 843), (1250, 0, 2500, 843), (0, 843, 1250, 1686), (1250, 843, 2500, 1686)]
-    else:
-        boxes = [(i * 625, 0, (i + 1) * 625, 843) for i in range(4)]
+    xs = [0, 833, 1667, 2500]
+    boxes = [(xs[c], r * 843, xs[c + 1], (r + 1) * 843) for r in range(2) for c in range(3)]
     for b, btn in zip(boxes, BUTTONS):
-        cell(img, b, btn, btn[3], size)
+        cell(img, b, btn, btn[3], "large")
     OUT.mkdir(exist_ok=True)
-    p = OUT / f"richmenu-{size}.png"
+    p = OUT / "richmenu-large.png"
     img.save(p, optimize=True)
     if p.stat().st_size > 1_000_000:
         p.unlink()
@@ -112,5 +139,4 @@ def make(size):
 
 
 if __name__ == "__main__":
-    make("large")
-    make("small")
+    make()

@@ -639,6 +639,8 @@ const shareUri = shareMsg.template && shareMsg.template.actions[0].uri;
 check(shareMsg.type === 'template' && shareUri.startsWith('https://line.me/R/share?text='), '分享：LINE 選好友畫面');
 check(shareUri.length <= 1000 && decodeURIComponent(shareUri).includes('https://line.me/R/ti/p/%40000test') && decodeURIComponent(shareUri).includes('https://example.test/map/'), '分享文字含加好友與地圖網址，網址長度 ≤ 1000（' + shareUri.length + '）');
 check(shareMsg.template.text.length <= 160 && lastReplyMsgs()[1].text.includes('轉傳'), '按鈕訊息字數合格，另附可轉傳文字');
+say('U_H', '分享給親友');
+check(lastReplyMsgs()[0].type === 'template', '圖文選單「分享給親友」→ 分享按鈕');
 say('U_H', '推薦給朋友');
 check(lastReplyMsgs()[0].type === 'template', '「推薦給朋友」也能分享');
 const openIss = sheetRows('issues').find((r) => String(r.public) === 'true' && ['回報中', '已轉介', '處理中'].includes(r.status));
