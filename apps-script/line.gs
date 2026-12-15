@@ -52,6 +52,8 @@ function quick_(text, items) {
         if (it.location) action = { type: 'location', label: it.label || '傳送位置' };
         else if (it.camera) action = { type: 'camera', label: it.label || '拍照' };
         else if (it.cameraRoll) action = { type: 'cameraRoll', label: it.label || '選照片' };
+        else if (it.uri) action = { type: 'uri', label: String(it.label).slice(0, 20), uri: it.uri };
+        else if (it.say) action = { type: 'message', label: String(it.label).slice(0, 20), text: String(it.say).slice(0, 300) };
         else action = {
           type: 'postback', label: String(it.label).slice(0, 20), data: it.data,
           displayText: String(it.text || it.label).slice(0, 300)

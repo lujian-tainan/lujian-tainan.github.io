@@ -252,6 +252,7 @@ pb(A, 'a=done');
 check(lastReplyText().includes('機車道連續坑洞') && lastReplyText().includes('東區 大學里'), '顯示整理結果與區里：\n' + lastReplyText().split('\n').map((l) => '        ' + l).join('\n'));
 pb(A, 'a=confirm&v=yes');
 check(lastReplyText().includes('你是第一位'), '建立新問題');
+check(lastQuick().includes('📤 分享給鄰居'), '回報完成後可以一鍵分享給鄰居');
 let issues = sheetRows('issues');
 check(issues.length === 1 && String(issues[0].public) === 'true', '問題已公開');
 check(issues[0].agency !== '' && issues[0].councilors !== '', '標註主管機關（' + issues[0].agency + '）與議員（' + String(issues[0].councilors).slice(0, 20) + '…）');
@@ -625,6 +626,36 @@ check(ctx.pointsWeeklySection_().includes('【貢獻值】') && ctx.pointsWeekly
 run(`update_('config','key','points_levels',{value:'0 新手,10 老手'}); _cfg = null;`);
 check(run(`levelOf_(12).title`) === '老手', 'config 可以改門檻與稱號');
 run(`update_('config','key','points_levels',{value:'0 路過的人,30 留心的人,100 街角觀察家,300 巷弄守望者,800 城市守護者'}); _cfg = null;`);
+
+console.log('\n== 說明、分享、問題編號 ==');
+function lastReplyMsgs() { const r = calls.line.filter((c) => c.url.endsWith('/reply')).pop(); return r ? r.body.messages : []; }
+say('U_H', '怎麼用');
+check(lastReplyText().includes('【地圖上已經有人回報了】') && !lastReplyText().includes('I+編號'), '說明用「我想…」分段，不用 I+編號 這種寫法');
+check(lastQuick().includes('📤 分享給親友') && lastQuick().includes('🗺️ 看地圖'), '說明下方有按鈕');
+check(lastReplyMsgs()[0].quickReply.items.some((i) => i.action.type === 'message' && i.action.text === '分享'), '按鈕直接送出文字指令');
+say('U_H', '分享');
+const shareMsg = lastReplyMsgs()[0];
+const shareUri = shareMsg.template && shareMsg.template.actions[0].uri;
+check(shareMsg.type === 'template' && shareUri.startsWith('https://line.me/R/share?text='), '分享：LINE 選好友畫面');
+check(shareUri.length <= 1000 && decodeURIComponent(shareUri).includes('https://line.me/R/ti/p/%40000test') && decodeURIComponent(shareUri).includes('https://example.test/map/'), '分享文字含加好友與地圖網址，網址長度 ≤ 1000（' + shareUri.length + '）');
+check(shareMsg.template.text.length <= 160 && lastReplyMsgs()[1].text.includes('轉傳'), '按鈕訊息字數合格，另附可轉傳文字');
+say('U_H', '推薦給朋友');
+check(lastReplyMsgs()[0].type === 'template', '「推薦給朋友」也能分享');
+const openIss = sheetRows('issues').find((r) => String(r.public) === 'true' && ['回報中', '已轉介', '處理中'].includes(r.status));
+say('U_H', openIss.id);
+check(lastReplyText().includes(openIss.title) && lastQuick().includes('🙋 我也遇過') && lastQuick().includes('📤 分享給鄰居'), '只傳問題編號 → 給按鈕');
+const issShare = lastReplyMsgs()[0].quickReply.items.find((i) => i.action.label === '📤 分享給鄰居').action.uri;
+check(issShare.length <= 1000 && decodeURIComponent(issShare).includes('#issue=' + openIss.id), '分享問題頁網址 ≤ 1000（' + issShare.length + '）');
+say('U_H', 'I999999zzz');
+check(lastReplyText().includes('找不到'), '編號不存在');
+const vBefore = Number(sheetRows('issues').find((r) => r.id === openIss.id).vote_count);
+say('U_H', '我也遇到 i' + openIss.id.slice(1));
+check(Number(sheetRows('issues').find((r) => r.id === openIss.id).vote_count) === vBefore + 1, '小寫 i、「我也遇到」也認得');
+say('U_H', '案號');
+check(lastReplyText().includes('案號 問題編號 你的1999案號'), '只打「案號」→ 教格式');
+say('U_H', '案號 ' + openIss.id + ' A_TB_2026_90001');
+check(lastReplyText().includes('已通報 1999') && lastReplyText().includes('還沒辦法自動查'), '案號回覆說清楚能做到什麼');
+check(sheetRows('exceptions').some((e) => e.detail && e.detail.includes('A_TB_2026_90001')), '案號送進例外佇列');
 
 console.log('\n== Claude 請求格式 ==');
 const haiku = calls.claude.find((b) => b.model === 'claude-haiku-5-5');

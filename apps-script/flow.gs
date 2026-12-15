@@ -37,7 +37,7 @@ function handleText_(u, text) {
 
   if (/^(📷\s*)?回報(問題)?$/.test(t)) return startReport_(u, {});
   if (/^(🗺️?\s*)?看地圖$/.test(t)) return reply_(u.replyToken, '地圖在這裡 👉 ' + (prop_('MAP_URL') || '（尚未設定）'));
-  if (/^(❓\s*)?怎麼用$/.test(t)) return reply_(u.replyToken, helpText_());
+  if (/^(❓\s*)?怎麼用$/.test(t)) return reply_(u.replyToken, helpMessage_());
   if (/^(🙋\s*)?我想當觀察員$/.test(t)) return observerStart_(u);
   if (/^我這區(的問題)?$/.test(t)) return observerList_(u);
   if (/^(🔎\s*)?(我想當)?追蹤志工$/.test(t)) return trackerStart_(u);
@@ -49,10 +49,15 @@ function handleText_(u, text) {
   if ((m = t.match(/^(?:💬\s*)?(?:意見回饋|回饋|給建議|我有建議)([\s\S]*)$/))) return feedbackCommand_(u, m[1]);
   if (/^取消$/.test(t)) { clearState_(u); return reply_(u.replyToken, '已取消。想回報時輸入「回報問題」就可以重新開始。'); }
 
-  if ((m = t.match(/我也遇過\s*#?\s*(I[0-9a-z]+)/i))) return voteFromLine_(u, m[1], 'vote');
-  if ((m = t.match(/^(還在|修好了)\s*#?\s*(I[0-9a-z]+)/i))) return voteFromLine_(u, m[2], m[1] === '還在' ? 'still' : 'fixed');
-  if ((m = t.match(/^補照片\s*#?\s*(I[0-9a-z]+)/i))) return startFillPhoto_(u, m[1]);
-  if ((m = t.match(/^(?:1999\s*)?案號\s*#?\s*(I[0-9a-z]+)\s+([0-9A-Za-z\-]{4,30})$/))) return recordCaseNo_(u, m[1], m[2]);
+  if (/^(📤\s*)?(分享|推薦|邀請)(給)?(朋友|親友|好友|家人|鄰居)?$/.test(t)) return shareReply_(u);
+  if (/^(📖\s*)?(說明|使用說明|指令|help)$/i.test(t)) return reply_(u.replyToken, helpMessage_());
+  // 只傳問題編號：直接給按鈕，不用記指令
+  if ((m = t.match(/^#?\s*(I\d{6}[0-9a-z]{3,})$/i))) return issueMenu_(u, normId_(m[1]));
+  if ((m = t.match(/我也(?:有)?(?:遇過|遇到過?)\s*#?\s*(I[0-9a-z]+)/i))) return voteFromLine_(u, normId_(m[1]), 'vote');
+  if ((m = t.match(/^(還在|還沒修好?|修好了|已經?修好了?)\s*#?\s*(I[0-9a-z]+)/i))) return voteFromLine_(u, normId_(m[2]), /^還/.test(m[1]) ? 'still' : 'fixed');
+  if ((m = t.match(/^補照片\s*#?\s*(I[0-9a-z]+)/i))) return startFillPhoto_(u, normId_(m[1]));
+  if ((m = t.match(/^(?:1999\s*)?案號\s*#?\s*(I[0-9a-z]+)\s+([0-9A-Za-z_\-]{4,30})$/i))) return recordCaseNo_(u, normId_(m[1]), m[2]);
+  if ((m = t.match(/^(?:1999\s*)?案號/))) return reply_(u.replyToken, '請照這個格式傳：\n案號 問題編號 你的1999案號\n\n例如：\n案號 I261203abc 1234567\n\n問題編號在問題頁最下面，I 開頭。');
 
   if (st && st.step === 'obs_town') return observerSetTown_(u, t, null);
   if (st && st.step === 'trk_name') return trackerSetName_(u, t);
@@ -337,6 +342,10 @@ function finishMerge_(u, st, choice) {
     lock.releaseLock();
   }
   clearState_(u);
+  var s = st.saved;
+  if (s && prop_('MAP_URL')) {
+    out = quick_(out, [{ uri: shareUrl_(issueShareText_(s.title, s.total, s.id)), label: '📤 分享給鄰居' }]);
+  }
   reply_(u.replyToken, out);
 }
 
@@ -368,11 +377,95 @@ function finishFillPhoto_(u, st, fileId) {
 
 function welcomeText_() {
   return '歡迎加入路見臺南 👋\n\n這裡可以回報臺南的交通問題：坑洞、號誌、人行道、危險路口……\n\n' +
-    '📷 按選單的「回報問題」開始，點幾個按鈕就完成，照片選填\n🗺️「看地圖」可以看你家附近有哪些問題\n🙋「我想當觀察員」一起照顧你那一區\n\n' +
+    '📷 按選單的「回報問題」開始，點幾個按鈕就完成，照片選填\n🗺️「看地圖」可以看你家附近有哪些問題\n🙋「我想當觀察員」一起照顧你那一區\n📤 覺得好用？傳「分享」就能一鍵推薦給親友\n\n' +
     '⚠️ 開車、騎車或走路時，請先停下來，到安全的地方再操作手機。';
 }
 
+/** 「怎麼用」：用「我想…」分段，不要求記指令；下方附按鈕。 */
 function helpText_() {
-  return '怎麼回報：\n1. 按「回報問題」\n2. 傳位置（可以拖動圖釘，不用在現場）\n3. 點按鈕選類別和狀況\n4. 有照片就傳，沒有也可以\n\n' +
-    '其他指令：\n・我也遇過 I+編號：附議\n・還在 / 修好了 I+編號：路過確認\n・補照片 I+編號：幫問題補照片\n・案號 I+編號 1999案號：你自己打 1999 後，把案號交給我們一起追蹤\n・追蹤志工：自願追蹤問題進度，名字會顯示在問題頁\n・我的貢獻：看你的貢獻值、等級和稱號\n・取消：結束目前的回報\n\n💬 對路見臺南有建議、發現資料有錯，或有內容不妥：輸入「意見回饋」告訴我們。';
+  return '📖 路見臺南怎麼用\n\n' +
+    '【我看到一個問題，想回報】\n' +
+    '按下方選單的「回報問題」，跟著按鈕點就好：\n' +
+    '① 傳位置（可以拖動圖釘，到家再回報也行）\n' +
+    '② 選是哪一類問題\n' +
+    '③ 有照片就傳，沒有也沒關係\n\n' +
+    '【地圖上已經有人回報了】\n' +
+    '最簡單：打開地圖，點那個問題，按頁面上的按鈕（我也遇過、還在、修好了、補照片），會自動幫你打好字，按送出就好。\n\n' +
+    '也可以把問題頁最下面「I 開頭的編號」傳給我，例如：\n' +
+    'I261203abc\n' +
+    '我會回你幾個按鈕讓你選。\n\n' +
+    '【其他可以傳的字】\n' +
+    '・分享：把路見臺南推薦給親友\n' +
+    '・我的貢獻：看你的等級和稱號\n' +
+    '・意見回饋：給建議、指出資料錯誤\n' +
+    '・追蹤志工：自願幫忙追蹤問題進度\n' +
+    '・取消：回報到一半不想繼續了\n\n' +
+    '自己打過 1999？傳「案號」兩個字，我會教你怎麼登記。';
+}
+
+function helpMessage_() {
+  var items = [{ label: '📷 回報問題', say: '回報問題' }];
+  var map = prop_('MAP_URL');
+  if (map) items.push({ uri: map, label: '🗺️ 看地圖' });
+  items.push({ label: '📤 分享給親友', say: '分享' }, { label: '🏅 我的貢獻', say: '我的貢獻' }, { label: '💬 意見回饋', say: '意見回饋' });
+  return quick_(helpText_(), items);
+}
+
+/* ---------- 分享 ---------- */
+
+function normId_(s) { return 'I' + String(s).slice(1).toLowerCase(); }
+
+/** LINE 的「分享給好友」畫面（官方 URL scheme），文字要 UTF-8 百分比編碼。 */
+function shareUrl_(text) { return 'https://line.me/R/share?text=' + encodeURIComponent(text); }
+
+function addFriendUrl_() {
+  var id = prop_('LINE_BASIC_ID');
+  return id ? 'https://line.me/R/ti/p/' + encodeURIComponent(id) : '';
+}
+
+/** 推薦帳號給親友的文字。保持簡短：LINE 按鈕網址上限 1000 字元，中文編碼後約 9 倍長。 */
+function appShareText_() {
+  var add = addFriendUrl_(), map = prop_('MAP_URL');
+  var lines = ['推薦你「路見臺南」：臺南的坑洞、號誌、人行道問題，在 LINE 點幾下就能回報，地圖上看得到誰負責、修了沒。'];
+  if (add) lines.push('加好友 👉 ' + add);
+  if (map) lines.push('看地圖 👉 ' + map);
+  return lines.join('\n');
+}
+
+function issueShareText_(title, total, issueId) {
+  var t = String(title || '').slice(0, 24);
+  return '臺南「' + t + '」已經有 ' + total + ' 人遇過。你也遇過的話，打開這頁按「我也遇過」，人越多越容易被看見：\n' + issueUrl_(issueId);
+}
+
+function shareReply_(u) {
+  var text = appShareText_();
+  var url = shareUrl_(text);
+  var actions = [{ type: 'uri', label: '📤 選好友分享', uri: url }];
+  var map = prop_('MAP_URL');
+  if (map) actions.push({ type: 'uri', label: '🗺️ 先看看地圖', uri: map });
+  reply_(u.replyToken, [
+    { type: 'template', altText: '把路見臺南分享給親友',
+      template: { type: 'buttons', text: '謝謝你幫忙推薦 🙌\n按「選好友分享」，選要傳給誰就好，也可以分享到群組。', actions: actions } },
+    '也可以長按下面這段文字，選「轉傳」：\n\n' + text
+  ]);
+}
+
+/** 只傳問題編號：列出問題標題和可以做的事。 */
+function issueMenu_(u, issueId) {
+  var iss = find_('issues', 'id', issueId);
+  if (!iss || !truthy_(iss.public)) return reply_(u.replyToken, '找不到 ' + issueId + ' 這個問題編號。編號在問題頁最下面，I 開頭，請確認後再傳一次。');
+  var open = OPEN_STATUSES.indexOf(iss.status) >= 0;
+  var items = [];
+  if (open) {
+    items.push({ label: '🙋 我也遇過', data: 'a=vote&id=' + issueId + '&k=vote', text: '我也遇過 ' + issueId });
+    items.push({ label: '👀 還在', data: 'a=vote&id=' + issueId + '&k=still', text: '還在 ' + issueId });
+    items.push({ label: '✅ 修好了', data: 'a=vote&id=' + issueId + '&k=fixed', text: '修好了 ' + issueId });
+    items.push({ label: '📷 補照片', say: '補照片 ' + issueId });
+  }
+  if (prop_('MAP_URL')) {
+    items.push({ uri: issueUrl_(issueId), label: '🔎 看問題頁' });
+    items.push({ uri: shareUrl_(issueShareText_(iss.title, Number(iss.report_count) + Number(iss.vote_count), issueId)), label: '📤 分享給鄰居' });
+  }
+  var head = '「' + iss.title + '」\n狀態：' + iss.status + (open ? '\n\n你想做什麼？點下面的按鈕：\n・我也遇過：你也碰到這個問題\n・還在：最近路過，問題還在\n・修好了：最近路過，已經修好\n・補照片：幫忙補一張現場照片' : '');
+  reply_(u.replyToken, items.length ? quick_(head, items) : head);
 }

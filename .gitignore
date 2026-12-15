@@ -7,3 +7,4 @@ __pycache__/
 .claude/
 line-richmenu/line-qr.png
 dist/
+test-photos/

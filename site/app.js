@@ -108,7 +108,7 @@
     ol.innerHTML = list.slice(0, 200).map(function (i) {
       var badges = '';
       if (i.status === '已完成') badges += '<span class="badge done">已完成</span>';
-      else if (i.referred || i.status === '已轉介' || i.status === '處理中') badges += '<span class="badge ref">' + esc(i.status === '回報中' ? '已轉介' : i.status) + '</span>';
+      else if (i.referred || i.status === '已轉介' || i.status === '處理中') badges += '<span class="badge ref">' + esc(i.status === '回報中' ? '已通報 1999' : i.status) + '</span>';
       if (i.needs_photo) badges += '<span class="badge photo">待補照片</span>';
       return '<li class="item" tabindex="0" data-id="' + esc(i.id) + '">' +
         '<div class="t">' + esc(i.title) + '</div>' +
@@ -138,6 +138,38 @@
     var id = state.meta && state.meta.line_basic_id;
     if (!id) return CFG.LINE_ADD_FRIEND_URL || '#';
     return 'https://line.me/R/oaMessage/' + encodeURIComponent(id) + '/?' + encodeURIComponent(text);
+  }
+
+  /* ---------- 分享 ---------- */
+
+  // 手機：系統分享選單（LINE、Messenger、簡訊都能選）；沒有的話開 LINE 分享畫面；電腦：複製連結
+  function shareText(text, url) {
+    if (navigator.share) {
+      navigator.share({ title: '路見臺南', text: text, url: url }).catch(function () {});
+      return;
+    }
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      window.open('https://line.me/R/share?text=' + encodeURIComponent(text + '\n' + url), '_blank', 'noopener');
+      return;
+    }
+    var all = text + '\n' + url;
+    var done = function () { alert('已複製，可以貼到 LINE 或其他地方分享：\n\n' + all); };
+    if (navigator.clipboard) navigator.clipboard.writeText(all).then(done, function () { prompt('複製這段文字分享：', all); });
+    else prompt('複製這段文字分享：', all);
+  }
+
+  function pageUrl(hash) { return location.href.split('#')[0] + (hash || ''); }
+
+  function shareApp() {
+    var add = CFG.LINE_ADD_FRIEND_URL;
+    shareText('推薦你「路見臺南」：臺南的坑洞、號誌、人行道問題，在 LINE 點幾下就能回報，地圖上看得到誰負責、修了沒。' +
+      (add ? '\n加 LINE 好友：' + add : '') + '\n看地圖：', pageUrl());
+  }
+
+  function shareIssue(id) {
+    var i = state.issues.filter(function (x) { return x.id === id; })[0];
+    if (!i) return;
+    shareText('臺南「' + String(i.title).slice(0, 24) + '」已經有 ' + people(i) + ' 人遇過。你也遇過的話，打開這頁按「我也遇過」，人越多越容易被看見：', pageUrl('#issue=' + id));
   }
 
   /* ---------- 問題頁 ---------- */
@@ -194,14 +226,15 @@
         '<div class="row"><a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('還在 ' + i.id)) + '">👀 還在</a>' +
         '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('修好了 ' + i.id)) + '">✅ 修好了</a></div>' +
         (i.needs_photo ? '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('補照片 ' + i.id)) + '">📷 幫忙補照片</a>' : '') +
+        '<button type="button" class="secondary share" data-share="' + esc(i.id) + '">📤 分享給鄰居</button>' +
         '<div class="hint">每個 LINE 帳號每個問題只算一次。</div></div>' +
         thanks +
         contested +
-        '<h3>狀態：' + esc(i.status) + (i.referred ? '（已轉介）' : '') + '</h3>' +
+        '<h3>狀態：' + esc(i.status) + (i.referred && i.status === '回報中' ? '（已有人通報 1999）' : '') + '</h3>' +
         (tl ? '<ol class="timeline">' + tl + '</ol>' : '') +
         '<h3>負責單位</h3><div class="resp">' + resp + '</div>' +
         (trk ? '<h3>民間追蹤</h3><div class="track">' + trk + '</div>' : '') +
-        '<p class="hint">問題編號 ' + esc(i.id) + '。自己打了 1999？在 LINE 傳「案號 ' + esc(i.id) + ' 你的案號」，我們一起放上來。</p>' +
+        '<p class="hint">問題編號 ' + esc(i.id) + '。自己打了 1999？在 LINE 傳「案號 ' + esc(i.id) + ' 你的案號」，我們核對後會標示「已通報 1999」，讓大家知道已經有人反映過（案號不公開；目前還無法自動查 1999 的處理進度）。</p>' +
         '<p class="hint"><a target="_blank" rel="noopener" href="' + esc(lineMsgUrl('意見回饋 ' + i.id + ' ')) + '">這頁資料有錯，或內容不妥？告訴我們</a></p>';
       $('detail').hidden = false;
       var layer = layers[i.id];
@@ -249,6 +282,11 @@
   window.addEventListener('hashchange', route);
 
   $('reportBtn').href = CFG.LINE_ADD_FRIEND_URL || CFG.THREADS_URL || '#';
+  $('shareBtn').addEventListener('click', shareApp);
+  $('detailBody').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-share]');
+    if (b) shareIssue(b.getAttribute('data-share'));
+  });
 
   load().then(function () {
     $('feedbackLink').href = lineMsgUrl('意見回饋');

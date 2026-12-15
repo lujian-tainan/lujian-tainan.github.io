@@ -98,11 +98,13 @@ function saveReport_(u, st, choice) {
     lines.push('問題頁：' + issueUrl_(issueId));
   }
   if (geo.city && !geo.open) {
-    lines.push('', '目前只在臺南做轉介和進度追蹤，' + geo.city + '的問題會先收錄在地圖上。如果你自己打了 1999，可以傳「案號 ' + issueId + ' 你的案號」，我們一起放上地圖。');
+    lines.push('', '目前只在臺南做轉介和進度追蹤，' + geo.city + '的問題會先收錄在地圖上。如果你自己向' + geo.city + '的 1999 反映了，可以傳「案號 ' + issueId + ' 你的案號」，我們核對後會在問題頁標示「已通報 1999」。');
   } else if (!pending) {
     lines.push('', '有新進度會通知你 🙌');
   }
   if (!hasPhoto && !pending) lines.push('', '沒有照片沒關係，路過的人可以傳「補照片 ' + issueId + '」幫忙補。');
+  // 讓 finishMerge_ 加上「分享這個問題」按鈕（只有已公開的問題）
+  st.saved = (!pending && (!target || truthy_(target.public))) ? { id: issueId, title: title, total: total } : null;
   return lines.join('\n');
 }
 
@@ -208,7 +210,9 @@ function recordCaseNo_(u, issueId, caseNo) {
   var iss = find_('issues', 'id', issueId);
   if (!iss) return reply_(u.replyToken, '找不到這個問題編號，請確認後再試一次。');
   addException_('民眾提供 1999 案號', issueId, '案號：' + caseNo + '（確認後填入 issues 的 case_no）');
-  reply_(u.replyToken, '收到案號，謝謝你自己打了 1999 🙌 確認後會掛在問題頁上，有進度大家都看得到。');
+  reply_(u.replyToken, '收到案號，謝謝你自己打了 1999 🙌\n\n' +
+    '我們核對後，問題頁會標示「已通報 1999」，路過的人就知道已經有人反映過。案號本身不會公開。\n\n' +
+    '目前我們還沒辦法自動查 1999 的處理進度。市府有回覆你、或你看到現場修好了，可以傳「修好了 ' + issueId + '」，或輸入「意見回饋」告訴我們市府怎麼說。');
 }
 
 /* ---------- 取捨型議題 ---------- */

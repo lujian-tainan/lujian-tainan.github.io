@@ -35,6 +35,10 @@ button, input { font: inherit; }
   background: var(--brand); color: var(--brand-ink); text-decoration: none; padding: 8px 12px;
   border-radius: 999px; font-weight: 600; font-size: 14px; white-space: nowrap;
 }
+.share-app {
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); padding: 7px 12px;
+  border-radius: 999px; font-weight: 600; font-size: 14px; white-space: nowrap; cursor: pointer; font-family: inherit;
+}
 .demo { background: #fff7e6; color: var(--warn); text-align: center; font-size: 13px; padding: 4px; flex: none; }
 
 .layout { flex: 1; position: relative; display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
@@ -87,6 +91,7 @@ button, input { font: inherit; }
 .nophoto { background: #fff7e6; color: var(--warn); border-radius: 10px; padding: 10px; font-size: 14px; }
 .actions { display: grid; gap: 8px; margin: 14px 0; }
 .actions a, .track a.secondary { text-align: center; text-decoration: none; padding: 10px; border-radius: 10px; font-weight: 600; }
+.actions button.share { font: inherit; font-weight: 600; padding: 10px; border-radius: 10px; background: none; cursor: pointer; }
 .actions .primary { background: var(--brand); color: #fff; }
 .actions .secondary, .track a.secondary { border: 1px solid var(--line); color: var(--ink); }
 .actions .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -118,6 +123,7 @@ button, input { font: inherit; }
 
 @media (max-width: 760px) {
   .brand .sub, .stats { display: none; }
+  .share-app { margin-left: auto; }
   .layout { grid-template-columns: 1fr; }
   .panel {
     position: absolute; left: 0; right: 0; bottom: 0; height: 45%; border-left: 0; border-top: 1px solid var(--line);
