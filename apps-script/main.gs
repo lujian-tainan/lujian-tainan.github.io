@@ -13,12 +13,12 @@ function doPost(e) {
   if (body && body.web === true) return webAction_(body); // 網站：靠 LINE 登入的憑證確認身分，不用網址密鑰
   var key = (e && e.parameter && e.parameter.k) || '';
   // 被擋下的原因寫進「執行項目」的記錄（不印出密鑰本身），LINE 沒回應時才查得到
-  if (!key) { log_('Webhook 被忽略：網址沒有 ?k= 密鑰'); return ok_(); }
+  if (!key) { trace_('Webhook 被忽略：網址沒有 ?k= 密鑰'); return ok_(); }
   var want = prop_('WEBHOOK_KEY');
-  if (!want) { log_('Webhook 被忽略：指令碼屬性沒有 WEBHOOK_KEY'); return ok_(); }
-  if (key !== want) { log_('Webhook 被忽略：網址的密鑰和 WEBHOOK_KEY 不一樣', { 網址密鑰長度: key.length, 屬性密鑰長度: want.length, 開頭相同: key.slice(0, 4) === want.slice(0, 4) }); return ok_(); }
-  if (!body || !Array.isArray(body.events)) { log_('Webhook 被忽略：內容不是 LINE 事件'); return ok_(); }
-  log_('收到 LINE 事件 ' + body.events.length + ' 個', { 種類: body.events.map(function (ev) { return ev.type + (ev.message ? ':' + ev.message.type : ''); }) });
+  if (!want) { trace_('Webhook 被忽略：指令碼屬性沒有 WEBHOOK_KEY'); return ok_(); }
+  if (key !== want) { trace_('Webhook 被忽略：網址的密鑰和 WEBHOOK_KEY 不一樣', { 網址密鑰長度: key.length, 屬性密鑰長度: want.length, 開頭相同: key.slice(0, 4) === want.slice(0, 4) }); return ok_(); }
+  if (!body || !Array.isArray(body.events)) { trace_('Webhook 被忽略：內容不是 LINE 事件'); return ok_(); }
+  trace_('收到 LINE 事件 ' + body.events.length + ' 個', { 種類: body.events.map(function (ev) { return ev.type + (ev.message ? ':' + ev.message.type : ''); }) });
 
   var cache = CacheService.getScriptCache();
   body.events.forEach(function (ev) {
@@ -77,6 +77,24 @@ function doGet(e) {
     out = { error: String(err.message || err) };
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * 最近一次 Webhook 的處理結果，記在指令碼屬性 LAST_WEBHOOK（不含密鑰）。
+ * 「執行項目」有時看不到匿名呼叫的記錄，所以另外存一份，用 checkWebhook() 查。
+ */
+function trace_(msg, obj) {
+  log_(msg, obj);
+  try {
+    PropertiesService.getScriptProperties().setProperty('LAST_WEBHOOK',
+      Utilities.formatDate(new Date(), 'Asia/Taipei', 'MM/dd HH:mm:ss') + ' ' + msg + (obj ? ' ' + JSON.stringify(obj) : ''));
+  } catch (e) {}
+}
+
+/** 在編輯器選這個函式按「執行」：顯示最近一次 LINE Webhook 被怎麼處理。 */
+function checkWebhook() {
+  var v = PropertiesService.getScriptProperties().getProperty('LAST_WEBHOOK');
+  console.log(v ? '最近一次 Webhook：' + v : '還沒有任何 Webhook 紀錄：部署的版本可能還是舊的，或 LINE 根本沒有把訊息送過來。');
 }
 
 /** 寄信通知管理者（例外、錯誤）。 */
