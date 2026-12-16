@@ -15,7 +15,7 @@ function lineFetch_(url, payload, method) {
   if (payload) opt.payload = JSON.stringify(payload);
   var res = UrlFetchApp.fetch(url, opt);
   var code = res.getResponseCode();
-  if (code >= 300) log_('LINE API 錯誤 ' + code + ' ' + url, { body: res.getContentText().slice(0, 300) });
+  if (code >= 300) trace_('LINE API 錯誤 ' + code + ' ' + url.replace(LINE_API, ''), { body: res.getContentText().slice(0, 300) });
   return res;
 }
 

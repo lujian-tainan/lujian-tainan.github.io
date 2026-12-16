@@ -25,13 +25,14 @@ function doPost(e) {
     // LINE 偶爾會重送同一個事件（重新傳送開啟、或逾時重試）：同一個 webhookEventId 只處理一次
     var eid = ev.webhookEventId;
     if (eid) {
-      if (cache.get('ev:' + eid)) return;
+      if (cache.get('ev:' + eid)) { trace_('略過重送的事件'); return; }
       cache.put('ev:' + eid, '1', 3600);
     }
     try {
       handleEvent_(ev);
+      trace_('處理完成：' + ev.type + (ev.source ? '（來源 ' + ev.source.type + '）' : ''));
     } catch (err) {
-      log_('處理事件失敗', { err: String(err), stack: err && err.stack });
+      trace_('處理事件失敗：' + String(err), { stack: String(err && err.stack || '').slice(0, 400) });
       try { reply_(ev.replyToken, '系統暫時出了點問題，請稍後再試一次 🙏'); } catch (e2) {}
       notifyAdmin_('LINE 事件處理失敗', String(err) + '\n' + (err && err.stack));
     }
@@ -83,18 +84,18 @@ function doGet(e) {
  * 最近一次 Webhook 的處理結果，記在指令碼屬性 LAST_WEBHOOK（不含密鑰）。
  * 「執行項目」有時看不到匿名呼叫的記錄，所以另外存一份，用 checkWebhook() 查。
  */
+var _trace = [];
 function trace_(msg, obj) {
   log_(msg, obj);
-  try {
-    PropertiesService.getScriptProperties().setProperty('LAST_WEBHOOK',
-      Utilities.formatDate(new Date(), 'Asia/Taipei', 'MM/dd HH:mm:ss') + ' ' + msg + (obj ? ' ' + JSON.stringify(obj) : ''));
-  } catch (e) {}
+  // 同一次執行的每一步接在一起，不會互相蓋掉
+  _trace.push(Utilities.formatDate(new Date(), 'Asia/Taipei', 'MM/dd HH:mm:ss') + ' ' + msg + (obj ? ' ' + JSON.stringify(obj) : ''));
+  try { PropertiesService.getScriptProperties().setProperty('LAST_WEBHOOK', _trace.join('\n').slice(-8000)); } catch (e) {}
 }
 
 /** 在編輯器選這個函式按「執行」：顯示最近一次 LINE Webhook 被怎麼處理。 */
 function checkWebhook() {
   var v = PropertiesService.getScriptProperties().getProperty('LAST_WEBHOOK');
-  console.log(v ? '最近一次 Webhook：' + v : '還沒有任何 Webhook 紀錄：部署的版本可能還是舊的，或 LINE 根本沒有把訊息送過來。');
+  console.log(v ? '最近一次 Webhook：\n' + v : '還沒有任何 Webhook 紀錄：部署的版本可能還是舊的，或 LINE 根本沒有把訊息送過來。');
 }
 
 /** 寄信通知管理者（例外、錯誤）。 */
