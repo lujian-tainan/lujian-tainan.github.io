@@ -15,7 +15,8 @@ function lineFetch_(url, payload, method) {
   if (payload) opt.payload = JSON.stringify(payload);
   var res = UrlFetchApp.fetch(url, opt);
   var code = res.getResponseCode();
-  if (code >= 300) trace_('LINE API 錯誤 ' + code + ' ' + url.replace(LINE_API, ''), { body: res.getContentText().slice(0, 300) });
+  if (code < 300 && /\/message\/(reply|push)$/.test(url)) trace_('LINE ' + (/reply$/.test(url) ? '回覆' : '推播') + '成功 ' + code + '（' + ((payload && payload.messages) || []).length + ' 則）');
+  else if (code >= 300) trace_('LINE API 錯誤 ' + code + ' ' + url.replace(LINE_API, ''), { body: res.getContentText().slice(0, 300) });
   return res;
 }
 
