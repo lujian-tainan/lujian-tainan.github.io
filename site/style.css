@@ -326,3 +326,13 @@ a.sib:hover { border-color: var(--brand); }
 .bot-foot { margin-top: 10px; }
 .timeline .tl-undo { margin-top: 4px; font-size: 12px; }
 @media (max-width: 700px) { .bot-box { align-items: flex-end; padding: 0; } .bot-card { border-radius: 16px 16px 0 0; max-height: 75vh; } }
+
+/* 地圖上的「移到我的位置」 */
+.locate-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.locate-btn:hover { color: var(--brand); border-color: var(--brand); }
+.locate-btn.busy svg { animation: locate-pulse 1s ease-in-out infinite; }
+@keyframes locate-pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .locate-btn.busy svg { animation: none; opacity: .5; } }
+/* 「我的附近」篩選標籤：點了取消 */
+.near-tag { font: inherit; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--brand); background: var(--field); color: var(--brand); cursor: pointer; }
+.near-tag:hover { background: var(--brand); color: var(--brand-ink); }

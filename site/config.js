@@ -5,7 +5,7 @@ window.LUJIAN_CONFIG = {
   LINE_ADD_FRIEND_URL: '', // 例如 https://lin.ee/xxxxxxx（LINE 官方帳號後台 → 加入好友指南）
   // LINE Login 的 LIFF ID（例如 2001234567-AbCdEfGh）。填了以後，網站上的按鈕直接在網站完成，不用切到 LINE。
   // 留空時照舊打開 LINE。這個 ID 不是密碼，可以公開。
-  LIFF_ID: '',
+  LIFF_ID: '2013233182-SuQxzzIq',
   THREADS_URL: 'https://www.threads.net/@lujian.tainan',
   CENTER: [23.0, 120.22],
   ZOOM: 12

@@ -76,6 +76,21 @@
 
   var map = L.map('map', { zoomControl: false, attributionControl: false }).setView(CFG.CENTER || [23.0, 120.22], CFG.ZOOM || 12);
   if (!isMobile()) L.control.zoom({ position: 'topright' }).addTo(map);
+  // 「移到我的位置」：只移動地圖、標出你在哪，不篩選清單
+  var locate = L.control({ position: 'topright' });
+  locate.onAdd = function () {
+    var b = L.DomUtil.create('button', 'locate-btn');
+    b.type = 'button'; b.id = 'locateBtn';
+    b.title = '移到我的位置'; b.setAttribute('aria-label', '移到我的位置');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg>';
+    L.DomEvent.disableClickPropagation(b);
+    L.DomEvent.on(b, 'click', function () {
+      b.classList.add('busy');
+      whereAmI(function (ll) { b.classList.remove('busy'); focusOn(ll, Math.max(map.getZoom(), 16)); }, function () { b.classList.remove('busy'); });
+    });
+    return b;
+  };
+  locate.addTo(map);
   L.control.attribution({ position: 'bottomright', prefix: false }).addTo(map);
   // 底圖用 OpenStreetMap，再用 CSS 濾鏡淡化（見 style.css 的 .basemap）：顏色和文字退到背景，問題標記才看得清楚
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -83,7 +98,27 @@
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 貢獻者'
   }).addTo(map);
   var group = L.layerGroup().addTo(map);
-  var nearMarker = null;
+  var nearMarker = null, meMarker = null;
+
+  // 取得目前位置，在地圖上標一個「你在這裡」的點
+  function whereAmI(ok, fail) {
+    if (!navigator.geolocation) { alert('這個瀏覽器無法取得位置'); if (fail) fail(); return; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var ll = L.latLng(pos.coords.latitude, pos.coords.longitude);
+      if (meMarker) map.removeLayer(meMarker);
+      meMarker = L.circleMarker(ll, { radius: 7, color: '#fff', weight: 3, fillColor: '#2f6fed', fillOpacity: 1, interactive: false }).addTo(map);
+      ok(ll);
+    }, function () {
+      alert('沒有取得位置。請確認瀏覽器允許這個網站使用位置，或直接輸入區或里名。');
+      if (fail) fail();
+    }, { timeout: 10000, enableHighAccuracy: true });
+  }
+
+  function clearNear() {
+    state.near = null;
+    if (nearMarker) { map.removeLayer(nearMarker); nearMarker = null; }
+    render();
+  }
 
   // 圖例兼篩選：點等級可以只看那幾級
   var legend = L.control({ position: 'topright' });
@@ -225,7 +260,8 @@
     $('filterBtn').classList.toggle('on', !!n);
     var sum = '';
     var total = list.reduce(function (s, i) { return s + people(i); }, 0);
-    if (state.near) sum = '你家附近 1.5 公里內有 <b>' + list.length + '</b> 個問題，共 <b>' + total + '</b> 人遇過';
+    if (state.near) sum = '<button type="button" class="near-tag" data-clear-near aria-label="取消「我的附近」篩選">📍 我的附近 1.5 公里 <span aria-hidden="true">✕</span></button> ' +
+      '有 <b>' + list.length + '</b> 個問題，共 <b>' + total + '</b> 人遇過';
     else if (state.q) sum = '「' + esc(state.q) + '」有 <b>' + list.length + '</b> 個問題，共 <b>' + total + '</b> 人遇過';
     else sum = '共 <b>' + list.length + '</b> 個問題，嚴重的排前面';
     if (state.needHelp) sum += '・只看需要幫忙的';
@@ -724,7 +760,11 @@
     state.topic = b.getAttribute('data-t');
     renderChips(); render();
   });
-  $('q').addEventListener('input', function (e) { state.q = e.target.value; state.near = null; render(); });
+  $('q').addEventListener('input', function (e) {
+    state.q = e.target.value; state.near = null;
+    if (nearMarker) { map.removeLayer(nearMarker); nearMarker = null; }
+    render();
+  });
   $('showDone').addEventListener('change', function (e) { state.showDone = e.target.checked; render(); });
   $('needHelp').addEventListener('change', function (e) { state.needHelp = e.target.checked; render(); });
   $('list').addEventListener('click', function () { if (isMobile()) sheets.panel.set('peek'); });
@@ -751,17 +791,18 @@
   });
   // 手機：點地圖空白處，把清單收起來，專心看地圖
   map.on('click', function () { if (isMobile() && $('detail').hidden) sheets.panel.set('peek'); });
+  // 「我的附近」：只看目前位置 1.5 公里內的問題（篩選），清單上方有標籤可以取消
   $('nearBtn').addEventListener('click', function () {
-    if (!navigator.geolocation) { alert('這個瀏覽器無法取得位置'); return; }
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      state.near = [pos.coords.latitude, pos.coords.longitude];
+    whereAmI(function (ll) {
+      state.near = [ll.lat, ll.lng];
       state.q = ''; $('q').value = '';
       if (nearMarker) map.removeLayer(nearMarker);
-      nearMarker = L.circle(state.near, { radius: 1500, color: cssVar('--brand'), weight: 1, fillOpacity: .06 }).addTo(map);
+      nearMarker = L.circle(ll, { radius: 1500, color: cssVar('--brand'), weight: 1, fillOpacity: .06, interactive: false }).addTo(map);
       render();
-      focusOn(L.latLng(state.near[0], state.near[1]), 15);
-    }, function () { alert('沒有取得位置。也可以直接輸入你的區或里名。'); }, { timeout: 10000 });
+      focusOn(ll, 15);
+    });
   });
+  $('summary').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-clear-near]')) clearNear(); });
   window.addEventListener('hashchange', route);
 
   $('reportBtn').href = CFG.LINE_ADD_FRIEND_URL || CFG.THREADS_URL || '#';
