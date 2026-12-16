@@ -12,8 +12,13 @@ function doPost(e) {
   var body = parseJson_(e && e.postData && e.postData.contents, null);
   if (body && body.web === true) return webAction_(body); // 網站：靠 LINE 登入的憑證確認身分，不用網址密鑰
   var key = (e && e.parameter && e.parameter.k) || '';
-  if (!key || key !== prop_('WEBHOOK_KEY')) return ok_();
-  if (!body || !Array.isArray(body.events)) return ok_();
+  // 被擋下的原因寫進「執行項目」的記錄（不印出密鑰本身），LINE 沒回應時才查得到
+  if (!key) { log_('Webhook 被忽略：網址沒有 ?k= 密鑰'); return ok_(); }
+  var want = prop_('WEBHOOK_KEY');
+  if (!want) { log_('Webhook 被忽略：指令碼屬性沒有 WEBHOOK_KEY'); return ok_(); }
+  if (key !== want) { log_('Webhook 被忽略：網址的密鑰和 WEBHOOK_KEY 不一樣', { 網址密鑰長度: key.length, 屬性密鑰長度: want.length, 開頭相同: key.slice(0, 4) === want.slice(0, 4) }); return ok_(); }
+  if (!body || !Array.isArray(body.events)) { log_('Webhook 被忽略：內容不是 LINE 事件'); return ok_(); }
+  log_('收到 LINE 事件 ' + body.events.length + ' 個', { 種類: body.events.map(function (ev) { return ev.type + (ev.message ? ':' + ev.message.type : ''); }) });
 
   var cache = CacheService.getScriptCache();
   body.events.forEach(function (ev) {
