@@ -286,9 +286,9 @@ a.sib:hover { border-color: var(--brand); }
     border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0;
     box-shadow: 0 -6px 20px var(--shadow); transition: height .22s ease;
   }
-  .panel { z-index: 800; height: 92px; }
+  .panel { z-index: 800; height: 98px; }
   .panel.dragging, .detail.dragging { transition: none; }
-  .grip { display: flex; justify-content: center; padding: 8px 0 4px; cursor: grab; touch-action: none; }
+  .grip { display: flex; justify-content: center; padding: 10px 0 8px; cursor: grab; touch-action: none; }
   .grip span { width: 42px; height: 5px; border-radius: 3px; background: var(--grip); }
   .summary-row { border-bottom: 0; padding-right: 10px; }
   .summary { padding: 2px 12px 10px; }
@@ -306,7 +306,7 @@ a.sib:hover { border-color: var(--brand); }
 
   /* 問題內容：預設半高，上面還看得到地圖和那個點；往上拖全開，往下拖到底關閉 */
   .detail { z-index: 1100; height: 50%; padding: 0 16px 16px; border-radius: 16px 16px 0 0; }
-  .detail .close { position: sticky; top: 6px; margin-top: -30px; }
+  .detail .close { position: sticky; top: 6px; margin-top: -30px; z-index: 2; } /* 蓋在把手上面，不要被切到 */
   .detail .grip { position: sticky; top: 0; background: var(--card); margin: 0 -16px; z-index: 1; }
 
   .legend { min-width: 0; padding: 6px 8px; font-size: 12px; }

@@ -747,7 +747,9 @@
 
   /* ---------- 手機的底部面板 ---------- */
 
-  // 三段高度：peek 只露出摘要、half 一半、full 幾乎全螢幕。拖把手或點把手切換；detail 往下拖到底就關閉。
+  // 三段高度：peek 只露出摘要、half 一半、full 幾乎全螢幕。detail 往下拖到底就關閉。
+  // 拖的地方：把手（點一下也會切換），或面板上任何地方——
+  // 往上拖會先把面板拉高（已經全開就照常捲動），內容捲到最上面時往下拖會把面板收下來。
   function makeSheet(el, handle, opts) {
     var heights = { peek: opts.peek, half: .5, full: .88 };
     var cur = opts.start;
@@ -760,6 +762,23 @@
       el.style.height = px(k) + 'px';
       el.setAttribute('data-sheet', k);
     }
+    function resize(h) {
+      el.style.height = Math.max(48, Math.min($('layout').clientHeight * .92, h)) + 'px';
+    }
+    // 放開時停在最近的高度；在最低一格還往下拖超過 80px，或拖到很低，就關閉
+    function settle(dy) {
+      el.classList.remove('dragging');
+      var h = el.getBoundingClientRect().height;
+      if (opts.onClose && dy > 0 && (h < px('peek') + 40 || (cur === opts.stops[0] && dy > 80))) { set(opts.start); return opts.onClose(); }
+      var stops = opts.stops;
+      var best = stops.reduce(function (b, k) { return Math.abs(px(k) - h) < Math.abs(px(b) - h) ? k : b; }, stops[0]);
+      // 拖超過 40px 但還離原本的高度比較近：照拖的方向走一格，不用拖很遠
+      var at = stops.indexOf(cur);
+      if (best === cur && Math.abs(dy) > 40 && at >= 0) best = stops[Math.max(0, Math.min(stops.length - 1, at + (dy < 0 ? 1 : -1)))];
+      set(best);
+    }
+
+    // 把手：滑鼠和手指都可以，點一下切換
     var startY = 0, startH = 0, moved = false, dragging = false;
     function down(e) {
       if (!isMobile()) return;
@@ -772,30 +791,66 @@
       if (!dragging) return;
       var dy = e.clientY - startY;
       if (Math.abs(dy) > 6) moved = true;
-      var h = Math.max(48, Math.min($('layout').clientHeight * .92, startH - dy));
-      el.style.height = h + 'px';
+      resize(startH - dy);
     }
     function up(e) {
       if (!dragging) return;
       dragging = false;
-      el.classList.remove('dragging');
-      var h = el.getBoundingClientRect().height;
-      if (!moved) { return set(opts.next(cur)); }
-      if (opts.onClose && h < px('peek') + 40 && e.clientY - startY > 0) { set(opts.start); return opts.onClose(); }
-      var best = opts.stops.reduce(function (b, k) { return Math.abs(px(k) - h) < Math.abs(px(b) - h) ? k : b; }, opts.stops[0]);
-      set(best);
+      if (!moved) { el.classList.remove('dragging'); return set(opts.next(cur)); }
+      settle(e.clientY - startY);
     }
     handle.addEventListener('pointerdown', down);
     handle.addEventListener('pointermove', move);
     handle.addEventListener('pointerup', up);
     handle.addEventListener('pointercancel', up);
     handle.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(opts.next(cur)); } });
+
+    // 面板其他地方：用手指拖。先看往哪個方向動，再決定是拖面板還是捲內容
+    // 手指底下會上下捲動的那一層（清單是 .list，問題內容是整個面板）
+    function scroller(node) {
+      for (; node && node !== el.parentNode; node = node.parentNode) {
+        if (node.nodeType !== 1) continue;
+        var oy = getComputedStyle(node).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && node.scrollHeight > node.clientHeight + 1) return node;
+      }
+      return null;
+    }
+    var t = null;
+    el.addEventListener('touchstart', function (e) {
+      t = null;
+      if (!isMobile() || e.touches.length !== 1 || handle.contains(e.target)) return;
+      if (e.target.closest && e.target.closest('input, textarea, select')) return;
+      var p = e.touches[0];
+      t = { x: p.clientX, y: p.clientY, h: el.getBoundingClientRect().height, mode: '', box: scroller(e.target) };
+    }, { passive: true });
+    el.addEventListener('touchmove', function (e) {
+      if (!t) return;
+      var p = e.touches[0], dx = p.clientX - t.x, dy = p.clientY - t.y;
+      if (!t.mode) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dx) > Math.abs(dy)) t.mode = 'scroll'; // 橫向：類別按鈕那排要能左右滑
+        else if (dy < 0) t.mode = cur === 'full' ? 'scroll' : 'drag';
+        else t.mode = !t.box || t.box.scrollTop <= 0 ? 'drag' : 'scroll';
+        if (t.mode === 'drag') { el.classList.add('dragging'); t.y = p.clientY; dy = 0; }
+      }
+      if (t.mode !== 'drag') return;
+      e.preventDefault();
+      t.dy = dy;
+      resize(t.h - dy);
+    }, { passive: false });
+    function touchEnd() {
+      if (t && t.mode === 'drag') settle(t.dy || 0);
+      t = null;
+    }
+    el.addEventListener('touchend', touchEnd);
+    el.addEventListener('touchcancel', touchEnd);
+
     return { set: set, get: function () { return cur; }, refresh: function () { if (isMobile()) set(cur); else el.style.height = ''; } };
   }
 
   var sheets = {
     panel: makeSheet($('panel'), $('panelGrip'), {
-      peek: 92, start: 'peek', stops: ['peek', 'half', 'full'],
+      peek: 98, start: 'peek', stops: ['peek', 'half', 'full'],
       next: function (k) { return k === 'peek' ? 'half' : k === 'half' ? 'full' : 'peek'; }
     }),
     detail: makeSheet($('detail'), $('detailGrip'), {
