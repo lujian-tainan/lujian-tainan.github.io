@@ -72,9 +72,8 @@
     }).then(function () { $('reportBtn').href = addFriendUrl() || CFG.THREADS_URL || '#'; });
   }
 
-  // 加好友網址：config.js 有填就用；沒填就用後端給的 Bot basic ID 組出來（和 LINE 機器人用的一樣）
+  // 加好友網址：用後端給的 Bot basic ID 組出來（指令碼屬性 LINE_BASIC_ID，和 LINE 機器人用的一樣）
   function addFriendUrl() {
-    if (CFG.LINE_ADD_FRIEND_URL) return CFG.LINE_ADD_FRIEND_URL;
     var id = state.meta && state.meta.line_basic_id;
     return id ? 'https://line.me/R/ti/p/' + encodeURIComponent(id) : '';
   }
