@@ -212,7 +212,22 @@ button, input { font: inherit; }
 .timeline li { padding: 0 0 8px 12px; position: relative; }
 .timeline li::before { content: ""; position: absolute; left: -6px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--brand); }
 .timeline .d { color: var(--muted); font-size: 12px; }
-.contested { background: var(--info-bg); border-radius: 10px; padding: 10px; font-size: 14px; margin-top: 10px; }
+.siblings { margin: 12px 0; }
+.siblings h3 { margin: 0 0 8px; }
+.sib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.sib { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; font-size: 14px; }
+.sib span { color: var(--muted); font-size: 12px; }
+.sib em { font-style: normal; font-size: 12px; color: var(--brand); margin-top: auto; }
+.sib.me { border-color: var(--ink); background: var(--soft); }
+.sib.me em { color: var(--muted); }
+a.sib:hover { border-color: var(--brand); }
+.siblings .hint a { margin-left: 4px; }
+.burst { font-size: 13px; margin: 10px 0; padding: 8px 10px; border-radius: 10px; background: var(--info-bg); }
+.help-grid .wide { grid-column: 1 / -1; }
+.timeline .tl-fold { margin-left: 8px; font-size: 11px; color: var(--muted); text-decoration: underline dotted; }
+.timeline .tl-fold:hover { color: var(--ink); }
+.timeline details.folded { color: var(--muted); }
+.timeline details.folded summary { cursor: pointer; font-size: 13px; font-style: italic; }
 .hint { font-size: 12px; color: var(--muted); }
 
 .leaflet-container { font: inherit; }

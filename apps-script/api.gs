@@ -88,6 +88,8 @@ function publicIssue_(id) {
     var src = String(t.source), text = String(t.text);
     var kind = /^(user|tracker)/.test(src) ? 'user' : src.indexOf('edit') === 0 ? 'edit' : src === 'community' ? 'community' : 'admin';
     var e = { date: fmtDate_(t.date), text: text, kind: kind };
+    // 民眾寫的才有編號：網站用來「摺疊」；被多人摺疊的，網站預設收起
+    if (/^user:/.test(src) && t.id) { e.id = String(t.id); if (truthy_(t.folded)) e.folded = true; }
     var m = src.match(/^(?:user|tracker|edit):([^:]+)/);
     var by = m && byOf(m[1]);
     if (by) {
@@ -101,11 +103,28 @@ function publicIssue_(id) {
   out.edits = openEditsOf_(id); // community.gs
   if (out.contested_id) {
     var c = find_('contested', 'id', out.contested_id);
-    out.contested_with = String(c.issue_ids).split(',').filter(function (x) { return x && x !== id; })
-      .map(function (x) { var o = find_('issues', 'id', x); return o && truthy_(o.public) ? { id: o.id, title: o.title, count: Number(o.report_count) + Number(o.vote_count) } : null; })
-      .filter(Boolean);
+    // 同一個地點的困擾（含這一件），照建立順序排，不照人數排，避免看起來像誰贏了
+    out.siblings = String(c.issue_ids).split(',').filter(String)
+      .map(function (x) { var o = find_('issues', 'id', x); return o && truthy_(o.public) ? { id: o.id, title: o.title, count: Number(o.report_count) + Number(o.vote_count), created: new Date(o.created_at).getTime(), status: String(o.status) } : null; })
+      .filter(Boolean).sort(function (a, b) { return a.created - b.created; })
+      .map(function (o) { delete o.created; return o; });
+    out.contested_with = out.siblings.filter(function (o) { return o.id !== id; });
   }
+  out.burst = burstOf_(r);
   return out;
+}
+
+/**
+ * 短時間內大量回報：24 小時內回報＋遇過的人數夠多、又占總人數一半以上，就在問題頁標註。
+ * 只陳述事實，不猜是誰、也不指控動員。
+ */
+function burstOf_(r) {
+  var since = Date.now() - 86400000, id = r.id;
+  var recent = rows_('reports').filter(function (x) { return x.issue_id === id && new Date(x.created_at).getTime() >= since; }).length +
+    rows_('votes').filter(function (v) { return v.issue_id === id && v.kind === 'vote' && new Date(v.created_at).getTime() >= since; }).length;
+  var total = (Number(r.report_count) || 0) + (Number(r.vote_count) || 0);
+  if (recent < cfgNum_('burst_min') || recent * 2 < total) return null;
+  return { recent: recent, total: total, hours: 24 };
 }
 
 function publicMeta_() {

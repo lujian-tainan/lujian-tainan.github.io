@@ -341,7 +341,12 @@
       var who = k === 'community' ? '<span class="who">🔄 自動更新</span>'
         : k === 'admin' ? '<span class="who">📌 路見臺南</span>'
         : (k === 'edit' ? '<span class="who">✏️ 修正</span>' : '') + (by && by.level !== '' ? byChip(by) : by ? '<span class="by"><b>' + esc(by.name) + '</b></span>' : '<span class="who">民眾</span>');
-      return { group: group, html: '<div class="d">' + esc(t.date) + ' ' + who + (sub ? '<span class="tl-kind">' + esc(sub) + '</span>' : '') + '</div>' + esc(text), k: k };
+      var head = '<div class="d">' + esc(t.date) + ' ' + who + (sub ? '<span class="tl-kind">' + esc(sub) + '</span>' : '') +
+        (t.id && !t.folded ? '<a class="tl-fold" target="_blank" rel="noopener" title="覺得這則不是在描述狀況（例如表態、評論別人）？Lv.3 以上的人可以摺疊，3 人摺疊就會收起來" href="' + esc(lineMsgUrl('摺疊 ' + t.id)) + '">摺疊</a>' : '') + '</div>';
+      var bodyHtml = t.folded
+        ? '<details class="folded"><summary>這則被多人摺疊了（不是在描述狀況）・點開看</summary>' + esc(text) + '</details>'
+        : esc(text);
+      return { group: group, html: head + bodyHtml, k: k };
     }).reverse();
     var counts = {};
     list.forEach(function (x) { counts[x.group] = (counts[x.group] || 0) + 1; });
@@ -439,14 +444,22 @@
           line('secondary', '進度 ' + i.id, '📢 更新進度') +
           line('secondary', '追蹤 ' + i.id, '🔎 追蹤' + (i.following ? '（' + i.following + ' 人）' : '')) +
           line('secondary', '補充 ' + i.id + ' ', '✍️ 補充說明') +
-          line('secondary', '修正 ' + i.id + ' ', '✏️ 標題或位置寫錯了') + '</div>' +
-          '<p class="hint">不用申請，每個人都可以。說的人夠多，狀態就會自動更新；寫補充、修正時會顯示你在 LINE 取的暱稱。</p>'
+          line('secondary', '修正 ' + i.id + ' ', '✏️ 標題或位置寫錯了') +
+          line('secondary wide', '另一種困擾 ' + i.id, '🔀 在這裡，我遇到的是另一種困擾') + '</div>' +
+          '<p class="hint">不用申請，每個人都可以。說的人夠多，狀態就會自動更新；寫補充、修正時會顯示你在 LINE 取的暱稱。補充請寫自己遇到的狀況；同一個地點遇到的是不同的困擾，就按「另一種困擾」，會和這個問題並列。</p>'
         : '';
       var maybeBox = maybe
         ? '<div class="maybe-box"><b>有人說這裡修好了</b><br>路過的話，幫忙拍一張修好後的照片，或告訴我們還沒修好。要正式結案，需要至少一張修好後的照片。' +
           '<div class="row">' + line('secondary', '修好照片 ' + i.id, '📷 拍修好的照片') + line('secondary', '還在 ' + i.id, '👀 還沒修好') + '</div></div>'
         : '';
       var edits = (i.edits || []).map(function (e) {
+        if (e.kind === 'unlink') {
+          return '<div class="edit"><div class="d">' + esc(e.by) + ' 提議・' + esc(e.created_at) + '</div>' +
+            '<div class="diff">把這個問題從「同一個地點，大家遇到的困擾」中移出</div>' +
+            (e.reason ? '<div class="why">「' + esc(e.reason) + '」</div>' : '') +
+            '<div class="row">' + line('secondary', '同意 ' + e.id, '👍 對，不相關') + line('secondary', '不同意 ' + e.id, '👎 有關，留著') + '</div>' +
+            '<div class="hint">目前 ' + e.agree + ' 人同意、' + e.disagree + ' 人不同意。2 人同意就會拆開。</div></div>';
+        }
         var locChanged = e.new_loc !== e.old_loc;
         return '<div class="edit"><div class="d">' + esc(e.by) + ' 建議修改・' + esc(e.created_at) + '</div>' +
           '<div class="diff">' +
@@ -467,12 +480,23 @@
         : '';
       var tl = renderTimeline(i.timeline || []);
       var thanks = renderContributors(i.contributors || []);
+      // 同一個地點的不同困擾：照建立順序並列、版面一樣大，不比人數
       var contested = '';
-      if (i.contested_with && i.contested_with.length) {
-        contested = '<div class="contested"><b>這個地點有不同的困擾</b><br>' +
-          i.contested_with.map(function (c) { return '<a href="#issue=' + esc(c.id) + '">' + esc(c.title) + '</a>（' + c.count + ' 人）'; }).join('<br>') +
-          '<div class="hint">兩邊的困擾都是真的；怎麼取捨，是市府和議會要做的決定。</div></div>';
+      var sibs = i.siblings || (i.contested_with && i.contested_with.length ? [{ id: i.id, title: i.title, count: people(i), status: i.status }].concat(i.contested_with) : []);
+      if (sibs.length > 1) {
+        contested = '<section class="siblings"><h3>🔀 同一個地點，大家遇到的困擾</h3><div class="sib-grid">' +
+          sibs.map(function (c) {
+            var me = c.id === i.id;
+            return (me ? '<div class="sib me">' : '<a class="sib" href="#issue=' + esc(c.id) + '">') +
+              '<b>' + esc(c.title) + '</b><span>' + c.count + ' 人遇過' + (c.status ? '・' + esc(c.status) : '') + '</span>' +
+              (me ? '<em>就是這一頁</em></div>' : '<em>看這個困擾 →</em></a>');
+          }).join('') + '</div>' +
+          '<p class="hint">同一個地點，不同的人遇到不同的困擾，每一種都是真的。這裡照回報的先後排列，不比人數；怎麼取捨，是市府和議會要做的決定。' +
+          '<a target="_blank" rel="noopener" href="' + esc(lineMsgUrl('不相關 ' + i.id + ' ')) + '">放在一起不對？提議拆開</a></p></section>';
       }
+      var burst = i.burst
+        ? '<div class="burst">⏱️ 近 ' + i.burst.hours + ' 小時內有 ' + i.burst.recent + ' 人回報或說遇過（共 ' + i.burst.total + ' 人）。人數集中在短時間內，看的時候可以留意。</div>'
+        : '';
       $('detailBody').innerHTML =
         '<div class="tags">' + tags + '</div>' +
         '<h2>' + esc(i.title) + '</h2>' +
@@ -480,6 +504,8 @@
         '<div class="nums"><div class="num"><b>' + people(i) + '</b><span>人遇過</span></div>' +
         '<div class="num"><b>' + (i.still_count || 0) + '</b><span>次確認還在</span></div>' +
         '<div class="num"><b>' + esc(i.created_at || '') + '</b><span>第一次回報</span></div></div>' +
+        burst +
+        contested +
         photos +
         maybeBox +
         '<div class="actions">' +
@@ -490,7 +516,6 @@
         '<button type="button" class="secondary share" data-share="' + esc(i.id) + '">📤 分享這個問題</button>' +
         '<div class="hint">每個 LINE 帳號每個問題只算一次。</div></div>' +
         thanks +
-        contested +
         '<h3>狀態：' + esc(i.status) + (i.referred && i.status === '回報中' ? '（已有人通報 1999）' : '') + '</h3>' +
         help +
         edits +

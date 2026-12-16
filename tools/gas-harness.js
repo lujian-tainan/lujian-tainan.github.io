@@ -347,13 +347,16 @@ pb(F, 'a=confirm&v=yes');
 claudeMode = 'normal';
 check(lastReplyText().includes('人工確認'), 'LLM 輸出含電話與政黨 → 不公開');
 
-console.log('\n== 取捨型議題 ==');
+console.log('\n== 有立場的回報：直接公開，不送人工確認 ==');
 const G = 'U_G';
-say(G, '回報問題'); loc(G, 22.97, 120.23); pb(G, 'a=shape&v=point'); pb(G, 'a=topic&v=scooter');
+const exBeforeG = sheetRows('exceptions').length;
+say(G, '回報問題'); loc(G, 22.97, 120.23); pb(G, 'a=shape&v=point'); pb(G, 'a=topic&v=road');
 pb(G, 'a=cond&v=skip'); pb(G, 'a=sev&v=skip'); pb(G, 'a=pos&v=skip');
 say(G, '這條自行車道應該取消'); pb(G, 'a=done'); pb(G, 'a=confirm&v=yes');
-check(lastReplyText().includes('人工確認'), '取捨型議題先不公開');
-check(sheetRows('contested').length === 1, '建立議題卡');
+if (lastReplyText().includes('是同一件嗎')) pb(G, 'a=merge&v=none');
+check(!lastReplyText().includes('人工確認') && lastReplyText().includes('問題頁'), '「應該取消」的回報直接公開（LLM 已改寫成困擾）');
+check(sheetRows('exceptions').length === exBeforeG && sheetRows('contested').length === 0, '不送例外佇列、不自動建立議題卡');
+const gIssueId = sheetRows('issues').filter((r) => Math.abs(Number(r.lat) - 22.97) < 1e-6).pop().id;
 
 console.log('\n== 其他縣市 ==');
 const H = 'U_H';
@@ -396,7 +399,7 @@ const api = JSON.parse(ctx.doGet({ parameter: { action: 'issues' } }).getContent
 check(api.issues.length >= 3, '公開問題 ' + api.issues.length + ' 件');
 check(api.issues.every((i) => Array.isArray(i.needs)) && api.issues.some((i) => i.needs.includes('photo')), '每個問題附上「需要幫忙的地方」');
 check(!JSON.stringify(api).includes('user_hash') && !JSON.stringify(api).includes('raw_text'), '沒有輸出回報者或原文');
-check(!api.issues.some((i) => i.id === sheetRows('issues').find((r) => r.contested_id).id), '未確認的取捨型議題不公開');
+check(api.issues.some((i) => i.id === gIssueId), '有立場的回報也在公開地圖上');
 const one = JSON.parse(ctx.doGet({ parameter: { action: 'issue', id: firstId } }).getContent());
 check(one.timeline && one.timeline.length >= 1 && one.photos.length >= 1, '單一問題頁有時間軸和照片');
 const meta = JSON.parse(ctx.doGet({ parameter: { action: 'meta' } }).getContent());
@@ -537,12 +540,11 @@ say('U_T1', '進度 ' + tId + ' 已打 1999，市府說兩週內派員查看');
 check(tlHas(tId, nick1, '進度', '已打 1999，市府說兩週內派員查看'), '人人都能寫進度');
 const exBefore = sheetRows('exceptions').length;
 say('U_T1', '進度 ' + tId + ' 里長說會請民進黨議員一起看');
-check(lastReplyText().includes('先確認') && sheetRows('exceptions').length === exBefore + 1, '含政黨名稱 → 進例外佇列');
-check(!pubIssue(tId).timeline.some((t) => t.text.includes('民進黨')), '確認前不公開');
-const tex = sheetRows('exceptions').slice(-1)[0];
-run(`update_('exceptions','id','${tex.id}',{decision:'公開'}); processDecisions()`);
-check(pubIssue(tId).timeline.some((t) => t.kind === 'user' && t.text.includes('民進黨')), '你決定公開後才放上時間軸');
+check(lastReplyText().includes('還沒有放上問題頁') && lastReplyText().includes('政黨') && sheetRows('exceptions').length === exBefore, '含政黨名稱 → 請他改寫，不送例外佇列');
+check(!pubIssue(tId).timeline.some((t) => t.text.includes('民進黨')), '沒通過的不公開');
 say('U_T1', '補充 ' + tId + ' 還在等市府回覆');
+check(lastReplyText().includes('已經放上問題頁'), '沒通過的那則不算次數');
+say('U_T1', '補充 ' + tId + ' 今天又經過一次');
 check(lastReplyText().includes('明天再繼續'), '同一個問題一天最多寫 3 則');
 say('U_T3', '進度 ' + tId);
 check(lastQuick().includes('📮 已通報 1999') && lastQuick().includes('🚧 處理中') && lastQuick().includes('✅ 修好了'), '只傳「進度 編號」→ 列出可以更新的狀態');
@@ -616,17 +618,12 @@ check(lastReplyText().includes('要用這個還是換一個'), '第一次提出�
 say('U_HL', '老街的路燈');
 check(lastReplyText().includes('已經修正') && issueRow(tId).location_desc === '林森路一段對面，公車站那側', '高等級的人提出修正 → 直接生效');
 say('U_T2', '修正 ' + tId + ' 這是民進黨害的');
-check(lastReplyText().includes('先確認') && sheetRows('exceptions').slice(-1)[0].type === '修正提案待確認', '修正內容不妥 → 例外佇列');
-const badEdit = sheetRows('exceptions').slice(-1)[0];
-run(`update_('exceptions','id','${badEdit.id}',{decision:'不公開'}); processDecisions()`);
-check(sheetRows('edits').find((e) => e.id === badEdit.ref_id).status === '未採用', '你決定不公開 → 未採用');
+check(lastReplyText().includes('還沒有送出這個修正') && sheetRows('edits').slice(-1)[0].status === '未採用', '修正內容不妥 → 請他改寫，不送例外佇列');
 say('U_T2', '修正 ' + tId + ' 其實是人行道');
 const slow = sheetRows('edits').slice(-1)[0];
 run(`update_('edits','id','${slow.id}',{created_at:new Date(Date.now()-8*86400000)})`);
 cm = ctx.communityMaintenance();
-check(cm.editsToReview === 1 && sheetRows('exceptions').slice(-1)[0].ref_id === slow.id, '7 天沒湊到同意 → 請你決定');
-run(`update_('exceptions','id','${sheetRows('exceptions').slice(-1)[0].id}',{decision:'公開'}); processDecisions()`);
-check(sheetRows('edits').find((e) => e.id === slow.id).status === '已採用', '你決定公開 → 套用');
+check(cm.editsExpired === 1 && sheetRows('edits').find((e) => e.id === slow.id).status === '未採用', '7 天沒湊到同意 → 自動不採用（不用你決定）');
 // 停權
 run(`update_('profiles','user_hash',hashUser_('U_T2'),{status:'停權'})`);
 say('U_T2', '補充 ' + tId + ' 測試停權');
@@ -748,6 +745,93 @@ run(`update_('config','key','points_levels',{value:POINTS_LEVELS_DEFAULT}); _cfg
   const e1 = ev('U_L', 'message', { webhookEventId: '01DUPTEST', message: { type: 'text', id: 'mdup', text: '我的貢獻' } });
   post([e1]); post([e1]);
   check(replies() === r0 + 1, 'LINE 重送的事件（同一個 webhookEventId）只處理一次');
+}
+
+console.log('\n== 同一個地點的不同困擾、摺疊、改寫 ==');
+{
+  const keepNick = (u) => { if (lastReplyText().includes('要用這個還是換一個')) pb(u, 'a=nick&v=__keep'); };
+  const exCount = () => sheetRows('exceptions').length;
+  const ex0 = exCount();
+  say('U_G2', '回報問題'); loc('U_G2', 22.95, 120.21); pb('U_G2', 'a=shape&v=point'); pb('U_G2', 'a=topic&v=road');
+  pb('U_G2', 'a=cond&v=skip'); pb('U_G2', 'a=sev&v=skip'); pb('U_G2', 'a=pos&v=skip');
+  say('U_G2', '這條自行車道應該取消，機車道變好窄'); pb('U_G2', 'a=done'); pb('U_G2', 'a=confirm&v=yes');
+  if (lastReplyText().includes('是同一件嗎')) pb('U_G2', 'a=merge&v=none');
+  const gid = sheetRows('issues').filter((r) => Math.abs(Number(r.lat) - 22.95) < 1e-6).pop().id;
+  const S1 = 'U_S1';
+  say(S1, '另一種困擾 ' + gid);
+  check(lastReplyText().includes('Lv.2') && lastQuick().includes('📷 回報問題'), '新帳號不能並列，但可以照一般方式回報');
+  giveLv(S1, 20);
+  say(S1, '另一種困擾 ' + gid);
+  check(lastReplyText().includes('同一個地點') && lastReplyText().includes('是哪一類問題'), '從選子議題開始，位置用原本的問題');
+  pb(S1, 'a=topic&v=road'); pb(S1, 'a=cond&v=skip'); pb(S1, 'a=sev&v=skip'); pb(S1, 'a=pos&v=skip');
+  say(S1, '騎單車要和汽車搶道，很危險'); pb(S1, 'a=done'); pb(S1, 'a=confirm&v=yes');
+  check(!lastReplyText().includes('是同一件嗎') || !lastReplyText().includes(issueRow(gid).title + '」'), '不會建議合併回原本那件');
+  if (lastReplyText().includes('是同一件嗎')) pb(S1, 'a=merge&v=none');
+  check(lastReplyText().includes('並列'), '回覆說明已經並列');
+  const sibId = sheetRows('issues').filter((r) => Math.abs(Number(r.lat) - 22.95) < 1e-6 && r.id !== gid).pop().id;
+  const card = sheetRows('contested')[0];
+  check(card && String(card.confirmed) === 'true' && String(card.issue_ids) === gid + ',' + sibId &&
+    issueRow(gid).contested_id === card.id && issueRow(sibId).contested_id === card.id, '兩件連成一組，不用人工確認');
+  const g1 = pubIssue(gid);
+  check(g1.siblings.length === 2 && g1.siblings[0].id === gid && g1.contested_with[0].id === sibId, 'API：並列的困擾照建立順序，包含自己');
+  check(g1.timeline.some((t) => t.text.includes('不同的困擾')), '原本的問題時間軸記下有人遇到不同的困擾');
+  check(exCount() === ex0, '整個過程沒有例外佇列');
+
+  // 補充：表態或攻擊 → 請本人改寫，不送你審
+  say(S1, '補充 ' + gid + ' 我反對取消，這些人很自私'); keepNick(S1);
+  check(lastReplyText().includes('還沒有放上問題頁') && lastReplyText().includes('另一種困擾'), '表態的補充：請他改寫成自己遇到的狀況');
+  say(S1, '補充 ' + gid + ' 隔壁那個人每天都亂停');
+  check(lastReplyText().includes('不要針對特定的人'), '針對個人的補充：請他改寫');
+  check(exCount() === ex0, '沒通過的補充不送例外佇列');
+  say(S1, '補充 ' + gid + ' 晚上騎單車經過這段很暗，汽車常貼很近');
+  check(lastReplyText().includes('已經放上問題頁'), '描述狀況的補充直接公開');
+  const tlOf = (id, txt) => pubIssue(id).timeline.find((t) => t.text.includes(txt));
+  const tid = tlOf(gid, '汽車常貼很近').id;
+  check(/^T\d{6}[0-9a-z]+$/.test(tid), '民眾寫的補充有編號：' + tid);
+
+  // 摺疊
+  say(S1, '摺疊 ' + tid);
+  check(lastReplyText().includes('自己寫的不能摺疊'), '自己不能摺自己的');
+  say('U_F1', '摺疊 ' + tid);
+  check(lastReplyText().includes('Lv.3'), '等級不夠不能摺疊');
+  ['U_F1', 'U_F2', 'U_F3'].forEach((u) => giveLv(u, 50));
+  say('U_F1', '摺疊 ' + tid);
+  check(lastReplyText().includes('1/3'), '摺疊計數 1/3');
+  say('U_F1', '摺疊 ' + tid);
+  check(lastReplyText().includes('按過了'), '同一個人只算一次');
+  const pushes0 = calls.line.filter((c) => c.url.endsWith('/push')).length;
+  say('U_F2', '摺疊 ' + tid); say('U_F3', '摺疊 ' + tid);
+  check(tlOf(gid, '汽車常貼很近').folded === true, '3 人摺疊後，API 標記 folded');
+  const lastPush = calls.line.filter((c) => c.url.endsWith('/push')).pop();
+  check(calls.line.filter((c) => c.url.endsWith('/push')).length === pushes0 + 1 && lastPush.body.to === S1 && JSON.stringify(lastPush.body).includes('改寫 ' + tid), '通知寫的人可以改寫');
+  say('U_F1', '改寫 ' + tid + ' 我改一下');
+  check(lastReplyText().includes('只能改寫你自己寫的'), '別人不能改寫');
+  say(S1, '改寫 ' + tid + ' 晚上騎單車經過這段很暗，汽車常常貼著單車超車');
+  const re = tlOf(gid, '貼著單車超車');
+  check(re && !re.folded && re.id === tid, '改寫後重新展開');
+  say('U_F1', '摺疊 ' + tid);
+  check(lastReplyText().includes('1/3'), '改寫後摺疊重新計算');
+
+  // 不相關：走修正提案的同意流程
+  say('U_F1', '不相關 ' + sibId + ' 這是不同路段'); keepNick('U_F1');
+  const ue = sheetRows('edits').find((e) => e.kind === 'unlink');
+  check(ue && ue.issue_id === sibId && lastReplyText().includes('已送出提議'), '提議拆開');
+  check(pubIssue(sibId).edits.some((e) => e.kind === 'unlink'), '問題頁看得到拆開的提議');
+  say('U_F2', '同意 ' + ue.id); say('U_F3', '同意 ' + ue.id);
+  check(!issueRow(sibId).contested_id && !issueRow(gid).contested_id && !pubIssue(gid).siblings, '2 人同意後拆開（只剩一件就整組解散）');
+  check(exCount() === ex0, '拆開也沒有例外佇列');
+
+  // 修正提案過期：自動不採用
+  run(`append_('edits',{id:'Sold1',issue_id:'${gid}',user_hash:'x',created_at:new Date(Date.now()-10*86400000),reason:'x',old_title:'a',new_title:'b',old_loc:'',new_loc:'',status:'投票中',agree:0,disagree:0,decided_at:'',note:'',kind:''})`);
+  const mt = ctx.communityMaintenance();
+  check(sheetRows('edits').find((e) => e.id === 'Sold1').status === '未採用' && mt.editsExpired >= 1 && exCount() === ex0, '修正提案人數不夠：自動不採用，不送例外佇列');
+
+  // 短時間內大量回報
+  check(!pubIssue(gid).burst, '人少時沒有標註');
+  for (let k = 0; k < 10; k++) run(`append_('votes',{issue_id:'${gid}',user_hash:'burst${k}',kind:'vote',created_at:now_()})`);
+  run(`update_('issues','id','${gid}',{vote_count:${Number(issueRow(gid).vote_count) + 10}})`);
+  const bu = pubIssue(gid).burst;
+  check(bu && bu.recent >= 10 && bu.hours === 24, '24 小時內大量回報 → 標註：' + JSON.stringify(bu));
 }
 
 console.log('\n== 說明、分享、問題編號 ==');

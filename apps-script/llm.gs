@@ -168,7 +168,7 @@ function structureReport_(st) {
   // 安全判斷雙重保險
   if (data.private_dispute || looksPrivate_(userText)) flags.push('疑似私人糾紛');
   if (data.inappropriate) flags.push('LLM 判斷內容不當');
-  data.contested = !!(data.contested || looksContested_(userText));
+  data.contested = !!data.contested; // 只留紀錄；立場已經在上面改寫成困擾，不再送人工確認
   if (data.confidence === '低' && !pre.block) flags.push('LLM 沒把握');
   data.photo_publishable = !!(st.photos && st.photos.length) && !data.photo_identifiable && data.photo_relevant !== false;
   if (st.photos && st.photos.length && data.photo_relevant === false) flags.push('照片可能與問題無關');
@@ -289,7 +289,7 @@ function extractThreadsReport_(text, fileId) {
   d.place_query = String(d.place_query || '').replace(/[<>]/g, '').slice(0, 60);
   if (d.private_dispute || looksPrivate_(text)) flags.push('疑似私人糾紛');
   if (d.inappropriate) flags.push('LLM 判斷內容不當');
-  d.contested = !!(d.contested || looksContested_(text));
+  d.contested = !!d.contested;
   if (d.confidence === '低') flags.push('LLM 沒把握');
   d.photo_publishable = !!fileId && !d.photo_identifiable && d.photo_relevant !== false;
   return { data: d, flags: uniq_(flags) };

@@ -56,12 +56,16 @@ function looksPrivate_(text) {
   return PRIVATE_DISPUTE_PATTERNS.some(function (re) { return re.test(t); });
 }
 
-/** 取捨型議題的關鍵字（「取消」「增設」「拆掉」等），和 LLM 判斷任一成立就送確認。 */
-var CONTESTED_PATTERNS = [/取消/, /拆(掉|除)/, /增設/, /應該(要|改)/, /不應該/, /改回/, /反對/, /支持/, /廢除/, /恢復/];
+/**
+ * 補充、進度是用來描述「狀況」的。只是表態、或在評論別人的話，不放上問題頁，請他改寫成自己遇到的狀況。
+ * （回報本身不擋：LLM 會把「應該取消○○」改寫成背後的困擾。）
+ */
+var STANCE_PATTERNS = [/(我|大家)?(支持|反對|贊成)(取消|拆|增設|設置|保留|廢|這|那|設|蓋)/, /^(我)?(支持|反對|贊成)/, /(應該|應|要|快)(取消|拆掉|拆除|廢除|廢掉|改回|恢復)/,
+  /(這些|那些|你們|他們)(人|騎士|駕駛|店家|住戶|居民|家長)/, /自私|沒水準|沒公德心|奧客|刁民|活該|滾/];
 
-function looksContested_(text) {
+function looksStance_(text) {
   var t = String(text || '');
-  return CONTESTED_PATTERNS.some(function (re) { return re.test(t); });
+  return STANCE_PATTERNS.some(function (re) { return re.test(t); });
 }
 
 var _politicians = null;

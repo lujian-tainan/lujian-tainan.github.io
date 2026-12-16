@@ -131,7 +131,7 @@ function handleThreadsReply_(rp) {
       pending = false;
     } else {
       var geo = loc ? lookupPlace_(loc.lat, loc.lng, d.topic, d.condition) : {};
-      pending = flags.length > 0 || d.contested;
+      pending = flags.length > 0;
       issueId = newId_('I');
       var photoIds = !pending && fileId && d.photo_publishable ? publishPhoto_(fileId) : '';
       append_('issues', {
@@ -144,7 +144,7 @@ function handleThreadsReply_(rp) {
         last_seen_at: now_()
       });
       addTimeline_(issueId, '第一次有人回報（Threads 留言，位置為推估）', 'system');
-      if (pending) addException_(d.contested ? '取捨型議題（Threads）' : 'Threads 回報需確認', issueId, flags.join('、') + '\n原留言：' + text.slice(0, 300));
+      if (pending) addException_('Threads 回報需確認', issueId, flags.join('、') + '\n原留言：' + text.slice(0, 300));
     }
     append_('reports', { id: newId_('R'), created_at: now_(), channel: 'threads', user_hash: userHash, issue_id: issueId,
       raw_text: text, photo_file_id: fileId, photo_public: !!d.photo_publishable, llm_json: d, flags: flags.join('、'),

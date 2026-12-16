@@ -171,6 +171,7 @@ function setNickname_(u, text) {
 function runPendingNick_(u, pd, done) {
   if (pd && pd.kind === 'text') return userText_(u, pd.id, pd.body, pd.k, done + '\n\n');
   if (pd && pd.kind === 'edit') return editCommand_(u, pd.id, pd.body, done + '\n\n');
+  if (pd && pd.kind === 'unlink') return unlinkCommand_(u, pd.id, pd.body, done + '\n\n');
   reply_(u.replyToken, done + '\n問題頁上你寫的內容和「一起出力的人」都會用這個暱稱。想改的話，再傳「我的暱稱」。');
 }
 
@@ -221,7 +222,24 @@ function textCheck_(body, max) {
   var chk = checkPublicText_(body, max);
   var flags = pre.flags.concat(chk.ok ? [] : chk.flags);
   if (looksPrivate_(body)) flags.push('疑似私人糾紛');
+  if (looksStance_(body)) flags.push('表態');
   return { flags: uniq_(flags), cut: chk.text.length < body.length };
+}
+
+/**
+ * 沒通過檢查的公開文字：不送你審，直接請本人改寫，告訴他哪裡要改。
+ */
+function rewriteHint_(chk) {
+  var f = chk.flags.join('、');
+  var tips = [];
+  if (/表態/.test(f)) tips.push('請寫你自己在這裡遇到的狀況，例如什麼時間、遇到什麼困難。支持或反對的意見不會放上問題頁；如果你在這裡遇到的是另一種困擾，可以傳「另一種困擾 問題編號」，會和這個問題並列。');
+  if (/私人糾紛/.test(f)) tips.push('不要針對特定的人、住戶或店家，只描述路上的狀況。');
+  if (/電話|Email|身分證|車牌|@帳號|網址/.test(f)) tips.push('不要寫電話、車牌、網址這類資料。');
+  if (/不當用語/.test(f)) tips.push('不要用罵人或指控的字眼。');
+  if (/政黨|民代/.test(f)) tips.push('不要提政黨或民代的名字。');
+  if (chk.cut || /過長/.test(f)) tips.push('請精簡到 200 字以內。');
+  if (!tips.length) tips.push('請換個方式寫，只描述路上的狀況。');
+  return '這則還沒有放上問題頁 🙏\n' + tips.map(function (t) { return '・' + t; }).join('\n') + '\n\n改好後再傳一次就可以。';
 }
 
 /** 「補充 編號 內容」「進度 編號 內容」：任何人都能寫，第一次會請他先取暱稱。 */
@@ -250,9 +268,8 @@ function userText_(u, issueId, body, kind, prefix) {
   var chk = textCheck_(body, 200);
   if (kind === '進度') followIssue_(u, issueId, true);
   if (chk.flags.length || chk.cut) {
-    addException_('公開文字待確認', issueId, '公開文字：' + pub.slice(0, 260) + '\n原因：' + chk.flags.concat(chk.cut ? ['太長'] : []).join('、') +
-      '\n（決定「公開」會把上面這行放上問題頁的時間軸；「不公開」就不放）\n來源：user:' + u.hash + ':' + kind);
-    return reply_(u.replyToken, prefix + '收到，謝謝你 🙏 這則需要先確認一下內容，確認後會放上問題頁。');
+    cache.put(k, String(n), 86400); // 沒放上去的不算次數
+    return reply_(u.replyToken, prefix + rewriteHint_(chk));
   }
   addTimeline_(issueId, pub, 'user:' + u.hash + ':' + kind);
   clearApiCache_();
@@ -423,9 +440,8 @@ function editCommand_(u, issueId, body, prefix) {
     old_title: iss.title, new_title: nt, old_loc: iss.location_desc || '', new_loc: nl, status: '投票中', agree: 0, disagree: 0, decided_at: '', note: '' });
   var diff = '「' + iss.title + '」\n→「' + nt + '」' + (nl !== String(iss.location_desc || '') ? '\n位置說明 →「' + (nl || '（刪除）') + '」' : '');
   if (flags.length) {
-    update_('edits', 'id', eid, { status: '待確認', note: flags.join('、') });
-    addException_('修正提案待確認', eid, '問題：' + issueId + '\n' + diff + '\n原因：' + flags.join('、') + '\n（決定「公開」會套用這個修正；「不公開」就不套用）');
-    return reply_(u.replyToken, prefix + '收到修正，謝謝你 🙏 這則需要先確認一下內容，確認後才會套用。');
+    update_('edits', 'id', eid, { status: '未採用', note: flags.join('、'), decided_at: now_() });
+    return reply_(u.replyToken, prefix + rewriteHint_({ flags: flags, cut: false }).replace('放上問題頁', '送出這個修正'));
   }
   var lv = levelOfUser_(u.hash);
   if (lv.level >= cfgNum_('trust_edit_level')) {
@@ -440,6 +456,14 @@ function editCommand_(u, issueId, body, prefix) {
 }
 
 function applyEdit_(e, by) {
+  if (String(e.kind) === 'unlink') {
+    update_('edits', 'id', e.id, { status: '已採用', decided_at: now_() });
+    var rest = unlinkSibling_(e.issue_id); // issues.gs
+    addTimeline_(e.issue_id, '不再和同一個地點的其他困擾並列（' + by + '）', 'edit:' + e.user_hash);
+    rest.forEach(function (id) { addTimeline_(id, '「' + e.old_title + '」不再並列在這裡（' + by + '）', 'community'); });
+    clearApiCache_();
+    return;
+  }
   update_('issues', 'id', e.issue_id, { title: e.new_title, location_desc: e.new_loc, updated_at: now_() });
   update_('edits', 'id', e.id, { status: '已採用', decided_at: now_() });
   var parts = [];
@@ -491,6 +515,115 @@ function editVote_(u, eid, yes) {
     lock.releaseLock();
     if (msg) reply_(u.replyToken, msg);
   }
+}
+
+/* ---------- 同一個地點的不同困擾 ---------- */
+
+/**
+ * 「另一種困擾 編號」：在同一個地點，回報自己遇到的不同困擾，和原本的問題並列。
+ * 位置直接用原本的問題，從選子議題開始。等級要到 sibling_min_level（避免開新帳號洗版）。
+ */
+function siblingStart_(u, issueId) {
+  var iss = find_('issues', 'id', issueId);
+  if (!iss || !truthy_(iss.public)) return reply_(u.replyToken, '找不到問題 ' + issueId + '，請確認編號。');
+  if (suspended_(u.hash)) return reply_(u.replyToken, '你的帳號目前不能回報。有疑問可以傳「意見回饋」告訴我們。');
+  var need = cfgNum_('sibling_min_level');
+  var lv = levelOfUser_(u.hash);
+  if (lv.level < need) {
+    return reply_(u.replyToken, quick_('謝謝你願意說出不同的困擾 🙏\n\n為了避免有人開新帳號洗版，升到 Lv.' + need + ' 才能把困擾並列在別的問題旁邊（你現在是 Lv.' + lv.level + '）。多回報幾個問題、幫忙確認「還在／修好了」很快就會升級。\n\n' +
+      '你還是可以先照一般方式回報，它會是獨立的問題，一樣會上地圖、累積人數。', [{ label: '📷 回報問題', say: '回報問題' }]));
+  }
+  var lim = rateLimit_(u, false);
+  if (lim) return reply_(u.replyToken, lim);
+  var st = { step: 'topic', photos: [], flags: [], lat: Number(iss.lat), lng: Number(iss.lng), sibling: iss.id,
+    geo: { city: iss.city, town: iss.town, village: iss.village, chief: iss.village_chief, councilDistrict: iss.council_district,
+      councilors: iss.councilors, agency: iss.agency, open: openCities_().indexOf(String(iss.city)) >= 0 } };
+  setState_(u, st);
+  return askCurrent_(u, st, '在「' + iss.title + '」同一個地點，你遇到的是什麼困擾？\n\n' +
+    '請寫你自己遇到的狀況（例如「騎單車要和汽車搶道，很危險」），不用寫支持或反對誰。送出後會和原本的問題並列，兩邊各自累積人數、版面一樣大。\n\n');
+}
+
+/** 「不相關 編號」：提議把這個問題從並列中移出，走修正提案的同意流程。 */
+function unlinkCommand_(u, issueId, body, prefix) {
+  prefix = prefix || '';
+  var iss = find_('issues', 'id', issueId);
+  if (!iss || !truthy_(iss.public)) return reply_(u.replyToken, prefix + '找不到問題 ' + issueId + '，請確認編號。');
+  if (!iss.contested_id || !siblingIds_(iss).length) return reply_(u.replyToken, prefix + '這個問題沒有和其他困擾並列，不用拆開 🙂');
+  if (suspended_(u.hash)) return reply_(u.replyToken, prefix + '你的帳號目前不能提出修正。有疑問可以傳「意見回饋」告訴我們。');
+  if (needsNickNotice_(u.hash)) return askNickname_(u, { kind: 'unlink', id: issueId, body: String(body || '').slice(0, 120) },
+    '提議會掛上暱稱公開。你現在的暱稱是系統隨機取的「' + nicknameOf_(u.hash) + '」，要用這個還是換一個？');
+  var open = rows_('edits').filter(function (e) { return e.issue_id === issueId && String(e.kind) === 'unlink' && String(e.status) === '投票中'; })[0];
+  if (open) return reply_(u.replyToken, prefix + '已經有人提議拆開了（' + open.id + '），同意的話傳「同意 ' + open.id + '」。');
+  var reason = String(body || '').trim().slice(0, 120) || '和同一個地點的其他困擾不相關';
+  var chk = textCheck_(reason, 120);
+  if (chk.flags.length) return reply_(u.replyToken, prefix + rewriteHint_(chk).replace('放上問題頁', '送出這個提議'));
+  var eid = newId_('S');
+  append_('edits', { id: eid, issue_id: issueId, user_hash: u.hash, created_at: now_(), reason: reason, old_title: iss.title, new_title: iss.title,
+    old_loc: iss.location_desc || '', new_loc: iss.location_desc || '', status: '投票中', agree: 0, disagree: 0, decided_at: '', note: '', kind: 'unlink' });
+  var lv = levelOfUser_(u.hash);
+  if (lv.level >= cfgNum_('trust_edit_level')) {
+    applyEdit_(find_('edits', 'id', eid), nicknameOf_(u.hash) + '（Lv.' + lv.level + ' 直接修正）');
+    return reply_(u.replyToken, prefix + '已經拆開了 ✂️ 問題頁會留下紀錄。\n' + issueUrl_(issueId));
+  }
+  clearApiCache_();
+  reply_(u.replyToken, prefix + '已送出提議（' + eid + '）：把「' + iss.title + '」從同一個地點的困擾中移出。\n\n' +
+    '問題頁會顯示這個提議，等 2 位 Lv.' + cfgNum_('trust_confirm_level') + ' 以上的人同意就會拆開；' + cfgNum_('edit_review_days') + ' 天內人數不夠就維持原樣。');
+}
+
+/* ---------- 摺疊：不是在描述狀況的補充或進度 ---------- */
+
+/** 「摺疊 T…」：等級夠的人覺得這則不是在描述狀況，夠多人按就摺起來（不刪除，點開還看得到）。 */
+function foldCommand_(u, tid) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  var msg, notify = null;
+  try {
+    invalidate_('timeline'); invalidate_('votes');
+    var t = find_('timeline', 'id', tid);
+    var m = t && String(t.source).match(/^user:([^:]+)/);
+    if (!m) { msg = '找不到 ' + tid + '，或這一則不能摺疊（只有民眾寫的補充和進度可以）。'; return; }
+    if (m[1] === u.hash) { msg = '自己寫的不能摺疊。想改的話傳「改寫 ' + tid + ' 新的內容」。'; return; }
+    if (truthy_(t.folded)) { msg = '這則已經摺起來了，謝謝你 🙏'; return; }
+    var need = cfgNum_('fold_min_level'), lv = levelOfUser_(u.hash);
+    if (lv.level < need) { msg = '謝謝你 🙏 為了避免有人開新帳號亂摺，升到 Lv.' + need + ' 才能摺疊（你現在是 Lv.' + lv.level + '）。'; return; }
+    var key = tid + ':' + (Number(t.rev) || 0);
+    if (rows_('votes').some(function (v) { return v.issue_id === key && v.user_hash === u.hash && v.kind === 'fold'; })) { msg = '你已經按過了，謝謝你 🙌'; return; }
+    append_('votes', { issue_id: key, user_hash: u.hash, kind: 'fold', created_at: now_() });
+    var n = rows_('votes').filter(function (v) { return v.issue_id === key && v.kind === 'fold'; }).length;
+    var needed = cfgNum_('fold_needed');
+    if (n >= needed) {
+      update_('timeline', 'id', tid, { folded: true });
+      clearApiCache_();
+      msg = '已經有 ' + n + ' 人覺得這則不是在描述狀況，摺起來了。內容沒有刪除，點開還看得到；寫的人改寫後就會恢復。';
+      notify = m[1];
+    } else {
+      msg = '已記下（' + n + '/' + needed + '）。' + needed + ' 人都這樣覺得，這則就會摺起來。';
+    }
+  } finally {
+    lock.releaseLock();
+    if (msg) reply_(u.replyToken, msg);
+  }
+  if (notify) {
+    var to = lineUserIdOf_(notify);
+    if (to) push_(to, '你寫的這則被 ' + cfgNum_('fold_needed') + ' 位熱心的人摺起來了：\n「' + String(t.text).slice(0, 60) + '」\n\n' +
+      '問題頁希望大家描述自己遇到的狀況，而不是表態或評論別人。想恢復的話，傳「改寫 ' + tid + ' 新的內容」，改好就會重新展開。');
+  }
+}
+
+/** 「改寫 T… 內容」：只有寫的人可以；改寫後取消摺疊，摺疊重新計算。 */
+function rewriteCommand_(u, tid, body) {
+  var t = find_('timeline', 'id', tid);
+  var m = t && String(t.source).match(/^user:([^:]+):?(.*)$/);
+  if (!m || m[1] !== u.hash) return reply_(u.replyToken, '只能改寫你自己寫的補充或進度。編號 ' + tid + ' 不對的話，請到問題頁確認。');
+  body = String(body || '').trim();
+  if (body.length < 4) return reply_(u.replyToken, '請在編號後面寫上新的內容，例如：\n改寫 ' + tid + ' 晚上這段沒有路燈，騎車很難看到坑洞');
+  if (suspended_(u.hash)) return reply_(u.replyToken, '你的帳號目前不能寫公開內容。');
+  var chk = textCheck_(body, 200);
+  if (chk.flags.length || chk.cut) return reply_(u.replyToken, rewriteHint_(chk));
+  var kind = m[2] || '補充';
+  update_('timeline', 'id', tid, { text: nicknameOf_(u.hash) + ' ' + kind + '：' + body, folded: false, rev: (Number(t.rev) || 0) + 1 });
+  clearApiCache_();
+  reply_(u.replyToken, '改好了 🙌 已經重新放上問題頁。\n' + issueUrl_(t.issue_id));
 }
 
 /* ---------- 追蹤這個問題 ---------- */
@@ -577,7 +710,7 @@ function clearApiCache_() {
  */
 function communityMaintenance() {
   ['claims', 'issues', 'edits', 'votes', 'reports'].forEach(function (n) { invalidate_(n); });
-  var out = { completed: 0, ended: 0, editsToReview: 0 };
+  var out = { completed: 0, ended: 0, editsExpired: 0 };
   rows_('issues').forEach(function (iss) {
     if (truthy_(iss.public) && String(iss.status) === '可能修好了' && maybeComplete_(iss)) out.completed++;
   });
@@ -591,12 +724,11 @@ function communityMaintenance() {
   var days = cfgNum_('edit_review_days');
   rows_('edits').forEach(function (e) {
     if (String(e.status) !== '投票中' || daysSince_(e.created_at) < days) return;
-    update_('edits', 'id', e.id, { status: '待確認', note: days + ' 天內同意不夠' });
-    addException_('修正提案待確認', e.id, '問題：' + e.issue_id + '\n「' + e.old_title + '」\n→「' + e.new_title + '」\n' +
-      days + ' 天內同意 ' + e.agree + '、不同意 ' + e.disagree + '，人數不夠。\n（決定「公開」會套用這個修正；「不公開」就不套用）');
-    out.editsToReview++;
+    // 不送你決定：人數不夠就不採用，原狀保留；想改的人可以再提一次
+    update_('edits', 'id', e.id, { status: '未採用', note: days + ' 天內同意不夠', decided_at: now_() });
+    out.editsExpired++;
   });
-  if (out.ended) clearApiCache_();
+  if (out.ended || out.editsExpired) clearApiCache_();
   return out;
 }
 
@@ -613,6 +745,7 @@ function openEditsOf_(issueId) {
   return rows_('edits').filter(function (e) { return e.issue_id === issueId && String(e.status) === '投票中'; }).map(function (e) {
     return { id: e.id, old_title: String(e.old_title), new_title: String(e.new_title), old_loc: String(e.old_loc || ''), new_loc: String(e.new_loc || ''),
       reason: String(e.reason || ''), by: nicknameOf_(e.user_hash) || '一位民眾', agree: Number(e.agree) || 0, disagree: Number(e.disagree) || 0,
+      kind: String(e.kind || ''),
       created_at: fmtDate_(e.created_at) };
   });
 }

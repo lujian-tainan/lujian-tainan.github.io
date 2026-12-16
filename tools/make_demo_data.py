@@ -176,6 +176,41 @@ def main():
     put('I261220demo', created_at='2026/10/02', last_seen_at='2026/11/05',
         timeline=[tl('2026/10/02', '第一次有人回報', 'community')])
 
+    # G. 同一個地點的不同困擾：兩邊並列、各自累積人數；一則被摺疊的補充；短時間內大量回報
+    import copy
+    base = byid['I261226demo']
+    for gid in ('I261218demo', 'I261219demo'):
+        if gid not in byid:
+            g = copy.deepcopy(base); g['id'] = gid; d['issues'].append(g); byid[gid] = g
+    spot = dict(lat=22.98512, lng=120.20531, shape='point', lat2=None, lng2=None, town='中西區', village='○○里',
+                topic='intersection', topic_name='危險路口', photos=[], fixed_photos=[], needs_photo=True, referred=False,
+                edits=[], following=0, still_count=0, fixed_count=0, status='回報中')
+    sibs = [{'id': 'I261218demo', 'title': '機車道變窄，下班時段回堵', 'count': 22, 'status': '回報中'},
+            {'id': 'I261219demo', 'title': '騎單車要和汽車搶道，很危險', 'count': 9, 'status': '回報中'}]
+
+    def tid(n):
+        return 'T261210d' + n
+
+    put('I261218demo', **spot, title=sibs[0]['title'], location_desc='○○路，自行車道開始的那一段，往東',
+        created_at='2026/12/10', last_seen_at='2026/12/17', report_count=4, vote_count=18, severity='要小心閃避',
+        siblings=sibs, contested_with=[sibs[1]], burst={'recent': 14, 'total': 22, 'hours': 24},
+        contributors=ctb('安平的蝦捲', '週末的鐵馬', '放學後的站牌'),
+        timeline=[
+            tl('2026/12/10', '第一次有人回報', 'community'),
+            dict(tlu('2026/12/11', '安平的蝦捲', '補充', '下午五點半到六點半最塞，機車會擠到外側車道'), id=tid('a01')),
+            tl('2026/12/12', '同一個地點有人遇到不同的困擾：「騎單車要和汽車搶道，很危險」', 'community'),
+            dict(tlu('2026/12/16', '放學後的站牌', '補充', '我反對這條自行車道，根本沒人在騎'), id=tid('a02'), folded=True),
+            dict(tlu('2026/12/17', '週末的鐵馬', '補充', '公車停靠時，後面的機車只能等，會回堵到路口'), id=tid('a03')),
+        ])
+    put('I261219demo', **spot, title=sibs[1]['title'], location_desc='○○路，自行車道開始的那一段，往東',
+        created_at='2026/12/12', last_seen_at='2026/12/15', report_count=2, vote_count=7, severity='很危險',
+        siblings=sibs, contested_with=[sibs[0]], contributors=ctb('早起的斑馬線', '慢慢走的白鷺鷥'),
+        timeline=[
+            tl('2026/12/12', '第一次有人回報', 'community'),
+            dict(tlu('2026/12/13', '早起的斑馬線', '補充', '自行車道到路口就斷掉，單車要切進汽車道才能左轉'), id=tid('b01')),
+            dict(tlu('2026/12/15', '慢慢走的白鷺鷥', '補充', '早上七點多有很多學生騎單車經過'), id=tid('b02')),
+        ])
+
     d['note'] = '範例資料，數字與地點皆為虛構；照片為 Wikimedia Commons 的 CC0 照片，僅示意'
     with open(DATA, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(d, f, ensure_ascii=False)

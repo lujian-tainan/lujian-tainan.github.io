@@ -48,6 +48,10 @@ function handleText_(u, text) {
   if ((m = t.match(/^(?:📢\s*)?(?:追蹤)?進度\s*#?\s*(I[0-9a-z]+)\s*([\s\S]*)$/i))) return userText_(u, normId_(m[1]), m[2], '進度');
   if ((m = t.match(/^(?:✍️?\s*)?補充(?:說明)?\s*#?\s*(I[0-9a-z]+)\s*([\s\S]*)$/i))) return userText_(u, normId_(m[1]), m[2], '補充');
   if ((m = t.match(/^(?:✏️?\s*)?(?:修正|建議修改|更正)\s*#?\s*(I[0-9a-z]+)\s*([\s\S]*)$/i))) return editCommand_(u, normId_(m[1]), m[2]);
+  if ((m = t.match(/^(?:🔀\s*)?(?:另一種困擾|我遇到的是另一種困擾|不同的困擾)\s*#?\s*(I[0-9a-z]+)\s*$/i))) return siblingStart_(u, normId_(m[1]));
+  if ((m = t.match(/^(?:不相關|拆開)\s*#?\s*(I[0-9a-z]+)\s*([\s\S]*)$/i))) return unlinkCommand_(u, normId_(m[1]), m[2]);
+  if ((m = t.match(/^摺疊\s*#?\s*(T\d{6}[0-9a-z]+)\s*$/i))) return foldCommand_(u, 'T' + m[1].slice(1).toLowerCase());
+  if ((m = t.match(/^改寫\s*#?\s*(T\d{6}[0-9a-z]+)\s*([\s\S]*)$/i))) return rewriteCommand_(u, 'T' + m[1].slice(1).toLowerCase(), m[2]);
   if ((m = t.match(/^(不)?同意\s*#?\s*(S\d{6}[0-9a-z]+)\s*$/i))) return editVote_(u, 'S' + m[2].slice(1).toLowerCase(), !m[1]);
   if ((m = t.match(/^(?:不追了|停止追蹤)\s*#?\s*(I[0-9a-z]+)\s*$/i))) return unfollow_(u, normId_(m[1]));
   if ((m = t.match(/^(?:📮\s*)?已(?:經)?通報(?:1999)?\s*#?\s*(I[0-9a-z]+)\s*$/i))) return voteFromLine_(u, normId_(m[1]), 'referred');
@@ -494,6 +498,7 @@ function issueMenu_(u, issueId) {
     items.push({ label: '🔎 追蹤', say: '追蹤 ' + issueId });
     items.push({ label: '✍️ 補充', say: '補充 ' + issueId });
     items.push({ label: '✏️ 修正', say: '修正 ' + issueId });
+    items.push({ label: '🔀 另一種困擾', say: '另一種困擾 ' + issueId });
   } else if (iss.status === '已完成') {
     items.push({ label: '👀 又壞了（還在）', data: 'a=vote&id=' + issueId + '&k=still', text: '還在 ' + issueId });
   }
@@ -501,6 +506,6 @@ function issueMenu_(u, issueId) {
     items.push({ uri: issueUrl_(issueId), label: '🔎 看問題頁' });
     items.push({ uri: shareUrl_(issueShareText_(iss.title, Number(iss.report_count) + Number(iss.vote_count), issueId)), label: '📤 分享這個問題' });
   }
-  var head = '「' + iss.title + '」\n狀態：' + iss.status + (open ? '\n\n你想做什麼？點下面的按鈕：\n・我也遇過：你也碰到這個問題\n・還在／修好了：最近路過看到的樣子\n・補照片：幫忙補一張現場照片\n・更新進度：已通報 1999、處理中\n・追蹤：狀態改變時通知你\n・補充、修正：補一句說明，或改正寫錯的地方' : '');
+  var head = '「' + iss.title + '」\n狀態：' + iss.status + (open ? '\n\n你想做什麼？點下面的按鈕：\n・我也遇過：你也碰到這個問題\n・還在／修好了：最近路過看到的樣子\n・補照片：幫忙補一張現場照片\n・更新進度：已通報 1999、處理中\n・追蹤：狀態改變時通知你\n・補充、修正：補一句說明，或改正寫錯的地方\n・另一種困擾：同一個地點，你遇到的是不同的困擾' : '');
   reply_(u.replyToken, items.length ? quick_(head, items) : head);
 }

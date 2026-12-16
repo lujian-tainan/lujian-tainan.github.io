@@ -21,19 +21,21 @@ var SCHEMA = {
   reports: ['id', 'created_at', 'channel', 'user_hash', 'issue_id', 'raw_text', 'photo_file_id', 'photo_public',
     'llm_json', 'flags', 'status'],
   votes: ['issue_id', 'user_hash', 'kind', 'created_at'],
-  timeline: ['issue_id', 'date', 'text', 'source'],
+  // id：民眾寫的補充／進度才用得到（摺疊、改寫）；folded：被多人摺疊；rev：改寫過幾次（摺疊從新版本重新計算）
+  timeline: ['issue_id', 'date', 'text', 'source', 'id', 'folded', 'rev'],
   exceptions: ['id', 'created_at', 'type', 'ref_id', 'detail', 'decision', 'note', 'resolved_at'],
   // 追蹤這個問題（任何人都可以，不公開名字，只在狀態改變時通知）
   claims: ['id', 'issue_id', 'user_hash', 'claimed_at', 'last_update_at', 'status', 'reminded', 'ended_at', 'end_reason'],
   // 修正提案：任何人提出，其他人同意或等級夠高的人提出才生效
   edits: ['id', 'issue_id', 'user_hash', 'created_at', 'reason', 'old_title', 'new_title', 'old_loc', 'new_loc',
-    'status', 'agree', 'disagree', 'decided_at', 'note'],
+    'status', 'agree', 'disagree', 'decided_at', 'note', 'kind'], // kind：空白是改標題／位置，unlink 是「不相關」（從同一個地點的困擾移出）
   points: ['id', 'created_at', 'user_hash', 'kind', 'ref', 'pts', 'revoked', 'note'],
   // nickname：公開顯示的名字（全站不重複，一開始是隨機取的）；nick_custom：自己改過；nick_noticed：提醒過可以改
   // hide_public：TRUE 就不列在「一起出力的人」（預設列出）；status 填「停權」就不能再寫公開文字
   // show_public 是舊版欄位（以前要本人同意才列出），已經不用
   profiles: ['user_hash', 'nickname', 'show_public', 'updated_at', 'status', 'note', 'hide_public', 'nick_custom', 'nick_noticed'],
   contacts: ['user_hash', 'line_user_id', 'updated_at'],
+  // 同一個地點的不同困擾：由民眾自己按「我遇到的是另一種困擾」連起來（confirmed 一律 TRUE，不用人工確認）
   contested: ['id', 'issue_ids', 'lat', 'lng', 'confirmed', 'created_at', 'note'],
   posts: ['id', 'kind', 'text', 'scheduled_at', 'status', 'threads_id', 'note', 'created_at'],
   threads_seen: ['reply_id', 'media_id', 'username', 'processed_at', 'result'],
@@ -60,7 +62,7 @@ var CONFIG_DEFAULTS = [
   ['segment_max_m', 2000, '一段路最長幾公尺，超過就請回報者分段'],
   ['petition_votes', 15, '附議數達到多少產生 1999 陳情草稿'],
   ['spike_votes_per_hour', 20, '一小時內附議超過多少視為異常'],
-  ['spike_votes_contested', 10, '議題卡上的問題，一小時內附議超過多少視為異常'],
+  ['spike_votes_contested', 10, '和其他困擾並列的問題，一小時內附議超過多少視為異常'],
   ['max_reports_per_hour', 5, '同一個 LINE 帳號每小時最多回報幾則'],
   ['max_reports_per_day', 20, '同一個 LINE 帳號每天最多回報幾則'],
   ['open_cities', '臺南市', '完整經營的縣市，用逗號分隔；其他縣市只收錄、不轉介'],
@@ -77,7 +79,11 @@ var CONFIG_DEFAULTS = [
   ['follow_max', 30, '每個人同時最多追蹤幾個問題（0 表示不限）'],
   ['text_max_per_day', 3, '同一個人對同一個問題，每天最多寫幾則補充或進度'],
   ['fixed_wait_days', 3, '「可能修好了」又有修好後的照片，再等幾天沒人說「還在」就自動改成「已完成」'],
-  ['edit_review_days', 7, '修正提案幾天內沒湊到足夠的同意，就送例外佇列請你決定'],
+  ['edit_review_days', 7, '修正提案幾天內沒湊到足夠的同意，就自動不採用（不用你決定）'],
+  ['sibling_min_level', 2, '幾級以上的人可以按「我遇到的是另一種困擾」，把新回報和既有問題並列（避免新帳號洗版）'],
+  ['fold_min_level', 3, '幾級以上的人可以摺疊「不是在描述狀況」的補充或進度'],
+  ['fold_needed', 3, '幾個人摺疊，補充或進度就會摺起來'],
+  ['burst_min', 10, '24 小時內至少幾人回報或說遇過，而且占總人數一半以上，問題頁就標註「短時間內大量回報」'],
   ['trust_confirm_level', 2, '幾級以上的人按「同意／不同意」修正提案才會計入（避免新帳號灌票）'],
   ['trust_progress_level', 4, '幾級以上的人一個人說「處理中」就生效（其他人要 2 個人）'],
   ['trust_edit_level', 5, '幾級以上的人提出或同意的修正直接生效'],

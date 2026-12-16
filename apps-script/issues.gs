@@ -15,8 +15,11 @@ function findCandidates_(st) {
   var since = Date.now() - cfgNum_('merge_days') * 86400000;
   var me = { lat: Number(st.lat), lng: Number(st.lng), lat2: st.lat2 ? Number(st.lat2) : 0, lng2: st.lng2 ? Number(st.lng2) : 0 };
   var out = [];
+  var sibOf = st.sibling ? find_('issues', 'id', st.sibling) : null;
   rows_('issues').forEach(function (r) {
     if (String(r.topic) !== String(st.topic)) return;
+    // 另一種困擾：不能合併回原本那件，也不能合併進同一組
+    if (sibOf && (r.id === sibOf.id || (sibOf.contested_id && r.contested_id === sibOf.contested_id))) return;
     if (OPEN_STATUSES.indexOf(String(r.status)) < 0 && String(r.status) !== '待確認') return;
     if (new Date(r.updated_at).getTime() < since && String(r.status) === '回報中') return;
     var other = { lat: Number(r.lat), lng: Number(r.lng), lat2: r.lat2 ? Number(r.lat2) : 0, lng2: r.lng2 ? Number(r.lng2) : 0 };
@@ -60,7 +63,7 @@ function saveReport_(u, st, choice) {
     isNew = true;
     issueId = newId_('I');
     title = r.title;
-    var publicNow = flags.length === 0 && !r.contested;
+    var publicNow = flags.length === 0;
     var photoIds = '';
     if (publicNow && hasPhoto && r.photo_publishable) photoIds = publishPhoto_(st.photos[0]);
     append_('issues', {
@@ -76,10 +79,7 @@ function saveReport_(u, st, choice) {
     });
     addTimeline_(issueId, '第一次有人回報', 'system');
     total = 1;
-    if (r.contested) {
-      var cid = linkContested_(issueId, st);
-      addException_('取捨型議題', issueId, '同地點可能有不同立場的回報，議題卡公開前請確認。議題卡：' + cid + '\n' + flags.join('、'));
-    } else if (flags.length) {
+    if (flags.length) {
       addException_('回報內容需確認', issueId, flags.join('、'));
     }
   }
@@ -90,13 +90,24 @@ function saveReport_(u, st, choice) {
     llm_json: r, flags: flags.join('、'), status: flags.length ? '待確認' : '已收錄'
   });
 
-  var pending = isNew && (flags.length || r.contested);
+  // 從「我遇到的是另一種困擾」來的：和原本的問題並列
+  var sib = '';
+  if (st.sibling && st.sibling !== issueId) {
+    var orig = find_('issues', 'id', st.sibling);
+    if (orig) {
+      linkSiblings_(orig.id, issueId, st);
+      sib = orig.title;
+      if (isNew && !flags.length) addTimeline_(orig.id, '同一個地點有人遇到不同的困擾：「' + title + '」', 'community');
+    }
+  }
+  var pending = isNew && flags.length;
   var lines = [];
   if (pending) {
     lines.push('收到，謝謝你！🙏', '', '這則需要人工確認一下，確認後就會出現在地圖上。', '問題編號：' + issueId);
   } else {
     lines.push('收到！已整理成：', '「' + title + '」', '');
     lines.push(total > 1 ? '附近已有 ' + (total - 1) + ' 人遇過，你是第 ' + total + ' 位。' : '你是第一位回報的人 🙌');
+    if (sib) lines.push('已經和「' + sib + '」並列在問題頁，兩邊各自累積人數，版面一樣大 🙌', '');
     lines.push('問題頁：' + issueUrl_(issueId));
   }
   if (geo.city && !geo.open) {
@@ -239,28 +250,49 @@ function recordCaseNo_(u, issueId, caseNo) {
     '目前還沒辦法自動查 1999 的處理進度。市府有回覆你，傳「進度 ' + issueId + ' 內容」告訴大家；看到修好了，傳「修好了 ' + issueId + '」。');
 }
 
-/* ---------- 取捨型議題 ---------- */
+/* ---------- 同一個地點的不同困擾 ---------- */
 
-/** 把新問題和附近 100 公尺內、不同子議題或標題的問題連成議題卡（待確認）。 */
-function linkContested_(issueId, st) {
-  var near = rows_('issues').filter(function (r) {
-    return r.id !== issueId && distanceM_(Number(st.lat), Number(st.lng), Number(r.lat), Number(r.lng)) <= 100 &&
-      OPEN_STATUSES.concat(['待確認']).indexOf(String(r.status)) >= 0;
-  });
-  var existing = near.filter(function (r) { return r.contested_id; })[0];
-  var cid = existing ? existing.contested_id : newId_('C');
-  if (existing) {
-    var c = find_('contested', 'id', cid);
-    if (c) update_('contested', 'id', cid, { issue_ids: c.issue_ids + ',' + issueId });
-  } else {
-    append_('contested', { id: cid, issue_ids: [issueId].concat(near.map(function (r) { return r.id; })).join(','),
-      lat: st.lat, lng: st.lng, confirmed: false, created_at: now_(), note: '' });
-  }
-  update_('issues', 'id', issueId, { contested_id: cid });
+/**
+ * 把兩個問題並列成「同一個地點，大家遇到的困擾」。由民眾自己按「我遇到的是另一種困擾」觸發，
+ * 不靠關鍵字猜、也不用人工確認；連錯了大家可以用「不相關」提議拆開。
+ */
+function linkSiblings_(aId, bId, st) {
+  invalidate_('issues'); invalidate_('contested');
+  var a = find_('issues', 'id', aId), b = find_('issues', 'id', bId);
+  if (!a || !b) return '';
+  var ca = String(a.contested_id || ''), cb = String(b.contested_id || '');
+  var ids = function (cid) { var c = cid && find_('contested', 'id', cid); return c ? String(c.issue_ids).split(',').filter(String) : []; };
+  if (ca && ca === cb) return ca;
+  var cid = ca || cb || newId_('C');
+  var all = uniq_([aId].concat(ids(ca), ids(cb), [bId]));
+  if (find_('contested', 'id', cid)) update_('contested', 'id', cid, { issue_ids: all.join(','), confirmed: true });
+  else append_('contested', { id: cid, issue_ids: all.join(','), lat: a.lat, lng: a.lng, confirmed: true, created_at: now_(), note: '' });
+  if (ca && cb && ca !== cb) update_('contested', 'id', cb, { issue_ids: '', note: '併入 ' + ca });
+  all.forEach(function (id) { update_('issues', 'id', id, { contested_id: cid }); });
   return cid;
 }
 
-/* ---------- 例外佇列 ---------- */
+/** 把一個問題從並列中移出；剩一個的話整組解散。 */
+function unlinkSibling_(issueId) {
+  invalidate_('issues'); invalidate_('contested');
+  var iss = find_('issues', 'id', issueId);
+  if (!iss || !iss.contested_id) return [];
+  var c = find_('contested', 'id', iss.contested_id);
+  var rest = c ? String(c.issue_ids).split(',').filter(function (x) { return x && x !== issueId; }) : [];
+  update_('issues', 'id', issueId, { contested_id: '' });
+  if (rest.length < 2) {
+    rest.forEach(function (id) { update_('issues', 'id', id, { contested_id: '' }); });
+    if (c) update_('contested', 'id', c.id, { issue_ids: rest.join(','), note: '已解散' });
+  } else if (c) update_('contested', 'id', c.id, { issue_ids: rest.join(',') });
+  return rest;
+}
+
+/** 同一組的其他問題編號。 */
+function siblingIds_(iss) {
+  if (!iss || !iss.contested_id) return [];
+  var c = find_('contested', 'id', iss.contested_id);
+  return c ? String(c.issue_ids).split(',').filter(function (x) { return x && x !== iss.id; }) : [];
+}
 
 function addException_(type, refId, detail) {
   append_('exceptions', { id: newId_('E'), created_at: now_(), type: type, ref_id: refId, detail: detail });
@@ -301,7 +333,6 @@ function processDecisions() {
         if (rep) { patch.photo_ids = publishPhoto_(String(rep.photo_file_id).split(',')[0]); patch.needs_photo = !patch.photo_ids; }
       }
       update_('issues', 'id', iss.id, patch);
-      if (iss.contested_id) update_('contested', 'id', iss.contested_id, { confirmed: true });
     } else if (iss && e.decision === '不公開') {
       update_('issues', 'id', iss.id, { public: false, status: '不公開', updated_at: now_() });
     }
@@ -312,7 +343,9 @@ function processDecisions() {
 /* ---------- 進度與時間軸 ---------- */
 
 function addTimeline_(issueId, text, source) {
-  append_('timeline', { issue_id: issueId, date: now_(), text: text, source: source || 'admin' });
+  var id = newId_('T') + Math.floor(Math.random() * 1296).toString(36);
+  append_('timeline', { issue_id: issueId, date: now_(), text: text, source: source || 'admin', id: id, folded: false, rev: 0 });
+  return id;
 }
 
 /**
