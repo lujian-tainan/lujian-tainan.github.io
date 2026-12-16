@@ -46,7 +46,6 @@ button, input { font: inherit; }
 .panel {
   background: var(--card); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0;
 }
-.panel-handle { display: none; }
 .controls { padding: 12px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
 .search { display: flex; gap: 8px; }
 .search input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
@@ -56,15 +55,20 @@ button, input { font: inherit; }
   border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 13px; cursor: pointer;
   display: inline-flex; align-items: center; gap: 6px;
 }
-.chip .dot { width: 9px; height: 9px; border-radius: 50%; }
 .chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
 .toggle { font-size: 13px; color: var(--muted); }
-.summary { padding: 10px 12px; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.grip { display: none; }
+.summary-row { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+.summary { padding: 10px 12px; font-size: 14px; color: var(--muted); flex: 1; }
+.filter-btn { display: none; }
 .summary b { color: var(--ink); }
 .list { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; }
 .item { padding: 12px; border-bottom: 1px solid var(--line); cursor: pointer; display: grid; gap: 4px; }
 .item:hover, .item:focus { background: var(--bg); outline: none; }
-.item .t { font-weight: 600; }
+.item .t { font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+.lv-dot { flex: none; display: inline-block; width: 11px; height: 11px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0,0,0,.12); }
+.lv-name { font-weight: 600; color: var(--ink); }
+.badge.lv { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 600; }
 .item .m { font-size: 13px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
 .count { font-weight: 700; color: var(--ink); }
 .badge { font-size: 12px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--line); }
@@ -116,8 +120,29 @@ button, input { font: inherit; }
 .hint { font-size: 12px; color: var(--muted); }
 
 .leaflet-container { font: inherit; }
-.pin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
-.pin.big { width: 22px; height: 22px; }
+.map { position: relative; z-index: 0; background: #eef1ef; }
+.basemap { filter: grayscale(1) brightness(1.08) contrast(.82); opacity: .78; }
+.pin-wrap { display: flex; align-items: center; justify-content: center; }
+.pin {
+  border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.45);
+  transition: transform .15s; cursor: pointer;
+}
+.pin-wrap:hover .pin { transform: scale(1.2); }
+.pin.done { border-width: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.pin.sel { box-shadow: 0 0 0 3px var(--ink), 0 0 0 9px rgba(29,42,36,.18); transform: scale(1.15); }
+
+.legend {
+  background: rgba(255,255,255,.95); border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.15);
+  padding: 8px 10px; font-size: 13px; display: grid; gap: 2px; min-width: 128px;
+}
+.lg-title { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.lg-item { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 3px 2px; cursor: pointer; text-align: left; color: var(--ink); border-radius: 6px; }
+.lg-item:hover { background: var(--bg); }
+.lg-item.off { opacity: .35; }
+.lg-item.static { cursor: default; }
+.lg-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); flex: none; }
+.lg-hint { font-size: 11px; color: var(--muted); }
+.lg-reset { border: 0; background: none; color: var(--brand); padding: 2px; cursor: pointer; text-align: left; font-size: 12px; }
 
 .foot { font-size: 12px; color: var(--muted); padding: 6px 14px; background: var(--card); border-top: 1px solid var(--line); flex: none; }
 
@@ -125,12 +150,37 @@ button, input { font: inherit; }
   .brand .sub, .stats { display: none; }
   .share-app { margin-left: auto; }
   .layout { grid-template-columns: 1fr; }
-  .panel {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 45%; border-left: 0; border-top: 1px solid var(--line);
-    border-radius: 16px 16px 0 0; box-shadow: 0 -6px 20px rgba(0,0,0,.12); z-index: 800; transition: height .2s;
-  }
-  .panel.expanded { height: 85%; }
-  .panel-handle { display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 8px auto 0; cursor: pointer; }
-  .detail { top: 0; left: 0; right: 0; bottom: 0; width: 100%; border-radius: 0; z-index: 1100; }
   .foot { display: none; }
+
+  /* 底部面板：peek 只露出摘要，往上拖看清單；篩選收在「篩選」按鈕裡 */
+  .panel, .detail {
+    position: absolute; left: 0; right: 0; bottom: 0; top: auto; width: 100%;
+    border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0;
+    box-shadow: 0 -6px 20px rgba(0,0,0,.14); transition: height .22s ease;
+  }
+  .panel { z-index: 800; height: 92px; }
+  .panel.dragging, .detail.dragging { transition: none; }
+  .grip { display: flex; justify-content: center; padding: 8px 0 4px; cursor: grab; touch-action: none; }
+  .grip span { width: 42px; height: 5px; border-radius: 3px; background: #c9d2cd; }
+  .summary-row { border-bottom: 0; padding-right: 10px; }
+  .summary { padding: 2px 12px 10px; }
+  .filter-btn {
+    display: inline-block; flex: none; margin-bottom: 8px; border: 1px solid var(--line); background: #fff; border-radius: 999px;
+    padding: 5px 12px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--ink);
+  }
+  .filter-btn.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .controls { display: none; border-top: 1px solid var(--line); }
+  .panel.filters-open .controls { display: grid; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; }
+  .list { border-top: 1px solid var(--line); }
+
+  /* 問題內容：預設半高，上面還看得到地圖和那個點；往上拖全開，往下拖到底關閉 */
+  .detail { z-index: 1100; height: 50%; padding: 0 16px 16px; border-radius: 16px 16px 0 0; }
+  .detail .close { position: sticky; top: 6px; margin-top: -30px; }
+  .detail .grip { position: sticky; top: 0; background: var(--card); margin: 0 -16px; z-index: 1; }
+
+  .legend { min-width: 0; padding: 6px 8px; font-size: 12px; }
+  .lg-title, .lg-hint { display: none; }
 }

@@ -23,12 +23,16 @@
 
 <div class="demo" id="demoBanner" hidden>目前顯示的是範例資料，不是真實回報。</div>
 
-<main class="layout">
+<main class="layout" id="layout">
   <div id="map" class="map" role="region" aria-label="問題地圖"></div>
 
-  <aside class="panel" id="panel">
-    <div class="panel-handle" id="panelHandle" aria-hidden="true"></div>
-    <div class="controls">
+  <aside class="panel" id="panel" data-sheet="peek">
+    <div class="grip" id="panelGrip" role="button" tabindex="0" aria-label="展開或收合問題清單"><span></span></div>
+    <div class="summary-row">
+      <div class="summary" id="summary"></div>
+      <button class="filter-btn" id="filterBtn" type="button" aria-expanded="false" aria-controls="controls">篩選</button>
+    </div>
+    <div class="controls" id="controls">
       <div class="search">
         <input id="q" type="search" placeholder="輸入區或里名，例如：東區、大學里" aria-label="輸入區或里名">
         <button id="nearBtn" type="button">📍 我家附近</button>
@@ -36,11 +40,11 @@
       <div class="chips" id="topicChips" role="group" aria-label="依類別篩選"></div>
       <label class="toggle"><input type="checkbox" id="showDone"> 顯示已完成</label>
     </div>
-    <div class="summary" id="summary"></div>
     <ol class="list" id="list"></ol>
   </aside>
 
-  <section class="detail" id="detail" hidden aria-live="polite">
+  <section class="detail" id="detail" hidden aria-live="polite" data-sheet="half">
+    <div class="grip" id="detailGrip" role="button" tabindex="0" aria-label="展開或收合問題內容"><span></span></div>
     <button class="close" id="closeDetail" type="button" aria-label="關閉">✕</button>
     <div id="detailBody"></div>
   </section>

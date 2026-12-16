@@ -1,11 +1,17 @@
 (function () {
   'use strict';
   var CFG = window.LUJIAN_CONFIG || {};
-  var COLORS = {
-    road: '#d9480f', marking: '#1c7ed6', sidewalk: '#7048e8', intersection: '#c92a2a', parking: '#e67700',
-    school: '#2b8a3e', scooter: '#0c8599', bus: '#5c940d', other: '#868e96'
-  };
-  var state = { issues: [], meta: null, topic: '', q: '', near: null, showDone: false, demo: false };
+  // 地圖標記的顏色代表「等級」＝回報選的嚴重程度＋遇過的人數，不是分類（分類用上方篩選）。
+  // 同一個暖色系由淺到深（順序型），已完成用灰色。
+  var LEVELS = [
+    { n: 1, name: '一般', color: '#f0a63a' },
+    { n: 2, name: '注意', color: '#e8590c' },
+    { n: 3, name: '嚴重', color: '#c2255c' },
+    { n: 4, name: '緊急', color: '#6b1035' }
+  ];
+  var DONE_COLOR = '#9aa5a0';
+  var SEV_W = { '輕微': 1, '要小心閃避': 2, '很危險': 3 };
+  var state = { issues: [], meta: null, topic: '', q: '', near: null, showDone: false, demo: false, levels: {}, sel: '' };
   var layers = {};
   var $ = function (id) { return document.getElementById(id); };
 
@@ -14,8 +20,18 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function color(t) { return COLORS[t] || '#495057'; }
   function people(i) { return (i.report_count || 0) + (i.vote_count || 0); }
+  function peopleBand(n) { return n >= 30 ? 3 : n >= 10 ? 2 : n >= 3 ? 1 : 0; }
+  function level(i) {
+    var score = (SEV_W[i.severity] || 1) + peopleBand(people(i));
+    return LEVELS[score <= 2 ? 0 : score === 3 ? 1 : score === 4 ? 2 : 3];
+  }
+  function markColor(i) { return i.status === '已完成' ? DONE_COLOR : level(i).color; }
+  function levelText(i) {
+    var lv = level(i);
+    return lv.name + '（' + (i.severity || '嚴重程度未填') + '・' + people(i) + ' 人遇過）';
+  }
+  function isMobile() { return window.matchMedia('(max-width: 760px)').matches; }
   function dist(a, b, c, d) {
     var R = 6371000, r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r;
     var h = Math.sin(x / 2) * Math.sin(x / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) * Math.sin(y / 2);
@@ -45,33 +61,89 @@
   /* ---------- 地圖 ---------- */
 
   var map = L.map('map', { zoomControl: false, attributionControl: false }).setView(CFG.CENTER || [23.0, 120.22], CFG.ZOOM || 12);
-  L.control.zoom({ position: 'topright' }).addTo(map);
-  L.control.attribution({ position: 'topleft', prefix: false }).addTo(map);
+  if (!isMobile()) L.control.zoom({ position: 'topright' }).addTo(map);
+  L.control.attribution({ position: 'bottomright', prefix: false }).addTo(map);
+  // 底圖用 OpenStreetMap，再用 CSS 濾鏡淡化（見 style.css 的 .basemap）：顏色和文字退到背景，問題標記才看得清楚
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 貢獻者'
+    maxZoom: 19, className: 'basemap',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 貢獻者'
   }).addTo(map);
   var group = L.layerGroup().addTo(map);
   var nearMarker = null;
 
+  // 圖例兼篩選：點等級可以只看那幾級
+  var legend = L.control({ position: 'topright' });
+  legend.onAdd = function () {
+    var div = L.DomUtil.create('div', 'legend');
+    L.DomEvent.disableClickPropagation(div);
+    L.DomEvent.disableScrollPropagation(div);
+    div.id = 'legend';
+    return div;
+  };
+  legend.addTo(map);
+
+  function renderLegend() {
+    var any = Object.keys(state.levels).some(function (k) { return state.levels[k]; });
+    $('legend').innerHTML = '<div class="lg-title">顏色＝嚴重程度＋遇過人數</div>' +
+      LEVELS.slice().reverse().map(function (lv) {
+        var on = !any || state.levels[lv.n];
+        return '<button type="button" class="lg-item' + (on ? '' : ' off') + '" data-lv="' + lv.n + '" aria-pressed="' + !!state.levels[lv.n] + '">' +
+          '<span class="lg-dot" style="background:' + lv.color + ';width:' + (10 + lv.n * 2) + 'px;height:' + (10 + lv.n * 2) + 'px"></span>' + lv.name + '</button>';
+      }).join('') +
+      (state.showDone ? '<div class="lg-item static"><span class="lg-dot" style="background:' + DONE_COLOR + '"></span>已完成</div>' : '') +
+      (any ? '<button type="button" class="lg-reset" data-lv="all">全部顯示</button>' : '<div class="lg-hint">點等級可以只看那幾級</div>');
+  }
+
   function pinIcon(i) {
-    var big = people(i) >= 10 ? ' big' : '';
-    var style = 'background:' + color(i.topic) + (i.status === '已完成' ? ';opacity:.45' : '');
-    return L.divIcon({ className: '', html: '<div class="pin' + big + '" style="' + style + '"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
+    var lv = level(i).n;
+    var size = 12 + lv * 3;
+    var cls = 'pin' + (i.status === '已完成' ? ' done' : '') + (state.sel === i.id ? ' sel' : '');
+    var box = size + 12;
+    return L.divIcon({
+      className: 'pin-wrap',
+      html: '<div class="' + cls + '" style="width:' + size + 'px;height:' + size + 'px;background:' + markColor(i) + '"></div>',
+      iconSize: [box, box], iconAnchor: [box / 2, box / 2]
+    });
   }
 
   function drawMap(list) {
     group.clearLayers(); layers = {};
-    list.forEach(function (i) {
+    // 嚴重的畫在最上面
+    list.slice().sort(function (a, b) { return level(a).n - level(b).n; }).forEach(function (i) {
       var layer;
       if (i.shape === 'segment' && i.lat2) {
-        layer = L.polyline([[i.lat, i.lng], [i.lat2, i.lng2]], { color: color(i.topic), weight: 7, opacity: i.status === '已完成' ? .4 : .85 });
+        var w = 4 + level(i).n * 1.5;
+        var pts = [[i.lat, i.lng], [i.lat2, i.lng2]];
+        var casing = L.polyline(pts, { color: '#fff', weight: w + 4, opacity: 1, interactive: false });
+        layer = L.polyline(pts, { color: markColor(i), weight: w, opacity: i.status === '已完成' ? .6 : 1, lineCap: 'round' });
+        if (state.sel === i.id) casing.setStyle({ color: '#1d2a24', weight: w + 6 });
+        casing.addTo(group);
+        // 線很細不好點：加一條看不見的粗線當點擊範圍
+        L.polyline(pts, { color: '#000', weight: 24, opacity: 0 }).on('click', function () { location.hash = 'issue=' + i.id; }).addTo(group);
       } else {
-        layer = L.marker([i.lat, i.lng], { icon: pinIcon(i), title: i.title, keyboard: true });
+        layer = L.marker([i.lat, i.lng], { icon: pinIcon(i), title: i.title, keyboard: true, riseOnHover: true,
+          zIndexOffset: (state.sel === i.id ? 1000 : 0) + level(i).n * 10 });
       }
       layer.on('click', function () { location.hash = 'issue=' + i.id; });
       layer.addTo(group);
       layers[i.id] = layer;
     });
+  }
+
+  /** 把地圖移到讓 latlng 落在「沒被面板蓋住的區域」正中間。 */
+  function focusOn(latlng, zoom) {
+    var size = map.getSize();
+    var left = 0, right = size.x, top = 0, bottom = size.y;
+    if (isMobile()) {
+      var sheet = !$('detail').hidden ? $('detail') : $('panel');
+      bottom = size.y - sheet.getBoundingClientRect().height;
+    } else if (!$('detail').hidden) {
+      left = $('detail').getBoundingClientRect().right - $('map').getBoundingClientRect().left;
+    }
+    var want = L.point((left + right) / 2, (top + bottom) / 2);
+    var off = want.subtract(size.divideBy(2));
+    var target = map.project(latlng, zoom).subtract(off);
+    map.setView(map.unproject(target, zoom), zoom, { animate: true });
   }
 
   /* ---------- 篩選與列表 ---------- */
@@ -81,23 +153,34 @@
     return state.issues.filter(function (i) {
       if (!state.showDone && i.status === '已完成') return false;
       if (state.topic && i.topic !== state.topic) return false;
+      var anyLv = Object.keys(state.levels).some(function (k) { return state.levels[k]; });
+      if (anyLv && i.status !== '已完成' && !state.levels[level(i).n]) return false;
       if (q && ((i.town || '') + (i.village || '') + (i.title || '') + (i.location_desc || '')).indexOf(q) < 0) return false;
       if (state.near && dist(state.near[0], state.near[1], i.lat, i.lng) > 1500) return false;
       return true;
     }).sort(function (a, b) {
       if (state.near) return dist(state.near[0], state.near[1], a.lat, a.lng) - dist(state.near[0], state.near[1], b.lat, b.lng);
-      return people(b) - people(a);
+      return (level(b).n - level(a).n) || (people(b) - people(a));
     });
+  }
+
+  function activeFilters() {
+    return (state.topic ? 1 : 0) + (state.showDone ? 1 : 0) + (state.q || state.near ? 1 : 0) +
+      Object.keys(state.levels).filter(function (k) { return state.levels[k]; }).length;
   }
 
   function render() {
     var list = filtered();
     drawMap(list);
+    renderLegend();
+    var n = activeFilters();
+    $('filterBtn').textContent = n ? '篩選（' + n + '）' : '篩選';
+    $('filterBtn').classList.toggle('on', !!n);
     var sum = '';
     var total = list.reduce(function (s, i) { return s + people(i); }, 0);
     if (state.near) sum = '你家附近 1.5 公里內有 <b>' + list.length + '</b> 個問題，共 <b>' + total + '</b> 人遇過';
     else if (state.q) sum = '「' + esc(state.q) + '」有 <b>' + list.length + '</b> 個問題，共 <b>' + total + '</b> 人遇過';
-    else sum = '共 <b>' + list.length + '</b> 個問題，依遇過的人數排序';
+    else sum = '共 <b>' + list.length + '</b> 個問題，嚴重的排前面';
     $('summary').innerHTML = sum;
 
     var ol = $('list');
@@ -110,10 +193,11 @@
       if (i.status === '已完成') badges += '<span class="badge done">已完成</span>';
       else if (i.referred || i.status === '已轉介' || i.status === '處理中') badges += '<span class="badge ref">' + esc(i.status === '回報中' ? '已通報 1999' : i.status) + '</span>';
       if (i.needs_photo) badges += '<span class="badge photo">待補照片</span>';
+      var lv = level(i);
       return '<li class="item" tabindex="0" data-id="' + esc(i.id) + '">' +
-        '<div class="t">' + esc(i.title) + '</div>' +
-        '<div class="m"><span class="count">' + people(i) + ' 人遇過</span><span>' + esc(i.town) + ' ' + esc(i.village) + '</span>' +
-        '<span style="color:' + color(i.topic) + '">● ' + esc(i.topic_name) + '</span>' + badges + '</div></li>';
+        '<div class="t"><span class="lv-dot" style="background:' + markColor(i) + '" title="' + esc(i.status === '已完成' ? '已完成' : lv.name) + '"></span>' + esc(i.title) + '</div>' +
+        '<div class="m"><span class="lv-name">' + esc(i.status === '已完成' ? '已完成' : lv.name) + '</span><span class="count">' + people(i) + ' 人遇過</span><span>' + esc(i.town) + ' ' + esc(i.village) + '</span>' +
+        '<span>' + esc(i.topic_name) + '</span>' + badges + '</div></li>';
     }).join('');
   }
 
@@ -122,7 +206,7 @@
     $('topicChips').innerHTML = ['<button class="chip" type="button" data-t="" aria-pressed="' + (!state.topic) + '">全部</button>']
       .concat(topics.map(function (t) {
         return '<button class="chip" type="button" data-t="' + esc(t.id) + '" aria-pressed="' + (state.topic === t.id) + '">' +
-          '<span class="dot" style="background:' + color(t.id) + '"></span>' + esc(t.name) + '</button>';
+          esc(t.name) + '</button>';
       })).join('');
   }
 
@@ -180,7 +264,9 @@
     var p = state.demo || !CFG.API_URL ? Promise.resolve(base) : api('issue', '&id=' + encodeURIComponent(id)).catch(function () { return base; });
     p.then(function (i) {
       if (i.error) i = base;
-      var tags = [i.topic_name, i.condition, i.severity, i.position].filter(Boolean)
+      var tags = '<span class="badge lv" style="border-color:' + markColor(i) + '"><span class="lv-dot" style="background:' + markColor(i) + '"></span>' +
+        esc(i.status === '已完成' ? '已完成' : levelText(i)) + '</span>' +
+        [i.topic_name, i.condition, i.position].filter(Boolean)
         .map(function (t) { return '<span class="badge">' + esc(t) + '</span>'; }).join('');
       var where = [i.town, i.village].filter(Boolean).join(' ') + (i.location_desc ? '｜' + i.location_desc : '');
       if (i.shape === 'segment' && i.length_m) where += '｜一段路約 ' + i.length_m + ' 公尺' + (i.direction ? '，' + i.direction : '');
@@ -236,9 +322,14 @@
         (trk ? '<h3>民間追蹤</h3><div class="track">' + trk + '</div>' : '') +
         '<p class="hint">問題編號 ' + esc(i.id) + '。自己打了 1999？在 LINE 傳「案號 ' + esc(i.id) + ' 你的案號」，我們核對後會標示「已通報 1999」，讓大家知道已經有人反映過（案號不公開；目前還無法自動查 1999 的處理進度）。</p>' +
         '<p class="hint"><a target="_blank" rel="noopener" href="' + esc(lineMsgUrl('意見回饋 ' + i.id + ' ')) + '">這頁資料有錯，或內容不妥？告訴我們</a></p>';
+      var wasHidden = $('detail').hidden;
       $('detail').hidden = false;
+      $('detail').scrollTop = 0;
+      if (isMobile() && wasHidden) sheets.detail.set('half');
+      state.sel = i.id;
+      drawMap(filtered());
       var layer = layers[i.id];
-      if (layer) map.setView(layer.getLatLng ? layer.getLatLng() : layer.getBounds().getCenter(), Math.max(map.getZoom(), 16));
+      if (layer) focusOn(layer.getLatLng ? layer.getLatLng() : layer.getBounds().getCenter(), Math.max(map.getZoom(), 16));
       document.title = i.title + '｜路見臺南';
     });
   }
@@ -246,8 +337,74 @@
   function route() {
     var m = location.hash.match(/issue=([A-Za-z0-9]+)/);
     if (m) showDetail(m[1]);
-    else { $('detail').hidden = true; document.title = '路見臺南｜臺南交通問題地圖'; }
+    else {
+      $('detail').hidden = true;
+      document.title = '路見臺南｜臺南交通問題地圖';
+      if (state.sel) { state.sel = ''; drawMap(filtered()); }
+    }
   }
+
+  /* ---------- 手機的底部面板 ---------- */
+
+  // 三段高度：peek 只露出摘要、half 一半、full 幾乎全螢幕。拖把手或點把手切換；detail 往下拖到底就關閉。
+  function makeSheet(el, handle, opts) {
+    var heights = { peek: opts.peek, half: .5, full: .88 };
+    var cur = opts.start;
+    function px(k) {
+      var h = $('layout').clientHeight;
+      return k === 'peek' ? heights.peek : Math.round(h * heights[k]);
+    }
+    function set(k) {
+      cur = k;
+      el.style.height = px(k) + 'px';
+      el.setAttribute('data-sheet', k);
+    }
+    var startY = 0, startH = 0, moved = false, dragging = false;
+    function down(e) {
+      if (!isMobile()) return;
+      dragging = true; moved = false;
+      startY = e.clientY; startH = el.getBoundingClientRect().height;
+      el.classList.add('dragging');
+      handle.setPointerCapture && handle.setPointerCapture(e.pointerId);
+    }
+    function move(e) {
+      if (!dragging) return;
+      var dy = e.clientY - startY;
+      if (Math.abs(dy) > 6) moved = true;
+      var h = Math.max(48, Math.min($('layout').clientHeight * .92, startH - dy));
+      el.style.height = h + 'px';
+    }
+    function up(e) {
+      if (!dragging) return;
+      dragging = false;
+      el.classList.remove('dragging');
+      var h = el.getBoundingClientRect().height;
+      if (!moved) { return set(opts.next(cur)); }
+      if (opts.onClose && h < px('peek') + 40 && e.clientY - startY > 0) { set(opts.start); return opts.onClose(); }
+      var best = opts.stops.reduce(function (b, k) { return Math.abs(px(k) - h) < Math.abs(px(b) - h) ? k : b; }, opts.stops[0]);
+      set(best);
+    }
+    handle.addEventListener('pointerdown', down);
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+    handle.addEventListener('pointercancel', up);
+    handle.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(opts.next(cur)); } });
+    return { set: set, get: function () { return cur; }, refresh: function () { if (isMobile()) set(cur); else el.style.height = ''; } };
+  }
+
+  var sheets = {
+    panel: makeSheet($('panel'), $('panelGrip'), {
+      peek: 92, start: 'peek', stops: ['peek', 'half', 'full'],
+      next: function (k) { return k === 'peek' ? 'half' : k === 'half' ? 'full' : 'peek'; }
+    }),
+    detail: makeSheet($('detail'), $('detailGrip'), {
+      peek: 140, start: 'half', stops: ['half', 'full'],
+      next: function (k) { return k === 'half' ? 'full' : 'half'; },
+      onClose: function () { closeDetail(); }
+    })
+  };
+  function closeDetail() { history.pushState('', '', location.pathname); route(); }
+  window.addEventListener('resize', function () { sheets.panel.refresh(); sheets.detail.refresh(); });
 
   /* ---------- 事件 ---------- */
 
@@ -259,6 +416,7 @@
   });
   $('q').addEventListener('input', function (e) { state.q = e.target.value; state.near = null; render(); });
   $('showDone').addEventListener('change', function (e) { state.showDone = e.target.checked; render(); });
+  $('list').addEventListener('click', function () { if (isMobile()) sheets.panel.set('peek'); });
   $('list').addEventListener('click', function (e) {
     var li = e.target.closest('.item');
     if (li) location.hash = 'issue=' + li.getAttribute('data-id');
@@ -266,8 +424,22 @@
   $('list').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target.classList.contains('item')) location.hash = 'issue=' + e.target.getAttribute('data-id');
   });
-  $('closeDetail').addEventListener('click', function () { history.pushState('', '', location.pathname); route(); });
-  $('panelHandle').addEventListener('click', function () { $('panel').classList.toggle('expanded'); });
+  $('closeDetail').addEventListener('click', closeDetail);
+  $('filterBtn').addEventListener('click', function () {
+    var open = $('panel').classList.toggle('filters-open');
+    $('filterBtn').setAttribute('aria-expanded', open);
+    if (open && isMobile() && sheets.panel.get() === 'peek') sheets.panel.set('half');
+  });
+  $('legend').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lv]');
+    if (!b) return;
+    var v = b.getAttribute('data-lv');
+    if (v === 'all') state.levels = {};
+    else state.levels[v] = !state.levels[v];
+    render();
+  });
+  // 手機：點地圖空白處，把清單收起來，專心看地圖
+  map.on('click', function () { if (isMobile() && $('detail').hidden) sheets.panel.set('peek'); });
   $('nearBtn').addEventListener('click', function () {
     if (!navigator.geolocation) { alert('這個瀏覽器無法取得位置'); return; }
     navigator.geolocation.getCurrentPosition(function (pos) {
@@ -275,8 +447,8 @@
       state.q = ''; $('q').value = '';
       if (nearMarker) map.removeLayer(nearMarker);
       nearMarker = L.circle(state.near, { radius: 1500, color: '#1f6f54', weight: 1, fillOpacity: .06 }).addTo(map);
-      map.setView(state.near, 15);
       render();
+      focusOn(L.latLng(state.near[0], state.near[1]), 15);
     }, function () { alert('沒有取得位置。也可以直接輸入你的區或里名。'); }, { timeout: 10000 });
   });
   window.addEventListener('hashchange', route);
@@ -291,6 +463,7 @@
   load().then(function () {
     $('feedbackLink').href = lineMsgUrl('意見回饋');
     renderChips(); renderStats(); render(); route();
+    sheets.panel.refresh();
   }).catch(function (e) {
     $('summary').textContent = '資料載入失敗，請稍後再試。';
     console.error(e);
