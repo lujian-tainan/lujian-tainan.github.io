@@ -451,7 +451,7 @@ function editCommand_(u, issueId, body, prefix) {
   clearApiCache_();
   reply_(u.replyToken, quick_(prefix + '已送出修正提案 ✏️（' + eid + '）\n' + diff + '\n\n' +
     '問題頁會顯示這個提案，等 2 位 Lv.' + cfgNum_('trust_confirm_level') + ' 以上的人同意就會套用（Lv.' + cfgNum_('trust_edit_level') + ' 以上的人同意會直接套用）。' +
-    cfgNum_('edit_review_days') + ' 天內沒湊到的話，會請管理者確認。',
+    cfgNum_('edit_review_days') + ' 天內沒湊到的話就維持原樣，之後可以再提一次。',
     [{ uri: shareUrl_('幫忙看一下這個修正對不對：「' + String(nt).slice(0, 24) + '」\n' + issueUrl_(issueId)), label: '📤 找人幫忙確認' }]));
 }
 
