@@ -15,7 +15,10 @@ var POINTS = {
   join: { pts: 3, label: '一起回報' },
   photo: { pts: 5, label: '補上照片' },
   fixed: { pts: 5, label: '回報已經修好' },
-  tracker: { pts: 5, label: '志工進度' },
+  tracker: { pts: 5, label: '更新進度' },
+  note: { pts: 2, label: '寫補充' },
+  edit: { pts: 5, label: '修正被採用' },
+  fphoto: { pts: 5, label: '修好後的照片' },
   feedback: { pts: 10, label: '建議被採納' }
 };
 
@@ -74,7 +77,7 @@ function syncPoints_() {
 }
 
 function syncPointsLocked_() {
-  ['points', 'issues', 'reports', 'votes', 'timeline', 'feedback', 'backlog'].forEach(function (n) { invalidate_(n); });
+  ['points', 'issues', 'reports', 'votes', 'timeline', 'feedback', 'backlog', 'edits'].forEach(function (n) { invalidate_(n); });
   var issues = {};
   rows_('issues').forEach(function (r) { issues[r.id] = r; });
   var ledger = rows_('points');
@@ -114,12 +117,31 @@ function syncPointsLocked_() {
     }
   });
 
-  // 志工進度：已公開在時間軸上的，同一個問題每人每週算一次
+  // 進度與補充：已公開在時間軸上的才算。進度同一個問題每人每週一次，補充每人每題一次
   rows_('timeline').forEach(function (t) {
-    var m = String(t.source).match(/^tracker:(.+)$/);
-    if (!m || !issueVisible_(issues[t.issue_id])) return;
-    var week = Math.floor(new Date(t.date).getTime() / (7 * 86400000));
-    add('tracker', 'trk:' + t.issue_id + ':' + m[1] + ':' + week, m[1], t.issue_id);
+    if (!issueVisible_(issues[t.issue_id])) return;
+    var src = String(t.source);
+    var m = src.match(/^tracker:(.+)$/) || src.match(/^user:([^:]+):進度$/);
+    if (m) {
+      var week = Math.floor(new Date(t.date).getTime() / (7 * 86400000));
+      add('tracker', 'trk:' + t.issue_id + ':' + m[1] + ':' + week, m[1], t.issue_id);
+      return;
+    }
+    var n = src.match(/^user:([^:]+):補充$/);
+    if (n) add('note', 'note:' + t.issue_id + ':' + n[1], n[1], t.issue_id);
+  });
+
+  // 修正被採用
+  rows_('edits').forEach(function (e) {
+    if (String(e.status) === '已採用' && issueVisible_(issues[e.issue_id])) add('edit', 'edit:' + e.issue_id + ':' + e.id, e.user_hash, e.issue_id);
+  });
+
+  // 修好後的照片：通過公開檢查才算，每人每題一次
+  reports.forEach(function (r) {
+    var iss = issues[r.issue_id];
+    if (r.channel === 'line-fixed' && truthy_(r.photo_public) && issueVisible_(iss) && iss.fixed_photo_ids) {
+      add('fphoto', 'fphoto:' + r.issue_id + ':' + r.user_hash, r.user_hash, r.issue_id);
+    }
   });
 
   // 建議被採納：backlog 改成「採納」或「已完成」，提出的人每人每個主題算一次
@@ -150,7 +172,7 @@ function syncPointsLocked_() {
       return;
     }
     seen[p.ref] = 1;
-    var m = String(p.ref).match(/^(?:new|join|photo|fixed|trk):(I[0-9a-z]+)/i);
+    var m = String(p.ref).match(/^(?:new|join|photo|fixed|trk|note|edit|fphoto):(I[0-9a-z]+)/i);
     if (m && issues[m[1]] && !issueVisible_(issues[m[1]])) {
       update_('points', 'id', p.id, { revoked: true, note: (p.note ? p.note + '；' : '') + '問題不公開，自動收回' });
       revoked++;
@@ -195,49 +217,26 @@ function myPoints_(u) {
   try { syncPoints_(); } catch (e) { log_('syncPoints_ 失敗 ' + e); }
   var total = pointRows_(u.hash).reduce(function (s, p) { return s + Number(p.pts || 0); }, 0);
   var lv = levelOf_(total);
-  var prof = find_('profiles', 'user_hash', u.hash);
+  var prof = profileOf_(u.hash);
+  var nick = nicknameOf_(u.hash);
   var lines = ['🏅 Lv.' + lv.level + '「' + lv.title + '」', '貢獻值：' + total];
   lines.push(lv.next ? '再 ' + (lv.next.min - total) + ' 點升到 Lv.' + lv.next.level + '「' + lv.next.title + '」' : '已經是最高等級了，謝謝你 🙏');
+  lines.push('', perksText_(lv)); // community.gs
   var recent = recentPointsText_(u.hash, 5);
   lines.push('', recent || '還沒有貢獻紀錄。回報的問題公開後就會開始累積。');
-  lines.push('', '怎麼累積：問題公開後 +10、回報別人回報過的問題 +3、照片可以公開 +5、回報修好並確認結案 +5、志工進度 +5（每題每週一次）、建議被採納 +10。');
-  lines.push('', prof && truthy_(prof.show_public)
-    ? '問題頁會顯示「' + prof.nickname + '・' + lv.title + '」。'
-    : '你的分數只有你自己看得到。');
-  var q = prof && truthy_(prof.show_public)
-    ? [{ label: '不要公開顯示', data: 'a=pts&v=hide' }, { label: '換暱稱', data: 'a=pts&v=show' }]
-    : [{ label: '在問題頁顯示稱號', data: 'a=pts&v=show' }];
+  lines.push('', '怎麼累積：問題公開後 +10、回報別人回報過的問題 +3、照片可以公開 +5、修好後的照片 +5、更新進度 +5（每題每週一次）、修正被採用 +5、寫補充 +2、回報修好並結案 +5、建議被採納 +10。');
+  lines.push('', nick ? '你的暱稱：「' + nick + '」（傳「我的暱稱」可以改）' : '你還沒有暱稱。寫補充、進度或修正時會請你取一個。');
+  var listed = prof && truthy_(prof.show_public) && nick;
+  lines.push(listed ? '參與過的問題頁會在「一起出力的人」列出「' + nick + '・' + lv.title + '」。' : '分數和等級只有你自己看得到。');
+  var q = listed
+    ? [{ label: '不要列出我', data: 'a=pts&v=hide' }, { label: '🏷️ 換暱稱', say: '我的暱稱' }]
+    : [{ label: '在問題頁列出我', data: 'a=pts&v=show' }, { label: '🏷️ 我的暱稱', say: '我的暱稱' }];
   reply_(u.replyToken, quick_(lines.join('\n'), q));
 }
 
 function pointsAction_(u, p) {
-  if (p.v === 'show') {
-    setState_(u, { step: 'pts_name' });
-    return reply_(u.replyToken, quick_('要在問題頁顯示的暱稱是什麼？（2–12 個字）\n\n' +
-      '⚠️ 公開後，別人可以在問題頁看到這個暱稱參與過哪些問題，可能因此猜到你常經過的地方。介意的話建議不要公開。隨時可以傳「我的貢獻」取消。',
-      [{ label: '取消', data: 'a=cancel' }]));
-  }
-  if (p.v === 'hide') {
-    if (find_('profiles', 'user_hash', u.hash)) update_('profiles', 'user_hash', u.hash, { show_public: false, updated_at: now_() });
-    clearApiCache_();
-    return reply_(u.replyToken, '好的，問題頁不會再顯示你的暱稱和稱號。');
-  }
-}
-
-function pointsSetName_(u, text) {
-  var c = checkTrackerName_(text, u.hash);
-  if (c.ok) {
-    var dup = rows_('profiles').some(function (p) { return p.user_hash !== u.hash && truthy_(p.show_public) && String(p.nickname) === c.name; });
-    if (dup) c = { ok: false, why: '這個暱稱已經有人用了' };
-  }
-  if (!c.ok) return reply_(u.replyToken, c.why + '，請換一個再輸入一次。（輸入「取消」可以結束）');
-  clearState_(u);
-  var row = { nickname: c.name, show_public: true, updated_at: now_() };
-  if (find_('profiles', 'user_hash', u.hash)) update_('profiles', 'user_hash', u.hash, row);
-  else append_('profiles', Object.assign({ user_hash: u.hash }, row));
-  rememberContact_(u.hash, u.id);
-  clearApiCache_();
-  reply_(u.replyToken, '好了！你參與過的問題頁會顯示「' + c.name + '」和你的稱號 🙌\n想取消的話，傳「我的貢獻」→「不要公開顯示」。');
+  if (p.v === 'show') return setShowPublic_(u, true); // community.gs
+  if (p.v === 'hide') return setShowPublic_(u, false);
 }
 
 /* ---------- 地圖與週報 ---------- */
@@ -251,7 +250,7 @@ function contributorsByIssue_() {
   var out = {}, seen = {};
   pointRows_().forEach(function (p) {
     if (!profs[p.user_hash]) return;
-    var m = String(p.ref).match(/^(?:new|join|photo|fixed|trk):(I[0-9a-z]+)/i);
+    var m = String(p.ref).match(/^(?:new|join|photo|fixed|trk|note|edit|fphoto):(I[0-9a-z]+)/i);
     if (!m || seen[m[1] + p.user_hash]) return;
     seen[m[1] + p.user_hash] = 1;
     (out[m[1]] = out[m[1]] || []).push({ name: profs[p.user_hash], title: levelOf_(totals[p.user_hash] || 0).title });

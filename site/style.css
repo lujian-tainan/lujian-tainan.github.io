@@ -154,7 +154,19 @@ button, input { font: inherit; }
 .track { font-size: 14px; display: grid; gap: 6px; }
 .thanks { font-size: 14px; margin: 10px 0; padding: 8px 10px; border-radius: 10px; background: var(--soft); }
 .thanks .title { color: var(--muted); font-size: 12px; }
-.timeline li.by-tracker::before { background: #c77a12; }
+.timeline li.tl-user::before { background: #c77a12; }
+.timeline li.tl-edit::before { background: #6d5bd0; }
+.timeline li.tl-community::before { background: var(--ok); }
+.badge.maybe { color: var(--ok); border-color: var(--ok-line); border-style: dashed; }
+.help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 4px; }
+.help-grid a { text-align: center; text-decoration: none; padding: 9px 6px; border-radius: 10px; font-weight: 600; font-size: 14px; border: 1px solid var(--line); color: var(--ink); }
+.maybe-box { background: var(--info-bg); border-radius: 10px; padding: 10px; font-size: 14px; margin: 10px 0; }
+.maybe-box .row, .edit .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.maybe-box a, .edit a { text-align: center; text-decoration: none; padding: 8px; border-radius: 10px; font-weight: 600; border: 1px solid var(--line); color: var(--ink); background: var(--card); }
+.edit { border: 1px dashed var(--line); border-radius: 10px; padding: 10px; font-size: 14px; margin: 8px 0; }
+.edit .d { color: var(--muted); font-size: 12px; }
+.edit .diff s { color: var(--muted); }
+.edit .why { color: var(--muted); margin-top: 4px; }
 .timeline { list-style: none; padding: 0; margin: 0; font-size: 14px; border-left: 2px solid var(--line); }
 .timeline li { padding: 0 0 8px 12px; position: relative; }
 .timeline li::before { content: ""; position: absolute; left: -6px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--brand); }

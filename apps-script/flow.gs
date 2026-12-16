@@ -40,12 +40,19 @@ function handleText_(u, text) {
   if (/^(❓\s*)?怎麼用$/.test(t)) return reply_(u.replyToken, helpMessage_());
   if (/^(🙋\s*)?我想當觀察員$/.test(t)) return observerStart_(u);
   if (/^我這區(的問題)?$/.test(t)) return observerList_(u);
-  if (/^(🔎\s*)?(我想當)?追蹤志工$/.test(t)) return trackerStart_(u);
-  if (/^我的追蹤$/.test(t)) return trackerMine_(u);
+  if (/^(🔎\s*)?(我想當)?追蹤志工$/.test(t)) return followHelp_(u);
+  if (/^(🔎\s*)?我的追蹤$/.test(t)) return myFollows_(u);
   if (/^(🏅\s*)?我的(貢獻|等級|稱號)$/.test(t)) return myPoints_(u);
-  if ((m = t.match(/^(?:認領|我也想追蹤|我要追蹤)\s*#?\s*(I[0-9a-z]+)\s*$/i))) return claimIssue_(u, m[1]);
-  if ((m = t.match(/^(?:追蹤)?進度\s*#?\s*(I[0-9a-z]+)\s*([\s\S]*)$/i))) return trackerProgress_(u, m[1], m[2]);
-  if ((m = t.match(/^(?:不追了|停止追蹤)\s*#?\s*(I[0-9a-z]+)\s*$/i))) return unclaim_(u, m[1]);
+  if (/^(🏷️?\s*)?(我的暱稱|改暱稱|換暱稱|設定暱稱)$/.test(t)) return myNickname_(u);
+  if ((m = t.match(/^(?:🔎\s*)?(?:追蹤|認領|我也想追蹤|我要追蹤)\s*#?\s*(I[0-9a-z]+)\s*$/i))) return followIssue_(u, normId_(m[1]));
+  if ((m = t.match(/^(?:📢\s*)?(?:追蹤)?進度\s*#?\s*(I[0-9a-z]+)\s*([\s\S]*)$/i))) return userText_(u, normId_(m[1]), m[2], '進度');
+  if ((m = t.match(/^(?:✍️?\s*)?補充(?:說明)?\s*#?\s*(I[0-9a-z]+)\s*([\s\S]*)$/i))) return userText_(u, normId_(m[1]), m[2], '補充');
+  if ((m = t.match(/^(?:✏️?\s*)?(?:修正|建議修改|更正)\s*#?\s*(I[0-9a-z]+)\s*([\s\S]*)$/i))) return editCommand_(u, normId_(m[1]), m[2]);
+  if ((m = t.match(/^(不)?同意\s*#?\s*(S\d{6}[0-9a-z]+)\s*$/i))) return editVote_(u, 'S' + m[2].slice(1).toLowerCase(), !m[1]);
+  if ((m = t.match(/^(?:不追了|停止追蹤)\s*#?\s*(I[0-9a-z]+)\s*$/i))) return unfollow_(u, normId_(m[1]));
+  if ((m = t.match(/^(?:📮\s*)?已(?:經)?通報(?:1999)?\s*#?\s*(I[0-9a-z]+)\s*$/i))) return voteFromLine_(u, normId_(m[1]), 'referred');
+  if ((m = t.match(/^(?:🚧\s*)?(?:處理中|施工中|在處理了?)\s*#?\s*(I[0-9a-z]+)\s*$/i))) return voteFromLine_(u, normId_(m[1]), 'working');
+  if ((m = t.match(/^(?:📷\s*)?修好(?:後的)?照片\s*#?\s*(I[0-9a-z]+)/i))) return startFillPhoto_(u, normId_(m[1]), 'fixed');
   if ((m = t.match(/^(?:💬\s*)?(?:意見回饋|回饋|給建議|我有建議)([\s\S]*)$/))) return feedbackCommand_(u, m[1]);
   if (/^取消$/.test(t)) { clearState_(u); return reply_(u.replyToken, '已取消。想回報時輸入「回報問題」就可以重新開始。'); }
 
@@ -60,8 +67,7 @@ function handleText_(u, text) {
   if ((m = t.match(/^(?:1999\s*)?案號/))) return reply_(u.replyToken, '請照這個格式傳：\n案號 問題編號 你的1999案號\n\n例如：\n案號 I261203abc 1234567\n\n問題編號在問題頁最下面，I 開頭。');
 
   if (st && st.step === 'obs_town') return observerSetTown_(u, t, null);
-  if (st && st.step === 'trk_name') return trackerSetName_(u, t);
-  if (st && st.step === 'pts_name') return pointsSetName_(u, t);
+  if (st && (st.step === 'nick' || st.step === 'pts_name' || st.step === 'trk_name')) return setNickname_(u, t);
   if (st && st.step === 'feedback') return finishFeedback_(u, st, t);
 
   if (st && (st.step === 'extra' || st.step === 'fix')) {
@@ -179,8 +185,8 @@ function handlePostback_(u, data) {
   if (p.a === 'cancel') { clearState_(u); return reply_(u.replyToken, '已取消。想回報時輸入「回報問題」就可以重新開始。'); }
   if (p.a === 'vote') return voteFromLine_(u, p.id, p.k || 'vote');
   if (p.a === 'obs') return observerAction_(u, p);
-  if (p.a === 'trk') return trackerAction_(u, p);
   if (p.a === 'pts') return pointsAction_(u, p);
+  if (p.a === 'nick') return nickAction_(u, p);
   if (p.a === 'fb') return feedbackPick_(u, p.c);
   if (!st) return reply_(u.replyToken, '這個按鈕已經過期了。輸入「回報問題」重新開始 🙏');
 
@@ -358,11 +364,13 @@ function finishMerge_(u, st, choice) {
 
 /* ---------- 補照片 ---------- */
 
-function startFillPhoto_(u, issueId) {
+function startFillPhoto_(u, issueId, kind) {
   var iss = find_('issues', 'id', issueId);
   if (!iss) return reply_(u.replyToken, '找不到這個問題編號，請確認後再試一次。');
-  setState_(u, { step: 'fillphoto', issueId: issueId });
-  reply_(u.replyToken, quick_('幫「' + iss.title + '」補一張照片 📷', [
+  setState_(u, { step: 'fillphoto', issueId: issueId, kind: kind || '' });
+  reply_(u.replyToken, quick_((kind === 'fixed'
+    ? '請傳一張「' + iss.title + '」修好後的照片 📷\n拍得到原本問題的位置就好。這張照片是結案的依據。\n⚠️ 請在安全的地方拍。'
+    : '幫「' + iss.title + '」補一張照片 📷'), [
     { cameraRoll: true, label: '選照片' }, { camera: true, label: '拍照' }, { label: '取消', data: 'a=cancel' }]));
 }
 
@@ -371,13 +379,18 @@ function finishFillPhoto_(u, st, fileId) {
   var check = checkPhoto_(fileId); // llm.gs
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
+  var change = '';
   try {
-    attachPhoto_(st.issueId, fileId, check, u.hash); // issues.gs
+    if (st.kind === 'fixed') change = attachFixedPhoto_(u, st.issueId, fileId, check); // community.gs
+    else attachPhoto_(st.issueId, fileId, check, u.hash); // issues.gs
   } finally {
     lock.releaseLock();
   }
-  reply_(u.replyToken, check.publishable ? '謝謝你補的照片 🙌 已經加到問題頁了。' :
-    '謝謝你補的照片 🙌 照片裡可能有人臉或車牌，我們先不公開，但已經記錄下來了。');
+  if (st.kind === 'fixed' && check.flags.indexOf('照片可能不是街景') >= 0) {
+    return reply_(u.replyToken, '謝謝你 🙏 不過這張看起來不像現場的照片，先不算。可以再傳「修好照片 ' + st.issueId + '」重拍一張。');
+  }
+  reply_(u.replyToken, (check.publishable ? '謝謝你的照片 🙌 已經加到問題頁了。' :
+    '謝謝你的照片 🙌 照片裡可能有人臉或車牌，我們先不公開，但已經記錄下來了。') + change);
 }
 
 /* ---------- 說明文字 ---------- */
@@ -401,11 +414,18 @@ function helpText_() {
     '也可以把問題頁最下面「I 開頭的編號」傳給我，例如：\n' +
     'I261203abc\n' +
     '我會回你幾個按鈕讓你選。\n\n' +
+    '【幫忙把問題顧好】\n' +
+    '每個人都可以，不用申請。在問題頁按按鈕最快，或傳：\n' +
+    '・追蹤 編號：狀態改變時通知你\n' +
+    '・進度 編號：已通報 1999、處理中、修好了\n' +
+    '・補充 編號 內容：補一句說明\n' +
+    '・修正 編號 哪裡要改：標題或位置寫錯了\n' +
+    '說的人夠多，狀態就會自動更新；要結案需要一張修好後的照片。\n\n' +
     '【其他可以傳的字】\n' +
     '・分享：把路見臺南推薦給親友\n' +
-    '・我的貢獻：看你的等級和稱號\n' +
+    '・我的貢獻：看你的等級、稱號和能做的事\n' +
+    '・我的暱稱：設定或更改公開顯示的暱稱\n' +
     '・意見回饋：給建議、指出資料錯誤\n' +
-    '・追蹤志工：自願幫忙追蹤問題進度\n' +
     '・取消：回報到一半不想繼續了\n\n' +
     '自己打過 1999？傳「案號」兩個字，我會教你怎麼登記。';
 }
@@ -466,13 +486,20 @@ function issueMenu_(u, issueId) {
   if (open) {
     items.push({ label: '🙋 我也遇過', data: 'a=vote&id=' + issueId + '&k=vote', text: '我也遇過 ' + issueId });
     items.push({ label: '👀 還在', data: 'a=vote&id=' + issueId + '&k=still', text: '還在 ' + issueId });
-    items.push({ label: '✅ 修好了', data: 'a=vote&id=' + issueId + '&k=fixed', text: '修好了 ' + issueId });
+    if (iss.status === '可能修好了') items.push({ label: '📷 拍修好的照片', say: '修好照片 ' + issueId });
+    else items.push({ label: '✅ 修好了', data: 'a=vote&id=' + issueId + '&k=fixed', text: '修好了 ' + issueId });
     items.push({ label: '📷 補照片', say: '補照片 ' + issueId });
+    items.push({ label: '📢 更新進度', say: '進度 ' + issueId });
+    items.push({ label: '🔎 追蹤', say: '追蹤 ' + issueId });
+    items.push({ label: '✍️ 補充', say: '補充 ' + issueId });
+    items.push({ label: '✏️ 修正', say: '修正 ' + issueId });
+  } else if (iss.status === '已完成') {
+    items.push({ label: '👀 又壞了（還在）', data: 'a=vote&id=' + issueId + '&k=still', text: '還在 ' + issueId });
   }
   if (prop_('MAP_URL')) {
     items.push({ uri: issueUrl_(issueId), label: '🔎 看問題頁' });
     items.push({ uri: shareUrl_(issueShareText_(iss.title, Number(iss.report_count) + Number(iss.vote_count), issueId)), label: '📤 分享這個問題' });
   }
-  var head = '「' + iss.title + '」\n狀態：' + iss.status + (open ? '\n\n你想做什麼？點下面的按鈕：\n・我也遇過：你也碰到這個問題\n・還在：最近路過，問題還在\n・修好了：最近路過，已經修好\n・補照片：幫忙補一張現場照片' : '');
+  var head = '「' + iss.title + '」\n狀態：' + iss.status + (open ? '\n\n你想做什麼？點下面的按鈕：\n・我也遇過：你也碰到這個問題\n・還在／修好了：最近路過看到的樣子\n・補照片：幫忙補一張現場照片\n・更新進度：已通報 1999、處理中\n・追蹤：狀態改變時通知你\n・補充、修正：補一句說明，或改正寫錯的地方' : '');
   reply_(u.replyToken, items.length ? quick_(head, items) : head);
 }

@@ -28,7 +28,7 @@ function photoUrls_(ids) {
   });
 }
 
-function publicIssueObj_(r, topicNames, confirmedCards, trackers, contributors) {
+function publicIssueObj_(r, topicNames, confirmedCards, follows, contributors) {
   return {
     id: r.id, status: String(r.status), topic: r.topic, topic_name: topicNames[r.topic] || r.topic,
     condition: r.condition, severity: r.severity, position: r.position,
@@ -38,12 +38,12 @@ function publicIssueObj_(r, topicNames, confirmedCards, trackers, contributors) 
     city: r.city, town: r.town, village: r.village, village_chief: r.village_chief,
     council_district: r.council_district, councilors: r.councilors, agency: r.agency,
     title: r.title, location_desc: r.location_desc, safety: truthy_(r.safety),
-    needs_photo: truthy_(r.needs_photo), photos: photoUrls_(r.photo_ids),
+    needs_photo: truthy_(r.needs_photo), photos: photoUrls_(r.photo_ids), fixed_photos: photoUrls_(r.fixed_photo_ids),
     report_count: Number(r.report_count) || 0, vote_count: Number(r.vote_count) || 0,
     still_count: Number(r.still_count) || 0, fixed_count: Number(r.fixed_count) || 0,
     created_at: fmtDate_(r.created_at), last_seen_at: fmtDate_(r.last_seen_at),
     referred: !!r.case_no,
-    trackers: (trackers && trackers[r.id]) || [],
+    following: (follows && follows[r.id]) || 0,
     contributors: (contributors && contributors[r.id]) || [],
     contested_id: confirmedCards[r.contested_id] ? r.contested_id : ''
   };
@@ -62,7 +62,7 @@ function confirmedCards_() {
 }
 
 function publicIssues_() {
-  var names = topicNames_(), cards = confirmedCards_(), trk = trackerNamesByIssue_(), ctb = contributorsByIssue_();
+  var names = topicNames_(), cards = confirmedCards_(), trk = followCountByIssue_(), ctb = contributorsByIssue_();
   var list = rows_('issues').filter(function (r) { return truthy_(r.public) && r.status !== '不公開'; })
     .map(function (r) { return publicIssueObj_(r, names, cards, trk, ctb); });
   return { updated: new Date().toISOString(), issues: list };
@@ -71,9 +71,14 @@ function publicIssues_() {
 function publicIssue_(id) {
   var r = find_('issues', 'id', id);
   if (!r || !truthy_(r.public)) return { error: 'not found' };
-  var out = publicIssueObj_(r, topicNames_(), confirmedCards_(), trackerNamesByIssue_(), contributorsByIssue_());
-  out.timeline = rows_('timeline').filter(function (t) { return t.issue_id === id; })
-    .map(function (t) { return { date: fmtDate_(t.date), text: String(t.text), by_tracker: String(t.source).indexOf('tracker') === 0 }; });
+  var out = publicIssueObj_(r, topicNames_(), confirmedCards_(), followCountByIssue_(), contributorsByIssue_());
+  // kind：民眾寫的（補充、進度）、修正紀錄、狀態自動改變、管理者
+  out.timeline = rows_('timeline').filter(function (t) { return t.issue_id === id; }).map(function (t) {
+    var src = String(t.source);
+    var kind = /^(user|tracker)/.test(src) ? 'user' : src.indexOf('edit') === 0 ? 'edit' : src === 'community' ? 'community' : 'admin';
+    return { date: fmtDate_(t.date), text: String(t.text), kind: kind };
+  });
+  out.edits = openEditsOf_(id); // community.gs
   if (out.contested_id) {
     var c = find_('contested', 'id', out.contested_id);
     out.contested_with = String(c.issue_ids).split(',').filter(function (x) { return x && x !== id; })

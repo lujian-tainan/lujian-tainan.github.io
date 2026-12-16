@@ -47,7 +47,7 @@ function weeklyDigest() {
   }
   body.push('');
   try { body.push(feedbackWeeklySection_()); } catch (e) { body.push('回饋整理失敗：' + e); }
-  try { body.push('', trackerWeeklySection_()); } catch (e) { body.push('志工整理失敗：' + e); }
+  try { body.push('', communityWeeklySection_()); } catch (e) { body.push('大家一起維護整理失敗：' + e); }
   try { body.push('', pointsWeeklySection_()); } catch (e) { body.push('貢獻值整理失敗：' + e); }
   body.push('');
   body.push('【1999 陳情草稿】（請你本人貼到 1999 或市府信箱送出，再把案號填回 issues 的 case_no）');

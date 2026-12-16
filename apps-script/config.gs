@@ -17,17 +17,21 @@ var SCHEMA = {
     'shape', 'lat', 'lng', 'lat2', 'lng2', 'direction', 'length_m', 'city', 'town', 'village', 'village_chief',
     'council_district', 'councilors', 'agency', 'title', 'location_desc', 'urgency', 'safety', 'contested_id',
     'needs_photo', 'photo_ids', 'report_count', 'vote_count', 'still_count', 'fixed_count', 'last_seen_at',
-    'case_no'],
+    'case_no', 'status_at', 'prev_status', 'fixed_photo_ids'],
   reports: ['id', 'created_at', 'channel', 'user_hash', 'issue_id', 'raw_text', 'photo_file_id', 'photo_public',
     'llm_json', 'flags', 'status'],
   votes: ['issue_id', 'user_hash', 'kind', 'created_at'],
   timeline: ['issue_id', 'date', 'text', 'source'],
   exceptions: ['id', 'created_at', 'type', 'ref_id', 'detail', 'decision', 'note', 'resolved_at'],
   observers: ['user_hash', 'city', 'town', 'registered_at', 'nickname', 'consent_credit', 'active'],
-  trackers: ['user_hash', 'display_name', 'status', 'applied_at', 'agreed_at', 'approved_at', 'note'],
+  // 追蹤這個問題（任何人都可以，不公開名字，只在狀態改變時通知）
   claims: ['id', 'issue_id', 'user_hash', 'claimed_at', 'last_update_at', 'status', 'reminded', 'ended_at', 'end_reason'],
+  // 修正提案：任何人提出，其他人同意或等級夠高的人提出才生效
+  edits: ['id', 'issue_id', 'user_hash', 'created_at', 'reason', 'old_title', 'new_title', 'old_loc', 'new_loc',
+    'status', 'agree', 'disagree', 'decided_at', 'note'],
   points: ['id', 'created_at', 'user_hash', 'kind', 'ref', 'pts', 'revoked', 'note'],
-  profiles: ['user_hash', 'nickname', 'show_public', 'updated_at'],
+  // nickname：寫補充、進度、修正時公開顯示的名字（全站不重複）；show_public：是否列在「一起出力的人」；status 填「停權」就不能再寫公開文字
+  profiles: ['user_hash', 'nickname', 'show_public', 'updated_at', 'status', 'note'],
   contacts: ['user_hash', 'line_user_id', 'updated_at'],
   contested: ['id', 'issue_ids', 'lat', 'lng', 'confirmed', 'created_at', 'note'],
   posts: ['id', 'kind', 'text', 'scheduled_at', 'status', 'threads_id', 'note', 'created_at'],
@@ -42,6 +46,10 @@ var SCHEMA = {
     'done_at', 'notified'],
   config: ['key', 'value', 'note']
 };
+
+/** 等級與稱號：從「路過」到「路見傳奇」。升等會解鎖更多能做的事（見 config 的 trust_* 參數）。 */
+var POINTS_LEVELS_DEFAULT = '0 路過的人,15 留心的人,40 熱心鄰居,80 街角觀察家,150 巷弄守望者,250 路況偵探,400 社區領航員,650 城市守護者,1000 府城路長,1600 路見傳奇';
+var POINTS_LEVELS_OLD = ['0 路過的人,30 留心的人,100 街角觀察家,300 巷弄守望者,800 城市守護者'];
 
 /** 可在 config 分頁調整的參數與預設值。 */
 var CONFIG_DEFAULTS = [
@@ -65,12 +73,17 @@ var CONFIG_DEFAULTS = [
   ['feedback_max_per_day', 5, '同一個 LINE 帳號每天最多送幾則意見回饋'],
   ['feedback_theme_bump', 5, '同一個建議主題累積到幾人，自動升一級優先度（0 表示不升級）'],
   ['feedback_auto_hide', 2, '同一個問題 72 小時內有幾人回饋隱私或內容不妥，就先暫時下架（0 表示不自動下架）'],
-  ['tracker_max_claims', 5, '每位追蹤志工同時最多追蹤幾個問題（0 表示不限）；同一個問題可以有多位志工'],
-  ['tracker_release_days', 30, '追蹤志工幾天沒有更新進度就自動停止追蹤（提前 7 天提醒；0 表示不自動停止）'],
-  ['tracker_notify', 'TRUE', '是否用 LINE 通知志工審核結果、提醒與自動停止（會用到推播額度）'],
+  ['follow_max', 30, '每個人同時最多追蹤幾個問題（0 表示不限）'],
+  ['text_max_per_day', 3, '同一個人對同一個問題，每天最多寫幾則補充或進度'],
+  ['fixed_wait_days', 3, '「可能修好了」又有修好後的照片，再等幾天沒人說「還在」就自動改成「已完成」'],
+  ['edit_review_days', 7, '修正提案幾天內沒湊到足夠的同意，就送例外佇列請你決定'],
+  ['trust_confirm_level', 2, '幾級以上的人按「同意／不同意」修正提案才會計入（避免新帳號灌票）'],
+  ['trust_progress_level', 4, '幾級以上的人一個人說「處理中」就生效（其他人要 2 個人）'],
+  ['trust_edit_level', 5, '幾級以上的人提出或同意的修正直接生效'],
+  ['trust_fixed_level', 6, '幾級以上的人一個人說「修好了」就改成「可能修好了」（其他人要 2 個人）'],
   ['points_enabled', 'TRUE', '是否計算貢獻值與等級'],
   ['points_notify', 'TRUE', '升等時是否用 LINE 恭喜（會用到推播額度）'],
-  ['points_levels', '0 路過的人,30 留心的人,100 街角觀察家,300 巷弄守望者,800 城市守護者', '等級門檻與稱號，格式「分數 稱號」用逗號分隔'],
+  ['points_levels', POINTS_LEVELS_DEFAULT, '等級門檻與稱號，格式「分數 稱號」用逗號分隔'],
   ['notify_feedback', 'TRUE', '建議改好（backlog 改成已完成）時，是否用 LINE 通知提出的人（會用到推播額度）']
 ];
 

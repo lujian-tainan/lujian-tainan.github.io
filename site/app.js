@@ -223,6 +223,7 @@
     ol.innerHTML = list.slice(0, 200).map(function (i) {
       var badges = '';
       if (i.status === '已完成') badges += '<span class="badge done">已完成</span>';
+      else if (i.status === '可能修好了') badges += '<span class="badge maybe">可能修好了</span>';
       else if (i.referred || i.status === '已轉介' || i.status === '處理中') badges += '<span class="badge ref">' + esc(i.status === '回報中' ? '已通報 1999' : i.status) + '</span>';
       if (i.needs_photo) badges += '<span class="badge photo">待補照片</span>';
       var lv = level(i);
@@ -314,14 +315,40 @@
           (i.councilors ? '<div><span class="k">' + esc(i.council_district || '選區') + '議員：</span>' + esc(i.councilors) + '</div>' : '') +
           '<div class="hint">依地點列出，不代表問題是他們造成的；議員依姓名順序並列。資料來源：中選會選舉資料庫。</div></details>';
       }
-      var trackers = i.trackers || [];
-      var open = ['回報中', '已轉介', '處理中'].indexOf(i.status) >= 0;
-      var trk = trackers.length
-        ? '<div class="trackers">🔎 <b>追蹤中的志工：</b>' + trackers.map(esc).join('、') + '</div>'
-        : (open ? '<div class="hint">目前還沒有志工追蹤這個問題。</div>' : '');
-      if (open) trk += '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('認領 ' + i.id)) + '">🔎 我也想追蹤這個問題</a>';
-      if (trk) trk += '<p class="hint">追蹤志工是自願幫忙打 1999、記下回覆、回去看修好沒有的民眾，不代表市府或任何單位；同一個問題可以有好幾位志工。</p>';
-      var tl = (i.timeline || []).map(function (t) { return '<li' + (t.by_tracker ? ' class="by-tracker"' : '') + '><div class="d">' + esc(t.date) + (t.by_tracker ? '・志工' : '') + '</div>' + esc(t.text) + '</li>'; }).join('');
+      var open = ['回報中', '已轉介', '處理中', '可能修好了'].indexOf(i.status) >= 0;
+      var maybe = i.status === '可能修好了';
+      var line = function (cls, text, label) { return '<a class="' + cls + '" target="_blank" rel="noopener" href="' + esc(lineMsgUrl(text)) + '">' + label + '</a>'; };
+      // 一起維護：人人都能更新進度、補充、提出修正、追蹤
+      var help = open
+        ? '<div class="help-grid">' +
+          line('secondary', '進度 ' + i.id, '📢 更新進度') +
+          line('secondary', '追蹤 ' + i.id, '🔎 追蹤' + (i.following ? '（' + i.following + ' 人）' : '')) +
+          line('secondary', '補充 ' + i.id + ' ', '✍️ 補充說明') +
+          line('secondary', '修正 ' + i.id + ' ', '✏️ 標題或位置寫錯了') + '</div>' +
+          '<p class="hint">不用申請，每個人都可以。說的人夠多，狀態就會自動更新；寫補充、修正時會顯示你在 LINE 取的暱稱。</p>'
+        : '';
+      var maybeBox = maybe
+        ? '<div class="maybe-box"><b>有人說這裡修好了</b><br>路過的話，幫忙拍一張修好後的照片，或告訴我們還沒修好。要正式結案，需要至少一張修好後的照片。' +
+          '<div class="row">' + line('secondary', '修好照片 ' + i.id, '📷 拍修好的照片') + line('secondary', '還在 ' + i.id, '👀 還沒修好') + '</div></div>'
+        : '';
+      var edits = (i.edits || []).map(function (e) {
+        var locChanged = e.new_loc !== e.old_loc;
+        return '<div class="edit"><div class="d">' + esc(e.by) + ' 建議修改・' + esc(e.created_at) + '</div>' +
+          '<div class="diff"><s>' + esc(e.old_title) + '</s><br>→ <b>' + esc(e.new_title) + '</b>' +
+          (locChanged ? '<br><span class="k">位置說明 →</span> ' + esc(e.new_loc || '（刪除）') : '') + '</div>' +
+          (e.reason ? '<div class="why">「' + esc(e.reason) + '」</div>' : '') +
+          '<div class="row">' + line('secondary', '同意 ' + e.id, '👍 對，這樣改') + line('secondary', '不同意 ' + e.id, '👎 不對') + '</div>' +
+          '<div class="hint">目前 ' + e.agree + ' 人同意、' + e.disagree + ' 人不同意。2 人同意就會套用。</div></div>';
+      }).join('');
+      if (edits) edits = '<h3>等大家確認的修改</h3>' + edits;
+      var fixedPhotos = (i.fixed_photos || []).length
+        ? '<h3>修好後的照片</h3><div class="photos">' + i.fixed_photos.map(function (u) { return '<img loading="lazy" alt="修好後的照片" src="' + esc(u) + '">'; }).join('') + '</div>'
+        : '';
+      var tlLabel = { user: '民眾', edit: '修正', community: '大家', admin: '' };
+      var tl = (i.timeline || []).map(function (t) {
+        var k = t.kind || (t.by_tracker ? 'user' : 'admin');
+        return '<li class="tl-' + k + '"><div class="d">' + esc(t.date) + (tlLabel[k] ? '・' + tlLabel[k] : '') + '</div>' + esc(t.text) + '</li>';
+      }).join('');
       var ctb = (i.contributors || []).map(function (c) { return esc(c.name) + '<span class="title">・' + esc(c.title) + '</span>'; });
       var thanks = ctb.length ? '<div class="thanks">🙌 <b>一起出力的人：</b>' + ctb.join('、') +
         '<div class="hint">只列出同意公開暱稱的人。在 LINE 傳「我的貢獻」可以看自己的稱號。</div></div>' : '';
@@ -339,20 +366,23 @@
         '<div class="num"><b>' + (i.still_count || 0) + '</b><span>次確認還在</span></div>' +
         '<div class="num"><b>' + esc(i.created_at || '') + '</b><span>第一次回報</span></div></div>' +
         photos +
+        maybeBox +
         '<div class="actions">' +
         '<a class="primary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('我也遇過 ' + i.id)) + '">🙋 用 LINE 說我也遇過</a>' +
-        '<div class="row"><a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('還在 ' + i.id)) + '">👀 還在</a>' +
-        '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('修好了 ' + i.id)) + '">✅ 修好了</a></div>' +
+        (maybe ? '' : '<div class="row"><a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('還在 ' + i.id)) + '">👀 還在</a>' +
+        '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('修好了 ' + i.id)) + '">✅ 修好了</a></div>') +
         (i.needs_photo ? '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('補照片 ' + i.id)) + '">📷 幫忙補照片</a>' : '') +
         '<button type="button" class="secondary share" data-share="' + esc(i.id) + '">📤 分享這個問題</button>' +
         '<div class="hint">每個 LINE 帳號每個問題只算一次。</div></div>' +
         thanks +
         contested +
         '<h3>狀態：' + esc(i.status) + (i.referred && i.status === '回報中' ? '（已有人通報 1999）' : '') + '</h3>' +
+        help +
+        edits +
         (tl ? '<ol class="timeline">' + tl + '</ol>' : '') +
+        fixedPhotos +
         '<h3>負責單位</h3><div class="resp">' + resp + '</div>' +
-        (trk ? '<h3>民間追蹤</h3><div class="track">' + trk + '</div>' : '') +
-        '<p class="hint">問題編號 ' + esc(i.id) + '。自己打了 1999？在 LINE 傳「案號 ' + esc(i.id) + ' 你的案號」，我們核對後會標示「已通報 1999」，讓大家知道已經有人反映過（案號不公開；目前還無法自動查 1999 的處理進度）。</p>' +
+        '<p class="hint">問題編號 ' + esc(i.id) + '。自己打了 1999？在 LINE 傳「案號 ' + esc(i.id) + ' 你的案號」，問題頁會標示「已通報 1999」，讓大家知道已經有人反映過（案號不公開；目前還無法自動查 1999 的處理進度）。</p>' +
         '<p class="hint"><a target="_blank" rel="noopener" href="' + esc(lineMsgUrl('意見回饋 ' + i.id + ' ')) + '">這頁資料有錯，或內容不妥？告訴我們</a></p>';
       var wasHidden = $('detail').hidden;
       $('detail').hidden = false;

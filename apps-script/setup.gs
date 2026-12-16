@@ -28,6 +28,10 @@ function setup() {
   CONFIG_DEFAULTS.forEach(function (d) {
     if (existing.indexOf(d[0]) < 0) append_('config', { key: d[0], value: d[1], note: d[2] });
   });
+  // 等級表還是舊版預設值的話，換成新版（你自己改過的就不動）
+  var lv = find_('config', 'key', 'points_levels');
+  if (lv && POINTS_LEVELS_OLD.indexOf(String(lv.value)) >= 0) update_('config', 'key', 'points_levels', { value: POINTS_LEVELS_DEFAULT });
+  _cfg = null;
 
   // 子議題
   if (!rows_('topics').length) {
@@ -51,10 +55,14 @@ function setup() {
   sheet_('backlog').getRange(2, SCHEMA.backlog.indexOf('status') + 1, 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['待決定', '採納', '不採納', '已完成'], true).build());
 
-  sheet_('trackers').getRange(2, SCHEMA.trackers.indexOf('status') + 1, 1000, 1).setDataValidation(
-    SpreadsheetApp.newDataValidation().requireValueInList(['申請中', '已通過', '停權', '已退出'], true).build());
   sheet_('claims').getRange(2, SCHEMA.claims.indexOf('status') + 1, 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['追蹤中', '已釋出', '已結束'], true).build());
+  sheet_('edits').getRange(2, SCHEMA.edits.indexOf('status') + 1, 1000, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['投票中', '已採用', '未採用', '待確認'], true).build());
+  sheet_('profiles').getRange(2, SCHEMA.profiles.indexOf('status') + 1, 1000, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['', '停權'], true).build());
+  sheet_('issues').getRange(2, SCHEMA.issues.indexOf('status') + 1, 1000, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(ALL_STATUSES, true).build());
   sheet_('points').getRange(2, SCHEMA.points.indexOf('revoked') + 1, 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['FALSE', 'TRUE'], true).build());
 
@@ -107,6 +115,6 @@ function installTriggers() {
 function dailyMaintenance() {
   try { if (cfg_('threads_enabled')) refreshThreadsToken(); } catch (e) { notifyAdmin_('Threads 權杖更新失敗', String(e)); }
   try { processDecisions(); } catch (e) { log_('processDecisions 失敗 ' + e); }
-  try { trackerMaintenance(); } catch (e) { log_('trackerMaintenance 失敗 ' + e); }
+  try { communityMaintenance(); } catch (e) { log_('communityMaintenance 失敗 ' + e); }
   try { syncPoints_(); } catch (e) { log_('syncPoints_ 失敗 ' + e); }
 }

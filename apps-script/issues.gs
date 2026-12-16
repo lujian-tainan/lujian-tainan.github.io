@@ -2,7 +2,9 @@
  * 問題的建立、合併、附議、照片、例外佇列與進度通知。
  */
 
-var OPEN_STATUSES = ['回報中', '已轉介', '處理中'];
+// 「可能修好了」還算未結案：大家還可以說「還在」把它拉回來，或補一張修好後的照片讓它結案
+var OPEN_STATUSES = ['回報中', '已轉介', '處理中', '可能修好了'];
+var ALL_STATUSES = ['待確認', '回報中', '已轉介', '處理中', '可能修好了', '已完成', '不公開'];
 
 /* ---------- 合併候選 ---------- */
 
@@ -159,25 +161,34 @@ function voteFromLine_(u, issueId, kind) {
       return kind === 'vote' || new Date(v.created_at).getTime() > weekAgo;
     });
     if (dup) {
-      msg = kind === 'vote' ? '你已經說過遇過「' + iss.title + '」了，謝謝你 🙌' : '這週已經記過你的路過確認了，謝謝你 🙌';
+      msg = kind === 'vote' ? '你已經說過遇過「' + iss.title + '」了，謝謝你 🙌' : '這週已經記過你說的了，謝謝你 🙌';
+      if (kind === 'fixed') msg = quick_(msg + '\n\n有修好後的照片的話，可以幫忙補一張，結案需要它。', [{ label: '📷 拍修好的照片', say: '修好照片 ' + issueId }]);
       return;
     }
     append_('votes', { issue_id: issueId, user_hash: u.hash, kind: kind, created_at: now_() });
     rememberContact_(u.hash, u.id);
-    var col = kind === 'vote' ? 'vote_count' : kind === 'still' ? 'still_count' : 'fixed_count';
+    var col = { vote: 'vote_count', still: 'still_count', fixed: 'fixed_count' }[kind];
     var patch = { updated_at: now_() };
-    patch[col] = Number(iss[col]) + 1;
-    if (kind !== 'vote') patch.last_seen_at = now_();
+    if (col) patch[col] = Number(iss[col]) + 1;
+    if (kind === 'still' || kind === 'fixed') patch.last_seen_at = now_();
     update_('issues', 'id', issueId, patch);
     checkVoteSpikes_(issueId);
+    // 大家說的會一起算：夠多人（或等級夠高的人）說了，狀態就自動往前走
+    var change = kind === 'vote' ? '' : evalStatus_(issueId); // community.gs
     if (kind === 'vote') {
       var n = Number(iss.report_count) + patch.vote_count;
       msg = '已記下你也遇過「' + iss.title + '」🙌\n現在有 ' + n + ' 人遇過。\n' + issueUrl_(issueId);
     } else if (kind === 'still') {
-      msg = '謝謝你幫忙確認「' + iss.title + '」還在 🙏';
-    } else {
-      msg = '謝謝你！我們會再確認「' + iss.title + '」是不是真的修好了 ✅';
-      if (patch.fixed_count >= 2) addException_('民眾回報已修好', issueId, patch.fixed_count + ' 人回報修好了，請確認後把狀態改成「已完成」');
+      msg = '謝謝你幫忙確認「' + iss.title + '」還在 🙏' + change;
+    } else if (kind === 'fixed') {
+      msg = quick_('謝謝你！記下你說「' + iss.title + '」修好了 ✅' + (change ||
+        '\n再有一個人也這麼說，就會改成「可能修好了」。') +
+        '\n\n要正式結案，需要一張修好後的照片。現在方便的話，在安全的地方拍一張吧 📷', [{ label: '📷 拍修好的照片', say: '修好照片 ' + issueId }]);
+    } else if (kind === 'working') {
+      msg = '謝謝你！記下「' + iss.title + '」在處理中 🚧' + (change || '\n再有一個人也這麼說，狀態就會改成「處理中」。') +
+        '\n\n知道更多（例如市府怎麼說、哪天施工），可以傳「進度 ' + issueId + ' 內容」寫給大家看。';
+    } else if (kind === 'referred') {
+      msg = '謝謝你通報 1999 🙌' + change + '\n\n有案號的話可以傳「案號 ' + issueId + ' 你的案號」記下來（案號不公開）。之後市府有回覆，傳「進度 ' + issueId + ' 內容」告訴大家。';
     }
   } finally {
     lock.releaseLock();
@@ -205,14 +216,27 @@ function checkVoteSpikes_(issueId) {
   });
 }
 
-/** 民眾自己打 1999 後提供的案號：先送例外佇列，由你確認後填進 case_no。 */
+/** 民眾自己打 1999 後提供的案號：記在 case_no（不公開），狀態直接改成「已轉介」。 */
 function recordCaseNo_(u, issueId, caseNo) {
-  var iss = find_('issues', 'id', issueId);
-  if (!iss) return reply_(u.replyToken, '找不到這個問題編號，請確認後再試一次。');
-  addException_('民眾提供 1999 案號', issueId, '案號：' + caseNo + '（確認後填入 issues 的 case_no）');
-  reply_(u.replyToken, '收到案號，謝謝你自己打了 1999 🙌\n\n' +
-    '我們核對後，問題頁會標示「已通報 1999」，路過的人就知道已經有人反映過。案號本身不會公開。\n\n' +
-    '目前我們還沒辦法自動查 1999 的處理進度。市府有回覆你、或你看到現場修好了，可以傳「修好了 ' + issueId + '」，或輸入「意見回饋」告訴我們市府怎麼說。');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  var change = '';
+  try {
+    invalidate_('issues');
+    var iss = find_('issues', 'id', issueId);
+    if (!iss || !truthy_(iss.public)) return reply_(u.replyToken, '找不到這個問題編號，請確認後再試一次。');
+    var nos = String(iss.case_no || '').split(',').filter(String);
+    if (nos.indexOf(caseNo) < 0) nos.push(caseNo);
+    update_('issues', 'id', issueId, { case_no: nos.join(','), updated_at: now_() });
+    append_('votes', { issue_id: issueId, user_hash: u.hash, kind: 'referred', created_at: now_() });
+    rememberContact_(u.hash, u.id);
+    change = evalStatus_(issueId);
+  } finally {
+    lock.releaseLock();
+  }
+  reply_(u.replyToken, '收到案號，謝謝你自己打了 1999 🙌' + change + '\n\n' +
+    '問題頁會標示「已通報 1999」，路過的人就知道已經有人反映過。案號本身不會公開。\n\n' +
+    '目前還沒辦法自動查 1999 的處理進度。市府有回覆你，傳「進度 ' + issueId + ' 內容」告訴大家；看到修好了，傳「修好了 ' + issueId + '」。');
 }
 
 /* ---------- 取捨型議題 ---------- */
@@ -251,11 +275,21 @@ function processDecisions() {
   invalidate_('exceptions'); invalidate_('issues');
   rows_('exceptions').forEach(function (e) {
     if (!e.decision || e.resolved_at) return;
-    if (e.type === '志工進度待確認') {
+    if (e.type === '公開文字待確認' || e.type === '志工進度待確認') {
       var mm = String(e.detail).match(/^公開文字：(.+)$/m);
-      var mh = String(e.detail).match(/^志工代號：(\S+)$/m);
-      if (e.decision === '公開' && mm) { addTimeline_(e.ref_id, mm[1], mh ? 'tracker:' + mh[1] : 'tracker'); clearApiCache_(); }
+      var ms = String(e.detail).match(/^來源：(\S+)$/m) || String(e.detail).match(/^志工代號：(\S+)$/m);
+      var src = ms ? (ms[1].indexOf('user:') === 0 ? ms[1] : 'tracker:' + ms[1]) : 'user';
+      if (e.decision === '公開' && mm) { addTimeline_(e.ref_id, mm[1], src); clearApiCache_(); }
       update_('exceptions', 'id', e.id, { resolved_at: now_() });
+      return;
+    }
+    if (e.type === '修正提案待確認') {
+      var ed = find_('edits', 'id', e.ref_id);
+      if (ed && ['待確認', '投票中'].indexOf(String(ed.status)) >= 0) {
+        if (e.decision === '公開') applyEdit_(ed, '管理者確認'); // community.gs
+        else if (e.decision === '不公開') { update_('edits', 'id', ed.id, { status: '未採用', decided_at: now_() }); clearApiCache_(); }
+      }
+      if (e.decision === '公開' || e.decision === '不公開' || e.decision === '已處理') update_('exceptions', 'id', e.id, { resolved_at: now_() });
       return;
     }
     var iss = find_('issues', 'id', e.ref_id);
@@ -291,9 +325,6 @@ function onSheetEdit(e) {
     var sh = e.range.getSheet();
     var name = sh.getName();
     if (name === 'exceptions') { processDecisions(); return syncPointsSafe_(); }
-    if (name === 'trackers' && e.range.getRow() >= 2 && e.range.getColumn() === SCHEMA.trackers.indexOf('status') + 1) {
-      return onTrackerStatus_(sh.getRange(e.range.getRow(), 1).getValue(), String(e.value || ''));
-    }
     if (name === 'backlog' && e.range.getRow() >= 2 && e.range.getColumn() === SCHEMA.backlog.indexOf('status') + 1) {
       if (String(e.value) === '已完成') onBacklogDone_(sh.getRange(e.range.getRow(), 1).getValue());
       return syncPointsSafe_();
@@ -304,6 +335,10 @@ function onSheetEdit(e) {
     var id = sh.getRange(e.range.getRow(), SCHEMA.issues.indexOf('id') + 1).getValue();
     var status = String(e.value || '');
     var title = sh.getRange(e.range.getRow(), SCHEMA.issues.indexOf('title') + 1).getValue();
+    var oldStatus = String(e.oldValue || '');
+    var sp = { status_at: now_() };
+    if (status === '可能修好了') sp.prev_status = oldStatus || '回報中';
+    update_('issues', 'id', id, sp);
     addTimeline_(id, '狀態改為「' + status + '」', 'admin');
     if (['已轉介', '處理中', '已完成'].indexOf(status) >= 0) {
       notifyFollowers_(id, '「' + title + '」有新進度：' + status + '\n' + issueUrl_(id));
@@ -324,6 +359,7 @@ function notifyFollowers_(issueId, text) {
   var hashes = {};
   rows_('reports').forEach(function (r) { if (r.issue_id === issueId && r.user_hash) hashes[r.user_hash] = 1; });
   rows_('votes').forEach(function (v) { if (v.issue_id === issueId && v.kind === 'vote') hashes[v.user_hash] = 1; });
+  rows_('claims').forEach(function (c) { if (c.issue_id === issueId && String(c.status) === '追蹤中') hashes[c.user_hash] = 1; });
   Object.keys(hashes).forEach(function (h) {
     var id = lineUserIdOf_(h);
     if (id) push_(id, text);
