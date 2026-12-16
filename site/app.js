@@ -443,6 +443,17 @@
       (add ? '\n加 LINE 好友：' + add : '') + '\n看地圖：', pageUrl());
   }
 
+  // 複製問題編號：按鈕文字短暫變成「已複製」，不跳視窗
+  function copyId(btn) {
+    var id = btn.getAttribute('data-copy');
+    var ok = function () {
+      btn.textContent = '✓ 已複製'; btn.classList.add('done');
+      setTimeout(function () { btn.textContent = '複製'; btn.classList.remove('done'); }, 1800);
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(id).then(ok, function () { prompt('複製這個問題編號：', id); });
+    else prompt('複製這個問題編號：', id);
+  }
+
   function shareIssue(id) {
     var i = state.issues.filter(function (x) { return x.id === id; })[0];
     if (!i) return;
@@ -641,6 +652,8 @@
         '<div class="tags">' + tags + '</div>' +
         '<h2>' + esc(i.title) + '</h2>' +
         '<div class="where">📍 ' + esc(where) + '</div>' +
+        '<div class="idrow">問題編號 <code>' + esc(i.id) + '</code>' +
+        '<button type="button" class="copy-id" data-copy="' + esc(i.id) + '" title="複製問題編號，可以貼到 LINE">複製</button></div>' +
         '<div class="nums"><div class="num"><b>' + people(i) + '</b><span>人遇過</span></div>' +
         '<div class="num"><b>' + (i.still_count || 0) + '</b><span>次確認還在</span></div>' +
         '<div class="num"><b>' + esc(i.created_at || '') + '</b><span>第一次回報</span></div></div>' +
@@ -661,7 +674,7 @@
         tl +
         fixedPhotos +
         '<h3>負責單位</h3><div class="resp">' + resp + '</div>' +
-        '<p class="hint">問題編號 ' + esc(i.id) + '。自己打了 1999？在 LINE 傳「案號 ' + esc(i.id) + ' 你的案號」，問題頁會標示「已通報 1999」，讓大家知道已經有人反映過（案號不公開；目前還無法自動查 1999 的處理進度）。</p>' +
+        '<p class="hint">自己打了 1999？在 LINE 傳「案號 ' + esc(i.id) + ' 你的案號」，問題頁會標示「已通報 1999」，讓大家知道已經有人反映過（案號不公開；目前還無法自動查 1999 的處理進度）。</p>' +
         '<p class="hint"><a target="_blank" rel="noopener" href="' + esc(lineMsgUrl('意見回饋 ' + i.id + ' ')) + '">這頁資料有錯，或內容不妥？告訴我們</a></p>';
       var wasHidden = $('detail').hidden;
       var top = keep ? $('detail').scrollTop : 0;
@@ -808,6 +821,8 @@
   $('reportBtn').href = CFG.LINE_ADD_FRIEND_URL || CFG.THREADS_URL || '#';
   $('shareBtn').addEventListener('click', shareApp);
   $('detailBody').addEventListener('click', function (e) {
+    var cp = e.target.closest && e.target.closest('[data-copy]');
+    if (cp) { copyId(cp); return; }
     var b = e.target.closest && e.target.closest('[data-share]');
     if (b) shareIssue(b.getAttribute('data-share'));
     if (e.target.closest && timelineClick(e)) return;
