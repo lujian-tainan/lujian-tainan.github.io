@@ -165,18 +165,21 @@ button, input { font: inherit; }
 .leaflet-container { font: inherit; }
 .map { position: relative; z-index: 0; background: var(--map-bg); }
 /* 底圖：保留一點原本的顏色（綠地、水、主要道路），但降低飽和與對比，讓問題標記跳出來 */
-.basemap { filter: saturate(.5) brightness(1.04) contrast(.78); opacity: .85; }
+.basemap { filter: saturate(.45) brightness(1.08) contrast(.62); opacity: .75; }
 /* 深色：反相後轉回原本色相，再壓暗、降飽和 */
-:root[data-theme="dark"] .basemap { filter: invert(1) hue-rotate(180deg) saturate(.4) brightness(.8) contrast(.8); opacity: 1; }
+:root[data-theme="dark"] .basemap { filter: invert(1) hue-rotate(180deg) saturate(.35) brightness(.72) contrast(.62); opacity: .85; }
 :root[data-theme="dark"] .leaflet-bar a { background: var(--card); color: var(--ink); border-color: var(--line); }
 :root[data-theme="dark"] .leaflet-bar a:hover { background: var(--field); }
 :root[data-theme="dark"] .leaflet-control-attribution { background: rgba(27,35,32,.8); color: var(--muted); }
 :root[data-theme="dark"] .leaflet-control-attribution a { color: var(--brand); }
 .pin-wrap { display: flex; align-items: center; justify-content: center; }
 .pin {
-  border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.45);
+  border-radius: 50%; border: 3px solid #fff;
+  /* 白框外再加一圈細深色線和陰影，在淺色或深色底圖上都跳得出來 */
+  box-shadow: 0 0 0 1.5px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.45);
   transition: transform .15s; cursor: pointer;
 }
+:root[data-theme="dark"] .pin:not(.sel):not(.done) { box-shadow: 0 0 0 1.5px rgba(0,0,0,.6), 0 0 10px rgba(0,0,0,.8); }
 .pin-wrap:hover .pin { transform: scale(1.2); }
 .pin.done { border-width: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
 .pin.sel { box-shadow: 0 0 0 3px var(--ink), 0 0 0 9px var(--sel-halo); transform: scale(1.15); }
