@@ -25,15 +25,14 @@ var SCHEMA = {
   timeline: ['issue_id', 'date', 'text', 'source', 'id', 'folded', 'rev'],
   exceptions: ['id', 'created_at', 'type', 'ref_id', 'detail', 'decision', 'note', 'resolved_at'],
   // 追蹤這個問題（任何人都可以，不公開名字，只在狀態改變時通知）
-  claims: ['id', 'issue_id', 'user_hash', 'claimed_at', 'last_update_at', 'status', 'reminded', 'ended_at', 'end_reason'],
+  claims: ['id', 'issue_id', 'user_hash', 'claimed_at', 'status', 'ended_at', 'end_reason'],
   // 修正提案：任何人提出，其他人同意或等級夠高的人提出才生效
   edits: ['id', 'issue_id', 'user_hash', 'created_at', 'reason', 'old_title', 'new_title', 'old_loc', 'new_loc',
     'status', 'agree', 'disagree', 'decided_at', 'note', 'kind'], // kind：空白是改標題／位置，unlink 是「不相關」（從同一個地點的困擾移出）
   points: ['id', 'created_at', 'user_hash', 'kind', 'ref', 'pts', 'revoked', 'note'],
   // nickname：公開顯示的名字（全站不重複，一開始是隨機取的）；nick_custom：自己改過；nick_noticed：提醒過可以改
   // hide_public：TRUE 就不列在「一起出力的人」（預設列出）；status 填「停權」就不能再寫公開文字
-  // show_public 是舊版欄位（以前要本人同意才列出），已經不用
-  profiles: ['user_hash', 'nickname', 'show_public', 'updated_at', 'status', 'note', 'hide_public', 'nick_custom', 'nick_noticed'],
+  profiles: ['user_hash', 'nickname', 'updated_at', 'status', 'note', 'hide_public', 'nick_custom', 'nick_noticed'],
   contacts: ['user_hash', 'line_user_id', 'updated_at'],
   // 同一個地點的不同困擾：由民眾自己按「我遇到的是另一種困擾」連起來（confirmed 一律 TRUE，不用人工確認）
   contested: ['id', 'issue_ids', 'lat', 'lng', 'confirmed', 'created_at', 'note'],
@@ -41,13 +40,25 @@ var SCHEMA = {
   threads_seen: ['reply_id', 'media_id', 'username', 'processed_at', 'result'],
   topics: ['id', 'name', 'conditions', 'active', 'order', 'note'],
   villages: ['village_code', 'city', 'town', 'village', 'chief', 'council_district'],
-  councilors: ['council_district', 'towns', 'name', 'party', 'term_start'],
+  councilors: ['council_district', 'towns', 'name'],
   agencies: ['topic', 'condition', 'city', 'agency', 'note'],
   feedback: ['id', 'created_at', 'channel', 'user_hash', 'issue_id', 'category', 'priority', 'text', 'photo_ids', 'summary',
     'theme_id', 'status', 'flags', 'reported_at'],
   backlog: ['id', 'title', 'category', 'priority', 'count', 'first_at', 'last_at', 'feedback_ids', 'status', 'decision_note',
     'done_at', 'notified'],
   config: ['key', 'value', 'note']
+};
+
+/**
+ * 舊版留下、程式已經不用的欄位。setup() 會從試算表刪掉（連同裡面的資料）。
+ * - claims.last_update_at、reminded：以前「追蹤志工」提醒更新進度用的
+ * - profiles.show_public：以前要本人同意才列在「一起出力的人」，現在預設列出、用 hide_public 關掉
+ * - councilors.party、term_start：程式不顯示政黨，任期資訊留在 tools/refdata/councilors.csv
+ */
+var RETIRED_COLUMNS = {
+  claims: ['last_update_at', 'reminded'],
+  profiles: ['show_public'],
+  councilors: ['party', 'term_start']
 };
 
 /** 等級與稱號：從「路過」到「路見傳奇」。升等會解鎖更多能做的事（見 config 的 trust_* 參數）。 */
@@ -122,6 +133,7 @@ function prop_(key, required) {
 
 var _ss = null;
 var _rowsCache = {};
+var _headCache = {};
 
 function ss_() {
   if (!_ss) _ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(prop_('SHEET_ID', true));
@@ -151,33 +163,46 @@ function rows_(name) {
 
 function invalidate_(name) { delete _rowsCache[name]; }
 
+/**
+ * 試算表實際的標題列。寫入一律照標題名稱找欄位，不照 SCHEMA 的順序：
+ * 試算表裡多一欄、少一欄或順序不同，都不會寫錯欄。
+ */
+function headers_(name) {
+  if (_headCache[name]) return _headCache[name];
+  var sh = sheet_(name);
+  var w = Math.max(sh.getLastColumn(), 1);
+  _headCache[name] = sh.getRange(1, 1, 1, w).getValues()[0].map(String);
+  return _headCache[name];
+}
+
+/** 欄位在試算表的第幾欄（從 1 開始）；沒有這一欄回傳 0。 */
+function colOf_(name, col) { return headers_(name).indexOf(col) + 1; }
+
 function append_(name, obj) {
-  var cols = SCHEMA[name];
-  var row = cols.map(function (c) { return obj[c] === undefined ? '' : toCell_(obj[c]); });
+  var row = headers_(name).map(function (c) { return obj[c] === undefined ? '' : toCell_(obj[c]); });
   sheet_(name).appendRow(row);
   invalidate_(name);
 }
 
 /** 更新 rows_() 取回的某一列（沒有唯一 key 的分頁用，例如 votes）。 */
 function updateRow_(name, row, patch) {
-  var cols = SCHEMA[name], sh = sheet_(name);
+  var sh = sheet_(name);
   Object.keys(patch).forEach(function (k) {
-    var c = cols.indexOf(k);
-    if (c >= 0) sh.getRange(row._row, c + 1).setValue(toCell_(patch[k]));
+    var c = colOf_(name, k);
+    if (c) sh.getRange(row._row, c).setValue(toCell_(patch[k]));
     row[k] = patch[k];
   });
 }
 
 /** 依 key 欄找到第一列，更新 patch 中的欄位。找不到回傳 false。 */
 function update_(name, keyCol, keyVal, patch) {
-  var cols = SCHEMA[name];
   var list = rows_(name);
   for (var i = 0; i < list.length; i++) {
     if (String(list[i][keyCol]) === String(keyVal)) {
       var sh = sheet_(name);
       Object.keys(patch).forEach(function (k) {
-        var c = cols.indexOf(k);
-        if (c >= 0) sh.getRange(list[i]._row, c + 1).setValue(toCell_(patch[k]));
+        var c = colOf_(name, k);
+        if (c) sh.getRange(list[i]._row, c).setValue(toCell_(patch[k]));
         list[i][k] = patch[k];
       });
       return true;

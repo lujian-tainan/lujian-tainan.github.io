@@ -12,8 +12,8 @@ function importRefData() {
     if (res.getResponseCode() !== 200) { report.push(name + '：讀取失敗 ' + res.getResponseCode()); return; }
     var data = parseJson_(res.getContentText(), null);
     if (!data || !Array.isArray(data.rows)) { report.push(name + '：格式錯誤'); return; }
-    var cols = SCHEMA[name];
     var sh = sheet_(name);
+    var cols = headers_(name); // 照試算表的標題列寫，JSON 裡多的欄位（例如政黨）不寫進來
     if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
     if (data.rows.length) {
       sh.getRange(2, 1, data.rows.length, cols.length).setValues(data.rows.map(function (r) {

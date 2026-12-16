@@ -23,6 +23,7 @@ function makeSheet(name) {
     getLastColumn: () => data.reduce((m, r) => Math.max(m, r.length), 0),
     appendRow: (row) => { data.push(row.map(cell)); },
     setFrozenRows: () => {},
+    deleteColumn: (c) => { data.forEach((r) => r.splice(c - 1, 1)); },
     getDataRange: () => ({ getValues: () => data.map((r) => { const w = sh.getLastColumn(); const o = r.slice(); while (o.length < w) o.push(''); return o; }) }),
     getRange: (r, c, nr, nc) => {
       nr = nr || 1; nc = nc || 1;
@@ -925,6 +926,32 @@ say('U_H', '案號 ' + openIss.id + ' A_TB_2026_90001');
 check(lastReplyText().includes('已通報 1999') && lastReplyText().includes('還沒辦法自動查'), '案號回覆說清楚能做到什麼');
 check(String(issueRow(openIss.id).case_no).includes('A_TB_2026_90001') && !JSON.stringify(pubIssue(openIss.id)).includes('A_TB_2026_90001'), '案號記在試算表，不公開');
 check(issueRow(openIss.id).status !== '回報中', '登記案號 → 狀態自動改成已轉介');
+
+console.log('\n== 舊版欄位清理 ==');
+{
+  // 模擬舊版的試算表：claims 有 last_update_at、reminded，profiles 有 show_public
+  const old = ['id', 'issue_id', 'user_hash', 'claimed_at', 'last_update_at', 'status', 'reminded', 'ended_at', 'end_reason'];
+  sheets.claims.data.splice(0, sheets.claims.data.length, old, ['C_OLD', openIss.id, 'h_old', '2026/12/01', '2026/12/01', '追蹤中', 'x', '', '']);
+  const pd = sheets.profiles.data, ph = pd[0].slice();
+  pd.forEach((r, i) => r.splice(2, 0, i === 0 ? 'show_public' : 'TRUE'));
+  // 還沒執行 setup 時，照標題名稱寫入，不會寫錯欄
+  vm.runInContext('_headCache = {}', ctx);
+  say('U_H', '追蹤 ' + openIss.id);
+  let mine = sheetRows('claims').find((r) => r.issue_id === openIss.id && r.user_hash !== 'h_old');
+  check(mine && mine.status === '追蹤中' && !mine.reminded && !mine.last_update_at, '舊欄位還在時，新的追蹤照欄名寫入');
+  ctx.setup();
+  const ch = sheets.claims.data[0];
+  check(!ch.includes('last_update_at') && !ch.includes('reminded') && ch.join() === vm.runInContext('SCHEMA.claims', ctx).join(), 'setup 刪掉 claims 的 last_update_at、reminded');
+  const oldRow = sheetRows('claims').find((r) => r.id === 'C_OLD');
+  check(oldRow.status === '追蹤中' && oldRow.end_reason === '' && oldRow.claimed_at === '2026/12/01', '刪欄後其他欄的資料沒有錯位');
+  check(!sheets.profiles.data[0].includes('show_public') && sheets.profiles.data[0].join() === ph.join(), 'setup 刪掉 profiles 的 show_public');
+  check(sheetRows('profiles').every((r) => r.nickname !== 'TRUE'), '暱稱欄沒有錯位');
+  ctx.setup();
+  check(sheets.claims.data[0].join() === vm.runInContext('SCHEMA.claims', ctx).join(), '重複執行 setup 不會再刪');
+  say('U_H', '不追了 ' + openIss.id);
+  mine = sheetRows('claims').find((r) => r.issue_id === openIss.id && r.user_hash !== 'h_old');
+  check(mine && mine.status !== '追蹤中' && !!mine.ended_at, '刪欄後更新照樣寫對欄');
+}
 
 console.log('\n== Claude 請求格式 ==');
 const haiku = calls.claude.find((b) => b.model === 'claude-haiku-5-5');

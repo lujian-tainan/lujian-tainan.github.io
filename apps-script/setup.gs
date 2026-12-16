@@ -17,13 +17,18 @@ function setup() {
       cols.forEach(function (c) {
         if (head.indexOf(c) < 0) sh.getRange(1, sh.getLastColumn() + 1).setValue(c).setFontWeight('bold');
       });
+      // 刪掉舊版留下、已經不用的欄位（從右邊刪回來，欄號才不會跑掉）
+      (RETIRED_COLUMNS[name] || []).map(function (c) { return head.indexOf(c) + 1; })
+        .filter(Boolean).sort(function (a, b) { return b - a; })
+        .forEach(function (n) { log_('刪除不用的欄位 ' + name + '.' + head[n - 1]); sh.deleteColumn(n); });
     }
   });
+  _headCache = {};
   var first = ss.getSheetByName('工作表1') || ss.getSheetByName('Sheet1');
   if (first && first.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(first);
 
   // 預設參數
-  _rowsCache = {};
+  _rowsCache = {}; _headCache = {};
   var existing = rows_('config').map(function (r) { return r.key; });
   CONFIG_DEFAULTS.forEach(function (d) {
     if (existing.indexOf(d[0]) < 0) append_('config', { key: d[0], value: d[1], note: d[2] });
@@ -48,28 +53,28 @@ function setup() {
 
   // exceptions 的決定欄加上下拉選單
   var ex = sheet_('exceptions');
-  var dCol = SCHEMA.exceptions.indexOf('decision') + 1;
+  var dCol = colOf_('exceptions', 'decision');
   ex.getRange(2, dCol, 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['公開', '不公開', '已處理'], true).build());
   var posts = sheet_('posts');
-  var sCol = SCHEMA.posts.indexOf('status') + 1;
+  var sCol = colOf_('posts', 'status');
   posts.getRange(2, sCol, 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['草稿', '核准', '已發布', '失敗', '不發'], true).build());
 
-  sheet_('feedback').getRange(2, SCHEMA.feedback.indexOf('status') + 1, 1000, 1).setDataValidation(
+  sheet_('feedback').getRange(2, colOf_('feedback', 'status'), 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['新', '已讀', '已處理'], true).build());
-  sheet_('backlog').getRange(2, SCHEMA.backlog.indexOf('status') + 1, 1000, 1).setDataValidation(
+  sheet_('backlog').getRange(2, colOf_('backlog', 'status'), 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['待決定', '採納', '不採納', '已完成'], true).build());
 
-  sheet_('claims').getRange(2, SCHEMA.claims.indexOf('status') + 1, 1000, 1).setDataValidation(
+  sheet_('claims').getRange(2, colOf_('claims', 'status'), 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['追蹤中', '已釋出', '已結束'], true).build());
-  sheet_('edits').getRange(2, SCHEMA.edits.indexOf('status') + 1, 1000, 1).setDataValidation(
+  sheet_('edits').getRange(2, colOf_('edits', 'status'), 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['投票中', '已採用', '未採用', '待確認'], true).build());
-  sheet_('profiles').getRange(2, SCHEMA.profiles.indexOf('status') + 1, 1000, 1).setDataValidation(
+  sheet_('profiles').getRange(2, colOf_('profiles', 'status'), 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['', '停權'], true).build());
-  sheet_('issues').getRange(2, SCHEMA.issues.indexOf('status') + 1, 1000, 1).setDataValidation(
+  sheet_('issues').getRange(2, colOf_('issues', 'status'), 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(ALL_STATUSES, true).build());
-  sheet_('points').getRange(2, SCHEMA.points.indexOf('revoked') + 1, 1000, 1).setDataValidation(
+  sheet_('points').getRange(2, colOf_('points', 'revoked'), 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['FALSE', 'TRUE'], true).build());
 
   // 雜湊鹽值

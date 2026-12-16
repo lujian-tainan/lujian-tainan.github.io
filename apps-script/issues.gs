@@ -358,16 +358,16 @@ function onSheetEdit(e) {
     var sh = e.range.getSheet();
     var name = sh.getName();
     if (name === 'exceptions') { processDecisions(); return syncPointsSafe_(); }
-    if (name === 'backlog' && e.range.getRow() >= 2 && e.range.getColumn() === SCHEMA.backlog.indexOf('status') + 1) {
+    if (name === 'backlog' && e.range.getRow() >= 2 && e.range.getColumn() === colOf_('backlog', 'status')) {
       if (String(e.value) === '已完成') onBacklogDone_(sh.getRange(e.range.getRow(), 1).getValue());
       return syncPointsSafe_();
     }
     if (name !== 'issues' || e.range.getRow() < 2) return;
-    var col = SCHEMA.issues.indexOf('status') + 1;
+    var col = colOf_('issues', 'status');
     if (e.range.getColumn() !== col) return;
-    var id = sh.getRange(e.range.getRow(), SCHEMA.issues.indexOf('id') + 1).getValue();
+    var id = sh.getRange(e.range.getRow(), colOf_('issues', 'id')).getValue();
     var status = String(e.value || '');
-    var title = sh.getRange(e.range.getRow(), SCHEMA.issues.indexOf('title') + 1).getValue();
+    var title = sh.getRange(e.range.getRow(), colOf_('issues', 'title')).getValue();
     var oldStatus = String(e.oldValue || '');
     var sp = { status_at: now_() };
     if (status === '可能修好了') sp.prev_status = oldStatus || '回報中';

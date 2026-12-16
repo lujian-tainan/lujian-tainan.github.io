@@ -696,7 +696,7 @@ function followIssue_(u, issueId, quiet) {
   if (max > 0 && mine.length >= max) {
     return quiet ? null : reply_(u.replyToken, '你已經追蹤 ' + mine.length + ' 個問題了（上限 ' + max + ' 個）。可以先傳「不追了 問題編號」放掉一個。');
   }
-  append_('claims', { id: newId_('C'), issue_id: issueId, user_hash: u.hash, claimed_at: now_(), last_update_at: now_(), status: '追蹤中' });
+  append_('claims', { id: newId_('C'), issue_id: issueId, user_hash: u.hash, claimed_at: now_(), status: '追蹤中' });
   rememberContact_(u.hash, u.id);
   clearApiCache_();
   if (quiet) return null;
