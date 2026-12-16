@@ -352,3 +352,15 @@ a.sib:hover { border-color: var(--brand); }
 @media (max-width: 360px) {
   .brand strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+
+/* 等後端回應：轉圈＋文字 */
+.loading { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+.loading::before {
+  content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--line); border-top-color: var(--brand); animation: spin .8s linear infinite;
+}
+.detail-loading { padding: 18px 0; }
+.detail-updating { position: sticky; top: 0; z-index: 1; padding: 6px 10px; margin: 0 40px 8px 0; border-radius: 8px; background: var(--soft); font-size: 13px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loading::before { animation-duration: 2.4s; } }
+.detail .loading-title { margin-right: 40px; }

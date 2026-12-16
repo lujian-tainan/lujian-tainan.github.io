@@ -356,7 +356,7 @@
 
   function runCmd(body) {
     openBot();
-    $('botBody').innerHTML = '<p class="hint">處理中…</p>';
+    $('botBody').innerHTML = '<div class="loading" role="status">處理中…</div>';
     $('botForm').hidden = true;
     getToken(body).then(function (tok) {
       return fetch(CFG.API_URL, {
@@ -564,11 +564,34 @@
       '<div class="hint">對這個問題有貢獻（回報、照片、補充、進度、被採用的修正）的人都會用暱稱列在這裡。不想被列出：在 LINE 傳「我的貢獻」→「不要列出我」。</div></details>';
   }
 
+  var detailSeq = 0;
+
+  // 等後端回應時先打開面板，顯示標題和「載入中」，不然點了看起來沒反應。
+  // keep：網站上操作完重新整理，內容留著，只在上方顯示「更新中」。
+  function showDetailLoading(base, keep) {
+    if (keep) {
+      if (!$('detail').querySelector('.detail-updating'))
+        $('detailBody').insertAdjacentHTML('afterbegin', '<div class="loading detail-updating" role="status">更新中…</div>');
+      return;
+    }
+    var wasHidden = $('detail').hidden;
+    $('detailBody').innerHTML = '<h2 class="loading-title">' + esc(base.title) + '</h2>' +
+      '<div class="where">' + esc([base.town, base.village].filter(Boolean).join(' ')) + '</div>' +
+      '<div class="loading detail-loading" role="status">正在載入照片、進度和留言…</div>';
+    $('detail').hidden = false;
+    $('detail').scrollTop = 0;
+    if (isMobile() && wasHidden) sheets.detail.set('half');
+  }
+
   function showDetail(id, keep) {
     var base = state.issues.filter(function (i) { return i.id === id; })[0];
     if (!base) { $('detail').hidden = true; return; }
-    var p = state.demo || !CFG.API_URL ? Promise.resolve(base) : api('issue', '&id=' + encodeURIComponent(id)).catch(function () { return base; });
+    var seq = ++detailSeq;
+    var remote = !state.demo && !!CFG.API_URL;
+    if (remote) showDetailLoading(base, keep);
+    var p = remote ? api('issue', '&id=' + encodeURIComponent(id)).catch(function () { return base; }) : Promise.resolve(base);
     p.then(function (i) {
+      if (seq !== detailSeq) return; // 等的時候又點了別的問題：這個結果不用了
       if (i.error) i = base;
       var tags = '<span class="badge lv" style="border-color:' + markColor(i) + '"><span class="lv-dot" style="background:' + markColor(i) + '"></span>' +
         esc(i.status === '已完成' ? '已完成' : levelText(i)) + '</span>' +
