@@ -226,7 +226,7 @@
         '<div class="row"><a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('還在 ' + i.id)) + '">👀 還在</a>' +
         '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('修好了 ' + i.id)) + '">✅ 修好了</a></div>' +
         (i.needs_photo ? '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('補照片 ' + i.id)) + '">📷 幫忙補照片</a>' : '') +
-        '<button type="button" class="secondary share" data-share="' + esc(i.id) + '">📤 分享給鄰居</button>' +
+        '<button type="button" class="secondary share" data-share="' + esc(i.id) + '">📤 分享這個問題</button>' +
         '<div class="hint">每個 LINE 帳號每個問題只算一次。</div></div>' +
         thanks +
         contested +

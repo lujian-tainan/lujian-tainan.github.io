@@ -70,7 +70,9 @@ function handleText_(u, text) {
       st.flags = (st.flags || []).concat(pre.flags);
     }
     if (st.step === 'fix') {
-      st.fixText = t.slice(0, 500);
+      // 可以連續修改好幾次：每次的更正都留著，並告訴模型上一版寫了什麼
+      st.fixText = ((st.fixText ? st.fixText + '\n' : '') + t).slice(-500);
+      st.prevTitle = (st.result && st.result.title) || '';
       return runStructure_(u, st);
     }
     st.text = ((st.text ? st.text + '\n' : '') + t).slice(0, 1000);
@@ -96,7 +98,10 @@ function startReport_(u, init) {
   if (init.photo) st.photos.push(init.photo);
   setState_(u, st);
   reply_(u.replyToken, quick_(
-    '請傳送問題的位置 📍\n\n不在現場也沒關係：打開位置後可以拖動地圖上的圖釘，到家再回報就好。\n⚠️ 開車、騎車或走路時，請先停下來，到安全的地方再操作手機。',
+    '請傳送問題的位置 📍\n\n' +
+    '・問題在一個地方（例如一個坑洞）：傳那個地方。\n' +
+    '・問題是一整段路（例如整段標線看不清楚）：先傳「起點」，下一步會請你再傳「終點」。從起點到終點的方向，就是你經過的方向，這樣才知道問題在路的哪一側。\n\n' +
+    '不在現場也沒關係：打開位置後可以拖動地圖上的圖釘，到家再回報就好。\n⚠️ 開車、騎車或走路時，請先停下來，到安全的地方再操作手機。',
     [{ location: true, label: '傳送位置' }, { label: '取消', data: 'a=cancel' }]));
 }
 
@@ -226,15 +231,17 @@ function askCurrent_(u, st, prefix) {
   var msg;
   switch (st.step) {
     case 'location':
-      msg = quick_(prefix + '請傳送問題的位置 📍（可以拖動圖釘，不一定要在現場）', [{ location: true, label: '傳送位置' }, { label: '取消', data: 'a=cancel' }]);
+      msg = quick_(prefix + '請傳送問題的位置 📍（可以拖動圖釘，不一定要在現場）\n如果問題是一整段路，這次先傳「起點」。', [{ location: true, label: '傳送位置' }, { label: '取消', data: 'a=cancel' }]);
       break;
     case 'shape':
-      msg = quick_(prefix + '這是一個點，還是一段路？', [
+      msg = quick_(prefix + '這是一個點，還是一段路？\n\n' +
+        '📍 一個點：剛剛傳的位置就是問題所在。\n' +
+        '↔️ 一段路：剛剛傳的位置當作「起點」，接著再傳一次「終點」。從起點往終點，就是你經過的方向（例如往北），可以看出問題在路的哪一側。', [
         { label: '📍 一個點', data: 'a=shape&v=point' },
         { label: '↔️ 一段路', data: 'a=shape&v=segment' }]);
       break;
     case 'end':
-      msg = quick_(prefix + '請沿著你經過的方向，再傳一次位置當作「終點」。如果問題只在某一側，這樣也能知道是哪一側。',
+      msg = quick_(prefix + '請傳「終點」📍：沿著你經過的方向，把圖釘拖到這段問題結束的地方。\n剛剛傳的是起點，從起點往終點就是你經過的方向；如果問題只在路的某一側，這樣也能知道是哪一側。',
         [{ location: true, label: '傳送終點' }, { label: '改成一個點', data: 'a=shape&v=point' }]);
       break;
     case 'topic':
@@ -344,7 +351,7 @@ function finishMerge_(u, st, choice) {
   clearState_(u);
   var s = st.saved;
   if (s && prop_('MAP_URL')) {
-    out = quick_(out, [{ uri: shareUrl_(issueShareText_(s.title, s.total, s.id)), label: '📤 分享給鄰居' }]);
+    out = quick_(out, [{ uri: shareUrl_(issueShareText_(s.title, s.total, s.id)), label: '📤 分享這個問題' }]);
   }
   reply_(u.replyToken, out);
 }
@@ -464,7 +471,7 @@ function issueMenu_(u, issueId) {
   }
   if (prop_('MAP_URL')) {
     items.push({ uri: issueUrl_(issueId), label: '🔎 看問題頁' });
-    items.push({ uri: shareUrl_(issueShareText_(iss.title, Number(iss.report_count) + Number(iss.vote_count), issueId)), label: '📤 分享給鄰居' });
+    items.push({ uri: shareUrl_(issueShareText_(iss.title, Number(iss.report_count) + Number(iss.vote_count), issueId)), label: '📤 分享這個問題' });
   }
   var head = '「' + iss.title + '」\n狀態：' + iss.status + (open ? '\n\n你想做什麼？點下面的按鈕：\n・我也遇過：你也碰到這個問題\n・還在：最近路過，問題還在\n・修好了：最近路過，已經修好\n・補照片：幫忙補一張現場照片' : '');
   reply_(u.replyToken, items.length ? quick_(head, items) : head);
