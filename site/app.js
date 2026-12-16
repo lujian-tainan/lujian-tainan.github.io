@@ -581,7 +581,10 @@
         ? '<div class="agency"><span class="k">主管機關（可能）</span><b>' + esc(i.agency) + '</b></div>'
         : '<div class="hint">目前只在臺南標註主管機關。</div>';
       if (i.village_chief || i.councilors) {
+        // 名單是 115 年選出的新任里長、議員，12/25 就職；就職前加註，之後自動消失
+        var notYet = new Date() < new Date(2026, 11, 25);
         resp += '<details class="reps"><summary>也可以請他們協助反映（里長、議員）</summary>' +
+          (notYet ? '<div class="reps-note">⚠️ 這是 2026 年 11 月選出的新任里長、議員，<b>12 月 25 日才就職</b>。在那之前，請找現任的里長、議員反映。</div>' : '') +
           (i.village_chief ? '<div><span class="k">' + esc(i.village || '') + '里長：</span>' + esc(i.village_chief) + '</div>' : '') +
           (i.councilors ? '<div><span class="k">' + esc(i.council_district || '選區') + '議員：</span>' + esc(i.councilors) + '</div>' : '') +
           '<div class="hint">依地點列出，不代表問題是他們造成的；議員依姓名順序並列。資料來源：中選會選舉資料庫。</div></details>';
