@@ -29,8 +29,10 @@ var SCHEMA = {
   edits: ['id', 'issue_id', 'user_hash', 'created_at', 'reason', 'old_title', 'new_title', 'old_loc', 'new_loc',
     'status', 'agree', 'disagree', 'decided_at', 'note'],
   points: ['id', 'created_at', 'user_hash', 'kind', 'ref', 'pts', 'revoked', 'note'],
-  // nickname：寫補充、進度、修正時公開顯示的名字（全站不重複）；show_public：是否列在「一起出力的人」；status 填「停權」就不能再寫公開文字
-  profiles: ['user_hash', 'nickname', 'show_public', 'updated_at', 'status', 'note'],
+  // nickname：公開顯示的名字（全站不重複，一開始是隨機取的）；nick_custom：自己改過；nick_noticed：提醒過可以改
+  // hide_public：TRUE 就不列在「一起出力的人」（預設列出）；status 填「停權」就不能再寫公開文字
+  // show_public 是舊版欄位（以前要本人同意才列出），已經不用
+  profiles: ['user_hash', 'nickname', 'show_public', 'updated_at', 'status', 'note', 'hide_public', 'nick_custom', 'nick_noticed'],
   contacts: ['user_hash', 'line_user_id', 'updated_at'],
   contested: ['id', 'issue_ids', 'lat', 'lng', 'confirmed', 'created_at', 'note'],
   posts: ['id', 'kind', 'text', 'scheduled_at', 'status', 'threads_id', 'note', 'created_at'],

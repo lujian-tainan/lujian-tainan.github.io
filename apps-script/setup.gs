@@ -33,6 +33,12 @@ function setup() {
   if (lv && POINTS_LEVELS_OLD.indexOf(String(lv.value)) >= 0) update_('config', 'key', 'points_levels', { value: POINTS_LEVELS_DEFAULT });
   _cfg = null;
 
+  // 舊版的暱稱都是本人自己取的：標成「改過」，不用再提醒
+  invalidate_('profiles');
+  rows_('profiles').forEach(function (p) {
+    if (p.nickname && String(p.nick_custom) === '') update_('profiles', 'user_hash', p.user_hash, { nick_custom: true, nick_noticed: true, hide_public: false });
+  });
+
   // 子議題
   if (!rows_('topics').length) {
     TOPIC_DEFAULTS.forEach(function (t, i) {

@@ -149,6 +149,16 @@ button, input { font: inherit; }
 .photo-box[hidden] { display: none; }
 .photo-box img { max-width: 100%; max-height: 100%; border-radius: 8px; cursor: default; }
 .photo-box button { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); font-size: 18px; cursor: pointer; }
+.timeline .by b { color: var(--ink); font-weight: 700; }
+.timeline .by .lv { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; margin-left: 4px; }
+.timeline .who { color: var(--muted); }
+.timeline li.older { display: none; }
+.timeline.expanded li.older, .timeline.filtered li.older { display: list-item; }
+.timeline li[hidden] { display: none !important; }
+.tl-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.tl-filter button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.tl-filter button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.tl-more { font: inherit; font-size: 13px; font-weight: 600; color: var(--brand); background: none; border: 0; padding: 2px 0 8px 14px; cursor: pointer; }
 .timeline .tl-kind { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; margin-right: 2px; }
 .nophoto { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px; font-size: 14px; }
 .actions { display: grid; gap: 8px; margin: 14px 0; }
@@ -168,7 +178,18 @@ button, input { font: inherit; }
 .reps > div { margin: 2px 0; }
 .track { font-size: 14px; display: grid; gap: 6px; }
 .thanks { font-size: 14px; margin: 10px 0; padding: 8px 10px; border-radius: 10px; background: var(--soft); }
-.thanks .title { color: var(--muted); font-size: 12px; }
+.thanks > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; }
+.thanks > summary::-webkit-details-marker, .ctb-g > summary::-webkit-details-marker { display: none; }
+.thanks > summary::after { content: '▾'; margin-left: auto; color: var(--muted); transition: transform .15s; }
+.thanks[open] > summary::after { transform: rotate(180deg); }
+.ctb-groups { margin-top: 8px; display: grid; gap: 4px; }
+.ctb-g { border-top: 1px solid var(--line); padding: 6px 0 2px; }
+.ctb-g > summary { cursor: pointer; list-style: none; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.ctb-g > summary::before { content: '▸'; color: var(--muted); transition: transform .15s; }
+.ctb-g[open] > summary::before { transform: rotate(90deg); }
+.ctb-g .lv { font-weight: 700; }
+.ctb-g .names { padding: 4px 0 4px 16px; line-height: 1.7; }
+.muted { color: var(--muted); font-size: 12px; font-weight: 400; }
 .timeline li.tl-user::before { background: #c77a12; }
 .timeline li.tl-edit::before { background: #6d5bd0; }
 .timeline li.tl-community::before { background: var(--ok); }

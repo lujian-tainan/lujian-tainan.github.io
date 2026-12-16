@@ -187,6 +187,7 @@ function syncPointsLocked_() {
     var a = levelOf_((before[h] || 0) + delta[h]), b = levelOf_(before[h] || 0);
     if (a.level > b.level) { ups++; notifyLevelUp_(h, a); }
   });
+  try { ensureProfilesForContributors_(); } catch (e) { log_('補暱稱失敗 ' + e); }
   if (want.length || revoked) clearApiCache_();
   return { added: want.length, revoked: revoked, levelUps: ups };
 }
@@ -217,7 +218,7 @@ function myPoints_(u) {
   try { syncPoints_(); } catch (e) { log_('syncPoints_ 失敗 ' + e); }
   var total = pointRows_(u.hash).reduce(function (s, p) { return s + Number(p.pts || 0); }, 0);
   var lv = levelOf_(total);
-  var prof = profileOf_(u.hash);
+  var prof = ensureProfile_(u.hash); // community.gs
   var nick = nicknameOf_(u.hash);
   var lines = ['🏅 Lv.' + lv.level + '「' + lv.title + '」', '貢獻值：' + total];
   lines.push(lv.next ? '再 ' + (lv.next.min - total) + ' 點升到 Lv.' + lv.next.level + '「' + lv.next.title + '」' : '已經是最高等級了，謝謝你 🙏');
@@ -225,12 +226,12 @@ function myPoints_(u) {
   var recent = recentPointsText_(u.hash, 5);
   lines.push('', recent || '還沒有貢獻紀錄。回報的問題公開後就會開始累積。');
   lines.push('', '怎麼累積：問題公開後 +10、回報別人回報過的問題 +3、照片可以公開 +5、修好後的照片 +5、更新進度 +5（每題每週一次）、修正被採用 +5、寫補充 +2、回報修好並結案 +5、建議被採納 +10。');
-  lines.push('', nick ? '你的暱稱：「' + nick + '」（傳「我的暱稱」可以改）' : '你還沒有暱稱。寫補充、進度或修正時會請你取一個。');
-  var listed = prof && truthy_(prof.show_public) && nick;
-  lines.push(listed ? '參與過的問題頁會在「一起出力的人」列出「' + nick + '・' + lv.title + '」。' : '分數和等級只有你自己看得到。');
-  var q = listed
-    ? [{ label: '不要列出我', data: 'a=pts&v=hide' }, { label: '🏷️ 換暱稱', say: '我的暱稱' }]
-    : [{ label: '在問題頁列出我', data: 'a=pts&v=show' }, { label: '🏷️ 我的暱稱', say: '我的暱稱' }];
+  lines.push('', '你的暱稱：「' + nick + '」' + (truthy_(prof.nick_custom) ? '' : '（系統隨機取的）') + '，傳「我的暱稱」可以改。');
+  var listed = !truthy_(prof.hide_public);
+  lines.push(listed ? '你參與過的問題頁，「一起出力的人」會把你列在「' + lv.title + '」那一組。' : '你選了不列在「一起出力的人」。');
+  lines.push('貢獻值只有你自己看得到；別人只看得到暱稱和等級。');
+  var q = [listed ? { label: '不要列出我', data: 'a=pts&v=hide' } : { label: '在問題頁列出我', data: 'a=pts&v=show' },
+    { label: '🏷️ 換暱稱', say: '我的暱稱' }];
   reply_(u.replyToken, quick_(lines.join('\n'), q));
 }
 
@@ -241,21 +242,33 @@ function pointsAction_(u, p) {
 
 /* ---------- 地圖與週報 ---------- */
 
-/** 問題頁的「一起出力的人」：只列同意公開的人，{ 問題編號: [{ name, title }] }。 */
+/**
+ * 問題頁「一起出力的人」：對這個問題有算分貢獻的人，預設都列出（用暱稱），自己選了不列出的除外。
+ * 網站依等級分組顯示，所以這裡帶上 level 和 title。
+ */
 function contributorsByIssue_() {
   var profs = {};
-  rows_('profiles').forEach(function (p) { if (truthy_(p.show_public) && p.nickname) profs[p.user_hash] = String(p.nickname); });
-  if (!Object.keys(profs).length) return {};
+  rows_('profiles').forEach(function (p) {
+    if (p.nickname && !truthy_(p.hide_public) && String(p.status) !== '停權') profs[p.user_hash] = String(p.nickname);
+  });
   var totals = totalsByUser_();
   var out = {}, seen = {};
   pointRows_().forEach(function (p) {
-    if (!profs[p.user_hash]) return;
+    if (!profs[p.user_hash]) return; // 還沒有個人資料的，下次整理分數時會補上
     var m = String(p.ref).match(/^(?:new|join|photo|fixed|trk|note|edit|fphoto):(I[0-9a-z]+)/i);
     if (!m || seen[m[1] + p.user_hash]) return;
     seen[m[1] + p.user_hash] = 1;
-    (out[m[1]] = out[m[1]] || []).push({ name: profs[p.user_hash], title: levelOf_(totals[p.user_hash] || 0).title });
+    var lv = levelOf_(totals[p.user_hash] || 0);
+    (out[m[1]] = out[m[1]] || []).push({ name: profs[p.user_hash], level: lv.level, title: lv.title });
   });
   return out;
+}
+
+/** 有貢獻的人都要有暱稱，「一起出力的人」才列得出來。 */
+function ensureProfilesForContributors_() {
+  var have = {};
+  rows_('profiles').forEach(function (p) { if (p.nickname) have[p.user_hash] = 1; });
+  uniq_(pointRows_().map(function (p) { return p.user_hash; })).forEach(function (h) { if (h && !have[h]) ensureProfile_(h); });
 }
 
 /** 每週信的貢獻段落：只有整體數字。 */

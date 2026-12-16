@@ -277,7 +277,7 @@ function askCurrent_(u, st, prefix) {
         { label: '✅ 完成', data: 'a=done' }, { cameraRoll: true, label: '選照片' }, { camera: true, label: '拍照' }]);
       break;
     case 'confirm':
-      msg = confirmMessage_(st);
+      msg = confirmMessage_(st, u);
       break;
     case 'merge':
       msg = mergeMessage_(st);
@@ -304,10 +304,10 @@ function runStructure_(u, st) {
   st.flags = (st.flags || []).concat(res.flags);
   st.step = 'confirm';
   setState_(u, st);
-  reply_(u.replyToken, confirmMessage_(st));
+  reply_(u.replyToken, confirmMessage_(st, u));
 }
 
-function confirmMessage_(st) {
+function confirmMessage_(st, u) {
   var r = st.result || {};
   var place = [st.geo && st.geo.town, st.geo && st.geo.village].filter(String).join(' ');
   var lines = ['我整理成這樣，對嗎？', '', '「' + (r.title || '（待整理）') + '」'];
@@ -316,7 +316,7 @@ function confirmMessage_(st) {
   var tags = [st.condition, st.severity, st.position].filter(Boolean);
   if (tags.length) lines.push('🏷️ ' + tags.join('・'));
   if (!st.photos || !st.photos.length) lines.push('📷 沒有照片（會標成「待補照片」，之後路過的人可以幫忙補）');
-  return quick_(lines.join('\n'), [
+  return quick_(lines.join('\n') + (u ? nickNoticeLine_(u) : ''), [
     { label: '👍 對', data: 'a=confirm&v=yes' }, { label: '✏️ 修改', data: 'a=confirm&v=fix' }, { label: '取消', data: 'a=cancel' }]);
 }
 
@@ -370,7 +370,7 @@ function startFillPhoto_(u, issueId, kind) {
   setState_(u, { step: 'fillphoto', issueId: issueId, kind: kind || '' });
   reply_(u.replyToken, quick_((kind === 'fixed'
     ? '請傳一張「' + iss.title + '」修好後的照片 📷\n拍得到原本問題的位置就好。這張照片是結案的依據。\n⚠️ 請在安全的地方拍。'
-    : '幫「' + iss.title + '」補一張照片 📷'), [
+    : '幫「' + iss.title + '」補一張照片 📷') + nickNoticeLine_(u), [
     { cameraRoll: true, label: '選照片' }, { camera: true, label: '拍照' }, { label: '取消', data: 'a=cancel' }]));
 }
 

@@ -312,6 +312,95 @@
 
   /* ---------- 問題頁 ---------- */
 
+  /* ---------- 時間軸與一起出力的人 ---------- */
+
+  var TL_KIND = {
+    status: { label: '狀態變化', icon: '🔄' },
+    user: { label: '民眾留言', icon: '💬' },
+    edit: { label: '修正', icon: '✏️' },
+    admin: { label: '路見臺南', icon: '📌' }
+  };
+  var TL_SHOW = 4; // 項目多時，先顯示最新的幾則
+
+  function byChip(by) {
+    if (!by) return '';
+    return '<span class="by"><b>' + esc(by.name) + '</b><span class="lv" title="' + esc(by.title) + '">Lv.' + esc(by.level) + ' ' + esc(by.title) + '</span></span>';
+  }
+
+  // 時間軸：新的在上面；超過 TL_SHOW 則收起較早的；項目多時可以只看某一類
+  function renderTimeline(items) {
+    if (!items.length) return '';
+    var list = items.map(function (t) {
+      var k = t.kind || 'admin';
+      var group = k === 'community' ? 'status' : k;
+      var text = t.text, sub = t.sub, by = t.by;
+      if (k === 'user' && !sub) { // 舊資料：文字開頭是「暱稱 補充：」
+        var m = String(text).match(/^(.{1,20}?) (補充|進度)：([\s\S]*)$/);
+        if (m) { sub = m[2]; text = m[3]; if (!by) by = { name: m[1], level: '', title: '' }; }
+      }
+      var who = k === 'community' ? '<span class="who">🔄 自動更新</span>'
+        : k === 'admin' ? '<span class="who">📌 路見臺南</span>'
+        : (k === 'edit' ? '<span class="who">✏️ 修正</span>' : '') + (by && by.level !== '' ? byChip(by) : by ? '<span class="by"><b>' + esc(by.name) + '</b></span>' : '<span class="who">民眾</span>');
+      return { group: group, html: '<div class="d">' + esc(t.date) + ' ' + who + (sub ? '<span class="tl-kind">' + esc(sub) + '</span>' : '') + '</div>' + esc(text), k: k };
+    }).reverse();
+    var counts = {};
+    list.forEach(function (x) { counts[x.group] = (counts[x.group] || 0) + 1; });
+    var chips = '';
+    if (list.length > TL_SHOW && Object.keys(counts).length > 1) {
+      chips = '<div class="tl-filter" role="group" aria-label="只看某一類">' +
+        '<button type="button" class="on" data-tlf="">全部 ' + list.length + '</button>' +
+        Object.keys(TL_KIND).filter(function (g) { return counts[g]; }).map(function (g) {
+          return '<button type="button" data-tlf="' + g + '">' + TL_KIND[g].icon + ' ' + TL_KIND[g].label + ' ' + counts[g] + '</button>';
+        }).join('') + '</div>';
+    }
+    var lis = list.map(function (x, n) {
+      return '<li class="tl-' + x.k + (n >= TL_SHOW ? ' older' : '') + '" data-g="' + x.group + '">' + x.html + '</li>';
+    }).join('');
+    var more = list.length > TL_SHOW ? '<button type="button" class="tl-more" data-tlmore>顯示較早的 ' + (list.length - TL_SHOW) + ' 則 ▾</button>' : '';
+    return '<h3>更新紀錄 <span class="muted">（新的在上面）</span></h3>' + chips + '<ol class="timeline">' + lis + '</ol>' + more;
+  }
+
+  function timelineClick(e) {
+    var f = e.target.closest('[data-tlf]');
+    var box = e.target.closest('.detail-body, #detailBody') || $('detailBody');
+    var ol = box.querySelector('.timeline');
+    if (!ol) return false;
+    if (f) {
+      var g = f.getAttribute('data-tlf');
+      box.querySelectorAll('[data-tlf]').forEach(function (b) { b.classList.toggle('on', b === f); });
+      ol.classList.toggle('filtered', !!g);
+      ol.querySelectorAll('li').forEach(function (li) { li.hidden = !!g && li.getAttribute('data-g') !== g; });
+      var mb = box.querySelector('.tl-more');
+      if (mb) mb.hidden = !!g || ol.classList.contains('expanded');
+      return true;
+    }
+    if (e.target.closest('[data-tlmore]')) {
+      ol.classList.add('expanded');
+      e.target.closest('[data-tlmore]').hidden = true;
+      return true;
+    }
+    return false;
+  }
+
+  // 一起出力的人：預設收起；展開後依等級分組，每組可以再收合
+  function renderContributors(list) {
+    if (!list.length) return '';
+    var groups = {};
+    list.forEach(function (c) {
+      var key = c.level || 0;
+      (groups[key] = groups[key] || { title: c.title, names: [] }).names.push(c.name);
+    });
+    var keys = Object.keys(groups).map(Number).sort(function (a, b) { return b - a; });
+    var body = keys.map(function (lv, n) {
+      var g = groups[lv];
+      return '<details class="ctb-g"' + (n === 0 ? ' open' : '') + '><summary><span class="lv">' + (lv ? 'Lv.' + lv + ' ' : '') + esc(g.title) + '</span> <span class="muted">' + g.names.length + ' 位</span></summary>' +
+        '<div class="names">' + g.names.map(esc).join('、') + '</div></details>';
+    }).join('');
+    return '<details class="thanks"><summary>🙌 <b>一起出力的人</b> <span class="muted">' + list.length + ' 位・依等級分組</span></summary>' +
+      '<div class="ctb-groups">' + body + '</div>' +
+      '<div class="hint">對這個問題有貢獻（回報、照片、補充、進度、被採用的修正）的人都會用暱稱列在這裡。不想被列出：在 LINE 傳「我的貢獻」→「不要列出我」。</div></details>';
+  }
+
   function showDetail(id) {
     var base = state.issues.filter(function (i) { return i.id === id; })[0];
     if (!base) { $('detail').hidden = true; return; }
@@ -376,17 +465,8 @@
             (i.fixed_photos.length > 1 ? photoGrid(i.fixed_photos.slice(1), '修好後的照片') : '')
           : photoGrid(i.fixed_photos, '修好後的照片'))
         : '';
-      var tlLabel = { user: '民眾', edit: '修正', community: '大家', admin: '' };
-      var tl = (i.timeline || []).map(function (t) {
-        var k = t.kind || (t.by_tracker ? 'user' : 'admin');
-        // 民眾寫的「暱稱 補充：內容」把暱稱和種類標出來
-        var m = k === 'user' && String(t.text).match(/^(.{1,12}?) (補充|進度)：([\s\S]*)$/);
-        var body = m ? '<b>' + esc(m[1]) + '</b> <span class="tl-kind">' + esc(m[2]) + '</span> ' + esc(m[3]) : esc(t.text);
-        return '<li class="tl-' + k + '"><div class="d">' + esc(t.date) + (tlLabel[k] ? '・' + tlLabel[k] : '') + '</div>' + body + '</li>';
-      }).join('');
-      var ctb = (i.contributors || []).map(function (c) { return esc(c.name) + '<span class="title">・' + esc(c.title) + '</span>'; });
-      var thanks = ctb.length ? '<div class="thanks">🙌 <b>一起出力的人：</b>' + ctb.join('、') +
-        '<div class="hint">只列出同意公開暱稱的人。在 LINE 傳「我的貢獻」可以看自己的稱號。</div></div>' : '';
+      var tl = renderTimeline(i.timeline || []);
+      var thanks = renderContributors(i.contributors || []);
       var contested = '';
       if (i.contested_with && i.contested_with.length) {
         contested = '<div class="contested"><b>這個地點有不同的困擾</b><br>' +
@@ -414,7 +494,7 @@
         '<h3>狀態：' + esc(i.status) + (i.referred && i.status === '回報中' ? '（已有人通報 1999）' : '') + '</h3>' +
         help +
         edits +
-        (tl ? '<ol class="timeline">' + tl + '</ol>' : '') +
+        tl +
         fixedPhotos +
         '<h3>負責單位</h3><div class="resp">' + resp + '</div>' +
         '<p class="hint">問題編號 ' + esc(i.id) + '。自己打了 1999？在 LINE 傳「案號 ' + esc(i.id) + ' 你的案號」，問題頁會標示「已通報 1999」，讓大家知道已經有人反映過（案號不公開；目前還無法自動查 1999 的處理進度）。</p>' +
@@ -559,6 +639,7 @@
   $('detailBody').addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-share]');
     if (b) shareIssue(b.getAttribute('data-share'));
+    if (e.target.closest && timelineClick(e)) return;
     var ph = e.target.closest && e.target.closest('[data-photo]');
     if (ph) openPhoto(ph.getAttribute('data-photo'), ph.querySelector('img').alt);
   });

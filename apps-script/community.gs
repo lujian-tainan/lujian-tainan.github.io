@@ -18,18 +18,33 @@
 // 名稱不能讓人以為是官方、民代或平台本身
 var NAME_BLOCK = /官方|市府|市政府|政府|議員|里長|區長|局長|市長|路見|管理員|客服|admin/i;
 
-// 暱稱骰子：「地方或時間」＋「路上的東西或人」，例如「府城的路燈」「早起的斑馬線」
-var NICK_A = ['府城', '安平', '赤崁', '運河邊', '鹽水', '巷口', '轉角', '早起', '夜歸', '慢慢走', '騎鐵馬',
-  '散步', '熱心', '路過', '鳳凰花下', '榕樹下', '騎樓下', '斑馬線旁', '公車站', '紅磚道', '老街', '菜市場'];
-var NICK_B = ['路燈', '斑馬線', '紅綠燈', '人孔蓋', '小黃線', '騎樓貓', '觀察員', '守望者', '通勤族', '散步者',
-  '鐵馬客', '巡路人', '指路人', '白鷺鷥', '黑面琵鷺', '石獅子', '風向雞', '路標', '導盲磚', '機車格'];
+// 暱稱產生器：每個人一開始就有一個隨機暱稱，所以組合要夠多、又要跟臺南和路有關。
+// 三種句型：「地方的東西」（安平的路燈）、「時間或樣子的東西」（下雨天的斑馬線）、「地方＋角色」（運河散步者）。
+// 地方 62 × 東西 63 ＋ 時間 36 × 東西 63 ＋ 地方 62 × 角色 24，約 7,700 種；真的撞名就換一個或加數字。
+var NICK_PLACE = ['府城', '安平', '赤崁', '運河邊', '鹽水', '七股', '關廟', '玉井', '新化', '善化', '麻豆', '佳里',
+  '永康', '仁德', '歸仁', '安南', '北門', '學甲', '後壁', '白河', '東山', '柳營', '新營', '官田', '大內', '左鎮',
+  '南化', '楠西', '龍崎', '將軍', '下營', '六甲', '西港', '新市', '安定', '山上', '孔廟旁', '神農街', '海安路',
+  '林百貨前', '大東門', '小西門', '水仙宮', '億載金城', '四草', '鹿耳門', '台江', '虎頭埤', '烏山頭', '月津港',
+  '巷口', '轉角', '老街', '菜市場', '公園邊', '學校旁', '廟口', '騎樓下', '紅磚道', '榕樹下', '鳳凰樹下', '火車站前'];
+var NICK_TIME = ['早起', '清晨', '夜歸', '深夜', '黃昏', '午後', '週末', '下雨天', '晴天', '颱風天', '放學後', '上班前',
+  '慢慢走', '騎鐵馬', '散步中', '推娃娃車', '趕公車', '等紅燈', '路過', '熱心', '好奇', '安靜', '認真', '溫柔',
+  '有耐心', '眼尖', '細心', '樂觀', '愛走路', '愛騎車', '迷路', '不趕時間', '穿拖鞋', '戴斗笠', '帶便當', '喝紅茶'];
+var NICK_THING = ['路燈', '斑馬線', '紅綠燈', '人孔蓋', '小黃線', '反光鏡', '站牌', '機車格', '待轉格', '減速丘',
+  '導盲磚', '路標', '號誌桿', '電線桿', '郵筒', '行道樹', '人行道', '騎樓', '巷子', '石獅子', '風向雞', '紅磚',
+  '街貓', '麻雀', '白鷺鷥', '黑面琵鷺', '夜鷺', '燕子', '松鼠', '鳳凰木', '芒果樹', '榕樹', '蓮花', '虱目魚',
+  '牛肉湯', '碗粿', '豆花', '肉燥飯', '鱔魚麵', '蝦捲', '棺材板', '米糕', '擔仔麵', '鍋燒意麵', '冬瓜茶', '杏仁茶',
+  '鹹粥', '肉圓', '布丁', '芒果冰', '鐵馬', '三輪車', '小黃', '公車', '機車', '腳踏車', '雨傘', '斗笠', '燈籠',
+  '鳥居', '城門', '老井', '紅瓦'];
+var NICK_ROLE = ['散步者', '觀察員', '巡路人', '指路人', '通勤族', '鐵馬客', '守望者', '記錄員', '路人甲', '小幫手',
+  '探路者', '看門人', '早起鳥', '夜貓子', '慢遊人', '老鄰居', '新住民', '騎士', '行者', '旅人', '過客', '巷仔內',
+  '說書人', '拾光者'];
 
 var NICK_WHERE =
   '📍 暱稱會出現在：\n' +
-  '・你寫的補充、進度、修正提案旁邊（問題頁上任何人都看得到）\n' +
-  '・你另外同意的話，參與過的問題頁「一起出力的人」也會列出\n\n' +
-  '不會公開你的 LINE 名稱或帳號。暱稱 2–12 個字，不能和別人重複，之後傳「我的暱稱」可以改。\n' +
-  '⚠️ 別人可能從你寫過的問題猜到你常經過的地方，建議取一個和本名無關的暱稱。';
+  '・你寫的補充、進度、修正提案旁邊\n' +
+  '・你參與過的問題頁「一起出力的人」（不想被列出：傳「我的貢獻」→「不要列出我」）\n\n' +
+  '不會公開你的 LINE 名稱或帳號。暱稱 2–12 個字，不能和別人重複，隨時傳「我的暱稱」可以改。\n' +
+  '⚠️ 別人可能從你參與過的問題猜到你常經過的地方，建議用和本名無關的暱稱。';
 
 function profileOf_(hash) { return find_('profiles', 'user_hash', hash); }
 
@@ -38,9 +53,20 @@ function suspended_(hash) {
   return !!p && String(p.status) === '停權';
 }
 
-function nicknameOf_(hash) {
+/** 確保這個人有個人資料和暱稱；第一次出現時給一個隨機、不重複的暱稱。 */
+function ensureProfile_(hash) {
+  if (!hash) return null;
   var p = profileOf_(hash);
-  return p && p.nickname && String(p.status) !== '停權' ? String(p.nickname) : '';
+  if (p && p.nickname) return p;
+  var name = randomNick_(hash);
+  if (p) update_('profiles', 'user_hash', hash, { nickname: name, updated_at: now_() });
+  else append_('profiles', { user_hash: hash, nickname: name, hide_public: false, nick_custom: false, nick_noticed: false, updated_at: now_(), status: '', note: '' });
+  return profileOf_(hash);
+}
+
+function nicknameOf_(hash) {
+  var p = ensureProfile_(hash);
+  return p && String(p.status) !== '停權' ? String(p.nickname) : '';
 }
 
 function nickTaken_(name, selfHash) {
@@ -60,35 +86,72 @@ function checkDisplayName_(name, selfHash) {
   return { ok: true, name: n };
 }
 
+function pick_(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+function nickCombo_() {
+  var r = Math.random();
+  if (r < 0.45) return pick_(NICK_PLACE) + '的' + pick_(NICK_THING);
+  if (r < 0.8) return pick_(NICK_TIME) + '的' + pick_(NICK_THING);
+  return pick_(NICK_PLACE) + pick_(NICK_ROLE);
+}
+
 /** 隨機產生幾個還沒人用、也通過檢查的暱稱。 */
 function nickSuggestions_(n, selfHash) {
   var out = [];
-  for (var tries = 0; tries < 60 && out.length < n; tries++) {
-    var a = NICK_A[Math.floor(Math.random() * NICK_A.length)];
-    var b = NICK_B[Math.floor(Math.random() * NICK_B.length)];
-    var name = (Math.random() < 0.6 ? a + '的' + b : a + b);
+  for (var tries = 0; tries < 80 && out.length < n; tries++) {
+    var name = nickCombo_();
     if (name.length > 12 || out.indexOf(name) >= 0) continue;
     if (checkDisplayName_(name, selfHash).ok) out.push(name);
   }
   return out;
 }
 
+/** 給新使用者的初始暱稱。幾乎不會撞名；真的一直撞就加上數字。 */
+function randomNick_(selfHash) {
+  var s = nickSuggestions_(1, selfHash)[0];
+  if (s) return s;
+  for (var i = 0; i < 50; i++) {
+    var name = nickCombo_().slice(0, 9) + (10 + Math.floor(Math.random() * 990));
+    if (!nickTaken_(name, selfHash)) return name;
+  }
+  return '路人' + String(selfHash).slice(0, 6);
+}
+
+/** 還沒改過暱稱、也還沒被提醒過的人。第一次貢獻前提醒一次就好。 */
+function needsNickNotice_(hash) {
+  var p = ensureProfile_(hash);
+  return !!p && !truthy_(p.nick_custom) && !truthy_(p.nick_noticed);
+}
+
+function markNickNoticed_(hash) { update_('profiles', 'user_hash', hash, { nick_noticed: true }); }
+
+/** 附在第一次貢獻前的訊息後面：告訴他現在的暱稱、可以改、可以不被列出。 */
+function nickNoticeLine_(u) {
+  if (!needsNickNotice_(u.hash)) return '';
+  markNickNoticed_(u.hash);
+  return '\n\n🏷️ 你在問題頁會顯示成「' + nicknameOf_(u.hash) + '」（系統隨機取的）。想換：送出後傳「我的暱稱」；不想被列在「一起出力的人」：傳「我的貢獻」。';
+}
+
 /**
- * 請對方取暱稱。pending 是取好暱稱後要接著做的事（例如剛剛想寫的補充），取好就自動送出，不用再打一次。
+ * 問對方要不要換暱稱。pending 是確認後要接著做的事（例如剛剛想寫的補充），確認後自動送出，不用再打一次。
  */
 function askNickname_(u, pending, intro) {
+  var cur = nicknameOf_(u.hash);
   var sugg = nickSuggestions_(3, u.hash);
   setState_(u, { step: 'nick', pending: pending || null });
-  var items = sugg.map(function (s) { return { label: s, data: 'a=nick&v=' + encodeURIComponent(s), text: s }; });
+  var items = [];
+  if (cur && pending) items.push({ label: '👍 就用「' + cur.slice(0, 12) + '」', data: 'a=nick&v=__keep' });
+  sugg.forEach(function (s) { items.push({ label: s, data: 'a=nick&v=' + encodeURIComponent(s), text: s }); });
   items.push({ label: '🎲 再骰一次', data: 'a=nick&v=__dice' });
   items.push({ label: '取消', data: 'a=cancel' });
   reply_(u.replyToken, quick_((intro ? intro + '\n\n' : '') + NICK_WHERE +
-    '\n\n直接打字輸入你想要的暱稱，或從下面隨機產生的挑一個 🎲', items));
+    '\n\n直接打字輸入你想要的暱稱，或從下面挑一個 🎲', items));
 }
 
 function nickAction_(u, p) {
   var st = getState_(u) || {};
   if (p.v === '__dice') return askNickname_(u, st.pending, '再骰一次 🎲');
+  if (p.v === '__keep') { markNickNoticed_(u.hash); clearState_(u); return runPendingNick_(u, st.pending, '好，就用「' + nicknameOf_(u.hash) + '」🙌'); }
   return setNickname_(u, p.v);
 }
 
@@ -98,31 +161,30 @@ function setNickname_(u, text) {
   var c = checkDisplayName_(text, u.hash);
   if (!c.ok) return askNickname_(u, st.pending, c.why + '，換一個試試。');
   clearState_(u);
-  var prof = profileOf_(u.hash);
-  if (prof) update_('profiles', 'user_hash', u.hash, { nickname: c.name, updated_at: now_() });
-  else append_('profiles', { user_hash: u.hash, nickname: c.name, show_public: false, updated_at: now_(), status: '', note: '' });
+  ensureProfile_(u.hash);
+  update_('profiles', 'user_hash', u.hash, { nickname: c.name, nick_custom: true, nick_noticed: true, updated_at: now_() });
   rememberContact_(u.hash, u.id);
   clearApiCache_();
-  var done = '好了！你的暱稱是「' + c.name + '」🙌';
-  var pd = st.pending;
+  runPendingNick_(u, st.pending, '好了！你的暱稱是「' + c.name + '」🙌');
+}
+
+function runPendingNick_(u, pd, done) {
   if (pd && pd.kind === 'text') return userText_(u, pd.id, pd.body, pd.k, done + '\n\n');
   if (pd && pd.kind === 'edit') return editCommand_(u, pd.id, pd.body, done + '\n\n');
-  if (pd && pd.kind === 'show') return setShowPublic_(u, true, done + '\n');
-  reply_(u.replyToken, done + '\n想改的話，再傳「我的暱稱」。');
+  reply_(u.replyToken, done + '\n問題頁上你寫的內容和「一起出力的人」都會用這個暱稱。想改的話，再傳「我的暱稱」。');
 }
 
 function myNickname_(u) {
-  var nick = nicknameOf_(u.hash);
-  if (!nick) return askNickname_(u, null, '你還沒有暱稱。');
-  askNickname_(u, null, '你現在的暱稱是「' + nick + '」。想換的話：');
+  var p = ensureProfile_(u.hash);
+  askNickname_(u, null, '你現在的暱稱是「' + p.nickname + '」' + (truthy_(p.nick_custom) ? '' : '（系統隨機取的）') + '。想換的話：');
 }
 
 function setShowPublic_(u, on, prefix) {
-  if (on && !nicknameOf_(u.hash)) return askNickname_(u, { kind: 'show' }, '要在問題頁顯示，需要先有暱稱。');
-  if (profileOf_(u.hash)) update_('profiles', 'user_hash', u.hash, { show_public: on, updated_at: now_() });
+  ensureProfile_(u.hash);
+  update_('profiles', 'user_hash', u.hash, { hide_public: !on, updated_at: now_() });
   clearApiCache_();
   reply_(u.replyToken, (prefix || '') + (on
-    ? '你參與過的問題頁，會在「一起出力的人」顯示「' + nicknameOf_(u.hash) + '」和你的稱號 🙌\n想取消的話，傳「我的貢獻」→「不要列出我」。'
+    ? '你參與過的問題頁，會在「一起出力的人」列出「' + nicknameOf_(u.hash) + '」🙌\n想取消的話，傳「我的貢獻」→「不要列出我」。'
     : '好的，「一起出力的人」不會再列出你。你寫的補充和進度旁邊還是會顯示暱稱。'));
 }
 
@@ -174,8 +236,9 @@ function userText_(u, issueId, body, kind, prefix) {
       '補充會公開在問題頁，旁邊顯示你的暱稱。不要寫別人的名字或電話。');
   }
   if (suspended_(u.hash)) return reply_(u.replyToken, prefix + '你的帳號目前不能寫公開內容。有疑問可以傳「意見回饋」告訴我們。');
+  if (needsNickNotice_(u.hash)) return askNickname_(u, { kind: 'text', k: kind, id: issueId, body: body.slice(0, 300) },
+    '你寫的' + kind + '會掛上暱稱公開。你現在的暱稱是系統隨機取的「' + nicknameOf_(u.hash) + '」，要用這個還是換一個？選好就會幫你送出剛剛寫的內容。');
   var nick = nicknameOf_(u.hash);
-  if (!nick) return askNickname_(u, { kind: 'text', k: kind, id: issueId, body: body.slice(0, 300) }, '寫' + kind + '前，先取一個暱稱 🙂 取好就會幫你送出剛剛寫的內容。');
 
   var cache = CacheService.getScriptCache();
   var k = 'txt:' + u.hash + ':' + issueId;
@@ -335,8 +398,9 @@ function editCommand_(u, issueId, body, prefix) {
       '其他人同意後就會改，問題頁會留下修改紀錄。');
   }
   if (suspended_(u.hash)) return reply_(u.replyToken, prefix + '你的帳號目前不能提出修正。有疑問可以傳「意見回饋」告訴我們。');
+  if (needsNickNotice_(u.hash)) return askNickname_(u, { kind: 'edit', id: issueId, body: body.slice(0, 300) },
+    '修正提案會掛上暱稱公開。你現在的暱稱是系統隨機取的「' + nicknameOf_(u.hash) + '」，要用這個還是換一個？選好就會幫你送出剛剛的修正。');
   var nick = nicknameOf_(u.hash);
-  if (!nick) return askNickname_(u, { kind: 'edit', id: issueId, body: body.slice(0, 300) }, '提出修正前，先取一個暱稱 🙂 取好就會幫你送出剛剛的修正。');
   var mine = rows_('edits').filter(function (e) { return e.issue_id === issueId && e.user_hash === u.hash && String(e.status) === '投票中'; })[0];
   if (mine) return reply_(u.replyToken, prefix + '你對這個問題已經有一個修正在等大家同意（' + mine.id + '）。等它有結果再提新的 🙏');
 
@@ -378,8 +442,10 @@ function editCommand_(u, issueId, body, prefix) {
 function applyEdit_(e, by) {
   update_('issues', 'id', e.issue_id, { title: e.new_title, location_desc: e.new_loc, updated_at: now_() });
   update_('edits', 'id', e.id, { status: '已採用', decided_at: now_() });
-  var txt = '標題修正：「' + e.old_title + '」→「' + e.new_title + '」' +
-    (String(e.new_loc) !== String(e.old_loc) ? '；位置說明 →「' + (e.new_loc || '（刪除）') + '」' : '') + '（' + by + '）';
+  var parts = [];
+  if (String(e.new_title) !== String(e.old_title)) parts.push('標題「' + e.old_title + '」→「' + e.new_title + '」');
+  if (String(e.new_loc) !== String(e.old_loc)) parts.push('位置說明「' + (e.old_loc || '（沒有）') + '」→「' + (e.new_loc || '（刪除）') + '」');
+  var txt = '修正' + parts.join('；') + '（' + by + '）';
   addTimeline_(e.issue_id, txt, 'edit:' + e.user_hash);
   clearApiCache_();
 }

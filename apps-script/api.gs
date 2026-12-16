@@ -73,11 +73,30 @@ function publicIssue_(id) {
   var r = find_('issues', 'id', id);
   if (!r || !truthy_(r.public)) return { error: 'not found' };
   var out = publicIssueObj_(r, topicNames_(), confirmedCards_(), followCountByIssue_(), contributorsByIssue_(), openEditCounts_());
-  // kind：民眾寫的（補充、進度）、修正紀錄、狀態自動改變、管理者
+  // kind：user 民眾寫的（sub 是補充或進度）、edit 修正被採用、community 狀態自動改變、admin 管理者
+  // by：寫的人「現在」的暱稱和等級（改暱稱後會跟著變）；選了不列出的人一樣會顯示，因為內容是他公開寫的
+  var nicks = {};
+  rows_('profiles').forEach(function (p) { nicks[p.user_hash] = p; });
+  var totals = totalsByUser_(); // points.gs
+  var byOf = function (hash) {
+    var p = nicks[hash];
+    if (!p || !p.nickname) return null;
+    var lv = levelOf_(totals[hash] || 0);
+    return { name: String(p.nickname), level: lv.level, title: lv.title };
+  };
   out.timeline = rows_('timeline').filter(function (t) { return t.issue_id === id; }).map(function (t) {
-    var src = String(t.source);
+    var src = String(t.source), text = String(t.text);
     var kind = /^(user|tracker)/.test(src) ? 'user' : src.indexOf('edit') === 0 ? 'edit' : src === 'community' ? 'community' : 'admin';
-    return { date: fmtDate_(t.date), text: String(t.text), kind: kind };
+    var e = { date: fmtDate_(t.date), text: text, kind: kind };
+    var m = src.match(/^(?:user|tracker|edit):([^:]+)/);
+    var by = m && byOf(m[1]);
+    if (by) {
+      e.by = by;
+      // 文字開頭的「暱稱 補充：」拿掉，網站另外顯示暱稱和等級
+      var tm = text.match(/^.{1,20}? (補充|進度)：([\s\S]*)$/);
+      if (kind === 'user' && tm) { e.sub = tm[1]; e.text = tm[2]; }
+    }
+    return e;
   });
   out.edits = openEditsOf_(id); // community.gs
   if (out.contested_id) {
