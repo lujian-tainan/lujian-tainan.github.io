@@ -28,7 +28,7 @@ function photoUrls_(ids) {
   });
 }
 
-function publicIssueObj_(r, topicNames, confirmedCards, follows, contributors) {
+function publicIssueObj_(r, topicNames, confirmedCards, follows, contributors, editCounts) {
   return {
     id: r.id, status: String(r.status), topic: r.topic, topic_name: topicNames[r.topic] || r.topic,
     condition: r.condition, severity: r.severity, position: r.position,
@@ -44,6 +44,7 @@ function publicIssueObj_(r, topicNames, confirmedCards, follows, contributors) {
     created_at: fmtDate_(r.created_at), last_seen_at: fmtDate_(r.last_seen_at),
     referred: !!r.case_no,
     following: (follows && follows[r.id]) || 0,
+    needs: helpNeedsOf_(r, editCounts), // nearby.gs：需要大家幫忙的地方
     contributors: (contributors && contributors[r.id]) || [],
     contested_id: confirmedCards[r.contested_id] ? r.contested_id : ''
   };
@@ -62,16 +63,16 @@ function confirmedCards_() {
 }
 
 function publicIssues_() {
-  var names = topicNames_(), cards = confirmedCards_(), trk = followCountByIssue_(), ctb = contributorsByIssue_();
+  var names = topicNames_(), cards = confirmedCards_(), trk = followCountByIssue_(), ctb = contributorsByIssue_(), eds = openEditCounts_();
   var list = rows_('issues').filter(function (r) { return truthy_(r.public) && r.status !== '不公開'; })
-    .map(function (r) { return publicIssueObj_(r, names, cards, trk, ctb); });
+    .map(function (r) { return publicIssueObj_(r, names, cards, trk, ctb, eds); });
   return { updated: new Date().toISOString(), issues: list };
 }
 
 function publicIssue_(id) {
   var r = find_('issues', 'id', id);
   if (!r || !truthy_(r.public)) return { error: 'not found' };
-  var out = publicIssueObj_(r, topicNames_(), confirmedCards_(), followCountByIssue_(), contributorsByIssue_());
+  var out = publicIssueObj_(r, topicNames_(), confirmedCards_(), followCountByIssue_(), contributorsByIssue_(), openEditCounts_());
   // kind：民眾寫的（補充、進度）、修正紀錄、狀態自動改變、管理者
   out.timeline = rows_('timeline').filter(function (t) { return t.issue_id === id; }).map(function (t) {
     var src = String(t.source);

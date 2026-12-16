@@ -38,8 +38,8 @@ function handleText_(u, text) {
   if (/^(📷\s*)?回報(問題)?$/.test(t)) return startReport_(u, {});
   if (/^(🗺️?\s*)?看地圖$/.test(t)) return reply_(u.replyToken, '地圖在這裡 👉 ' + (prop_('MAP_URL') || '（尚未設定）'));
   if (/^(❓\s*)?怎麼用$/.test(t)) return reply_(u.replyToken, helpMessage_());
-  if (/^(🙋\s*)?我想當觀察員$/.test(t)) return observerStart_(u);
-  if (/^我這區(的問題)?$/.test(t)) return observerList_(u);
+  // 舊選單的「我想當觀察員」「我這區的問題」也導到這裡
+  if (/^(🙋\s*)?(附近需要幫忙|附近需要幫忙的問題|幫忙看看附近|我想當觀察員|我這區(的問題)?)$/.test(t)) return nearbyStart_(u);
   if (/^(🔎\s*)?(我想當)?追蹤志工$/.test(t)) return followHelp_(u);
   if (/^(🔎\s*)?我的追蹤$/.test(t)) return myFollows_(u);
   if (/^(🏅\s*)?我的(貢獻|等級|稱號)$/.test(t)) return myPoints_(u);
@@ -66,7 +66,7 @@ function handleText_(u, text) {
   if ((m = t.match(/^(?:1999\s*)?案號\s*#?\s*(I[0-9a-z]+)\s+([0-9A-Za-z_\-]{4,30})$/i))) return recordCaseNo_(u, normId_(m[1]), m[2]);
   if ((m = t.match(/^(?:1999\s*)?案號/))) return reply_(u.replyToken, '請照這個格式傳：\n案號 問題編號 你的1999案號\n\n例如：\n案號 I261203abc 1234567\n\n問題編號在問題頁最下面，I 開頭。');
 
-  if (st && st.step === 'obs_town') return observerSetTown_(u, t, null);
+  if (st && (st.step === 'nearby' || st.step === 'obs_town')) return nearbyList_(u, null, t);
   if (st && (st.step === 'nick' || st.step === 'pts_name' || st.step === 'trk_name')) return setNickname_(u, t);
   if (st && st.step === 'feedback') return finishFeedback_(u, st, t);
 
@@ -127,7 +127,7 @@ function rateLimit_(u, consume) {
 
 function handleLocation_(u, m) {
   var st = getState_(u);
-  if (st && st.step === 'obs_town') return observerSetTown_(u, '', { lat: m.latitude, lng: m.longitude });
+  if (st && (st.step === 'nearby' || st.step === 'obs_town')) return nearbyList_(u, { lat: m.latitude, lng: m.longitude });
   if (!st || (st.step !== 'location' && st.step !== 'end')) {
     st = { step: 'location', photos: (st && st.photos) || [], flags: [], text: st && st.text };
   }
@@ -184,7 +184,7 @@ function handlePostback_(u, data) {
 
   if (p.a === 'cancel') { clearState_(u); return reply_(u.replyToken, '已取消。想回報時輸入「回報問題」就可以重新開始。'); }
   if (p.a === 'vote') return voteFromLine_(u, p.id, p.k || 'vote');
-  if (p.a === 'obs') return observerAction_(u, p);
+  if (p.a === 'near' || p.a === 'obs') return nearbyStart_(u);
   if (p.a === 'pts') return pointsAction_(u, p);
   if (p.a === 'nick') return nickAction_(u, p);
   if (p.a === 'fb') return feedbackPick_(u, p.c);
@@ -397,7 +397,7 @@ function finishFillPhoto_(u, st, fileId) {
 
 function welcomeText_() {
   return '歡迎加入路見臺南 👋\n\n這裡可以回報臺南的交通問題：坑洞、號誌、人行道、危險路口……\n\n' +
-    '📷 按選單的「回報問題」開始，點幾個按鈕就完成，照片選填\n🗺️「看地圖」可以看你家附近有哪些問題\n🙋「我想當觀察員」一起照顧你那一區\n📤 覺得好用？傳「分享」就能一鍵推薦給親友\n\n' +
+    '📷 按選單的「回報問題」開始，點幾個按鈕就完成，照片選填\n🗺️「看地圖」可以看你家附近有哪些問題\n🙋「附近需要幫忙」看看你家附近哪些問題需要有人去看一下\n📤 覺得好用？傳「分享」就能一鍵推薦給親友\n\n' +
     '⚠️ 開車、騎車或走路時，請先停下來，到安全的地方再操作手機。';
 }
 
@@ -415,7 +415,8 @@ function helpText_() {
     'I261203abc\n' +
     '我會回你幾個按鈕讓你選。\n\n' +
     '【幫忙把問題顧好】\n' +
-    '每個人都可以，不用申請。在問題頁按按鈕最快，或傳：\n' +
+    '每個人都可以，不用申請。按選單「附近需要幫忙」，傳個位置就會列出附近需要有人去看一下的問題。\n' +
+    '在問題頁按按鈕最快，或傳：\n' +
     '・追蹤 編號：狀態改變時通知你\n' +
     '・進度 編號：已通報 1999、處理中、修好了\n' +
     '・補充 編號 內容：補一句說明\n' +

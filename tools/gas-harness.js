@@ -368,22 +368,32 @@ vm.runInContext(`update_('exceptions','id','${exRow.id}',{decision:'公開'})`, 
 ctx.processDecisions();
 check(String(sheetRows('issues').find((r) => r.id === exRow.ref_id).public) === 'true', '改成公開');
 
-console.log('\n== 補照片、觀察員 ==');
+console.log('\n== 補照片、附近需要幫忙 ==');
 say(B, '補照片 ' + firstId);
 img(B);
 check(lastReplyText().includes('謝謝你的照片'), '補照片');
 const O = 'U_O';
+const iss0 = sheetRows('issues').find((r) => r.id === firstId);
+vm.runInContext(`update_('issues','id','${firstId}',{last_seen_at:new Date(Date.now()-40*86400000)})`, ctx);
+say(O, '附近需要幫忙');
+check(lastReplyText().includes('傳一個位置') && lastReplyText().includes('不會存起來'), '附近需要幫忙：請他傳位置，說明位置不會存');
+loc(O, Number(iss0.lat) + 0.002, Number(iss0.lng));
+check(lastReplyText().includes('需要幫忙') && lastReplyText().includes('天以上沒人確認') && lastReplyText().includes('或「修好了 ') && /\d+ 公尺/.test(lastReplyText()), '傳位置 → 列出附近需要幫忙的問題和距離：\n' + lastReplyText().split('\n').map((l) => '        ' + l).join('\n'));
+check(lastQuick()[0] === '第 1 件' && lastQuick().includes('換個地方'), '每件有按鈕可以看所有能做的事');
 say(O, '我想當觀察員');
+check(lastReplyText().includes('傳一個位置'), '舊選單的「我想當觀察員」也導到新功能');
 say(O, '東區');
-check(lastReplyText().includes('東區的觀察員'), '登記東區觀察員');
-pb(O, 'a=obs&v=consent_yes');
-say(O, '我這區的問題');
-check(lastReplyText().includes('需要幫忙的問題') || lastReplyText().includes('沒有需要幫忙'), '我這區的問題：\n' + lastReplyText().split('\n').map((l) => '        ' + l).join('\n'));
+check(lastReplyText().includes('東區有') || lastReplyText().includes('東區目前沒有'), '也可以輸入區名');
+say(O, '附近需要幫忙');
+loc(O, 23.30, 120.50);
+check(lastReplyText().includes('目前沒有需要幫忙的問題'), '附近沒有 → 說沒有');
+vm.runInContext(`update_('issues','id','${firstId}',{last_seen_at:now_()})`, ctx);
 
 console.log('\n== 公開 API ==');
 vm.runInContext('_rowsCache = {}', ctx); cache.forEach((v, k) => { if (k.startsWith('api:')) cache.delete(k); });
 const api = JSON.parse(ctx.doGet({ parameter: { action: 'issues' } }).getContent());
 check(api.issues.length >= 3, '公開問題 ' + api.issues.length + ' 件');
+check(api.issues.every((i) => Array.isArray(i.needs)) && api.issues.some((i) => i.needs.includes('photo')), '每個問題附上「需要幫忙的地方」');
 check(!JSON.stringify(api).includes('user_hash') && !JSON.stringify(api).includes('raw_text'), '沒有輸出回報者或原文');
 check(!api.issues.some((i) => i.id === sheetRows('issues').find((r) => r.contested_id).id), '未確認的取捨型議題不公開');
 const one = JSON.parse(ctx.doGet({ parameter: { action: 'issue', id: firstId } }).getContent());

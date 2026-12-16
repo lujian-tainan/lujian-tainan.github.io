@@ -157,6 +157,10 @@ button, input { font: inherit; }
 .timeline li.tl-user::before { background: #c77a12; }
 .timeline li.tl-edit::before { background: #6d5bd0; }
 .timeline li.tl-community::before { background: var(--ok); }
+.badge.need { color: var(--warn); border-color: var(--warn-line); }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.link-btn { background: none; border: 0; padding: 2px 0 0; color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.link-btn:hover { text-decoration: underline; }
 .badge.maybe { color: var(--ok); border-color: var(--ok-line); border-style: dashed; }
 .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 4px; }
 .help-grid a { text-align: center; text-decoration: none; padding: 9px 6px; border-radius: 10px; font-weight: 600; font-size: 14px; border: 1px solid var(--line); color: var(--ink); }

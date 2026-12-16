@@ -23,7 +23,6 @@ var SCHEMA = {
   votes: ['issue_id', 'user_hash', 'kind', 'created_at'],
   timeline: ['issue_id', 'date', 'text', 'source'],
   exceptions: ['id', 'created_at', 'type', 'ref_id', 'detail', 'decision', 'note', 'resolved_at'],
-  observers: ['user_hash', 'city', 'town', 'registered_at', 'nickname', 'consent_credit', 'active'],
   // 追蹤這個問題（任何人都可以，不公開名字，只在狀態改變時通知）
   claims: ['id', 'issue_id', 'user_hash', 'claimed_at', 'last_update_at', 'status', 'reminded', 'ended_at', 'end_reason'],
   // 修正提案：任何人提出，其他人同意或等級夠高的人提出才生效

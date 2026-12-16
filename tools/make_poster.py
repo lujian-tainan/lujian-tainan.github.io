@@ -109,13 +109,13 @@ def draw_poster(W, H, qr_img, map_url, layout):
     d.text((80 * u, y + sh / 2), SAFETY, font=font(BOLD, 29 * u), fill=(146, 64, 14), anchor="lm")
     y += sh + 30 * u
 
-    # 觀察員招募（只有 A4 放得下）
+    # 邀請一起幫忙（只有 A4 放得下）
     if a4:
         rh = 165 * u
         d.rounded_rectangle([40 * u, y, W - 40 * u, y + rh], radius=24 * u, fill=BRAND_SOFT)
-        d.text((80 * u, y + 45 * u), "也想幫你住的這一區？", font=font(BOLD, 34 * u), fill=BRAND, anchor="lm")
-        d.text((80 * u, y + 92 * u), "加好友後按「我想當觀察員」，路過時幫忙補照片、確認修好了沒。", font=font(REG, 26 * u), fill=INK, anchor="lm")
-        d.text((80 * u, y + 132 * u), "不用固定時間，也不用公開身分。", font=font(REG, 26 * u), fill=INK, anchor="lm")
+        d.text((80 * u, y + 45 * u), "也想幫你家附近的路？", font=font(BOLD, 34 * u), fill=BRAND, anchor="lm")
+        d.text((80 * u, y + 92 * u), "加好友後按「附近需要幫忙」，傳個位置就知道哪裡需要人看一下。", font=font(REG, 26 * u), fill=INK, anchor="lm")
+        d.text((80 * u, y + 132 * u), "路過時補張照片、說一聲修好了沒，不用申請、不用公開身分。", font=font(REG, 26 * u), fill=INK, anchor="lm")
         y += rh + 30 * u
 
     footer_top = H - 130 * u

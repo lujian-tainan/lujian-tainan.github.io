@@ -11,7 +11,21 @@
   ];
   var DONE_COLOR = '#9aa5a0';
   var SEV_W = { '輕微': 1, '要小心閃避': 2, '很危險': 3 };
-  var state = { issues: [], meta: null, topic: '', q: '', near: null, showDone: false, demo: false, levels: {}, sel: '' };
+  var state = { issues: [], meta: null, topic: '', q: '', near: null, showDone: false, needHelp: false, demo: false, levels: {}, sel: '' };
+
+  // 需要大家幫忙的地方（後端 nearby.gs 算好放在 needs；範例資料沒有時在這裡算）
+  var NEED_LABEL = { fixedphoto: '缺修好後的照片', edit: '修正等確認', photo: '待補照片', stale: '很久沒人確認' };
+  function needsOf(i) {
+    if (i.needs) return i.needs;
+    if (['回報中', '已轉介', '處理中', '可能修好了'].indexOf(i.status) < 0) return [];
+    var out = [];
+    if (i.status === '可能修好了' && !(i.fixed_photos || []).length) out.push('fixedphoto');
+    if ((i.edits || []).length) out.push('edit');
+    if (i.needs_photo) out.push('photo');
+    var seen = Date.parse(String(i.last_seen_at || i.created_at).replace(/\//g, '-'));
+    if (i.status !== '可能修好了' && seen && Date.now() - seen > 30 * 86400000) out.push('stale');
+    return out;
+  }
   var layers = {};
   var $ = function (id) { return document.getElementById(id); };
 
@@ -184,6 +198,7 @@
     var q = state.q.trim().replace(/^(臺南市|台南市)/, '');
     return state.issues.filter(function (i) {
       if (!state.showDone && i.status === '已完成') return false;
+      if (state.needHelp && !needsOf(i).length) return false;
       if (state.topic && i.topic !== state.topic) return false;
       var anyLv = Object.keys(state.levels).some(function (k) { return state.levels[k]; });
       if (anyLv && i.status !== '已完成' && !state.levels[level(i).n]) return false;
@@ -197,7 +212,7 @@
   }
 
   function activeFilters() {
-    return (state.topic ? 1 : 0) + (state.showDone ? 1 : 0) + (state.q || state.near ? 1 : 0) +
+    return (state.topic ? 1 : 0) + (state.showDone ? 1 : 0) + (state.needHelp ? 1 : 0) + (state.q || state.near ? 1 : 0) +
       Object.keys(state.levels).filter(function (k) { return state.levels[k]; }).length;
   }
 
@@ -213,7 +228,13 @@
     if (state.near) sum = '你家附近 1.5 公里內有 <b>' + list.length + '</b> 個問題，共 <b>' + total + '</b> 人遇過';
     else if (state.q) sum = '「' + esc(state.q) + '」有 <b>' + list.length + '</b> 個問題，共 <b>' + total + '</b> 人遇過';
     else sum = '共 <b>' + list.length + '</b> 個問題，嚴重的排前面';
+    if (state.needHelp) sum += '・只看需要幫忙的';
+    else {
+      var helpN = list.filter(function (i) { return needsOf(i).length; }).length;
+      if (helpN) sum += '<br><button type="button" class="link-btn" id="helpLink">🙋 其中 ' + helpN + ' 個需要有人去看一下 →</button>';
+    }
     $('summary').innerHTML = sum;
+    if ($('helpLink')) $('helpLink').onclick = function () { state.needHelp = true; $('needHelp').checked = true; render(); };
 
     var ol = $('list');
     if (!list.length) {
@@ -225,7 +246,7 @@
       if (i.status === '已完成') badges += '<span class="badge done">已完成</span>';
       else if (i.status === '可能修好了') badges += '<span class="badge maybe">可能修好了</span>';
       else if (i.referred || i.status === '已轉介' || i.status === '處理中') badges += '<span class="badge ref">' + esc(i.status === '回報中' ? '已通報 1999' : i.status) + '</span>';
-      if (i.needs_photo) badges += '<span class="badge photo">待補照片</span>';
+      needsOf(i).forEach(function (k) { badges += '<span class="badge need">🙋 ' + NEED_LABEL[k] + '</span>'; });
       var lv = level(i);
       return '<li class="item" tabindex="0" data-id="' + esc(i.id) + '">' +
         '<div class="t"><span class="lv-dot" style="background:' + markColor(i) + '" title="' + esc(i.status === '已完成' ? '已完成' : lv.name) + '"></span>' + esc(i.title) + '</div>' +
@@ -478,6 +499,7 @@
   });
   $('q').addEventListener('input', function (e) { state.q = e.target.value; state.near = null; render(); });
   $('showDone').addEventListener('change', function (e) { state.showDone = e.target.checked; render(); });
+  $('needHelp').addEventListener('change', function (e) { state.needHelp = e.target.checked; render(); });
   $('list').addEventListener('click', function () { if (isMobile()) sheets.panel.set('peek'); });
   $('list').addEventListener('click', function (e) {
     var li = e.target.closest('.item');
