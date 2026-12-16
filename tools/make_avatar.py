@@ -1,6 +1,6 @@
 """產生 LINE 官方帳號、Threads、Instagram 用的大頭照（1080x1080 正方形，平台會裁成圓形）。
 用法：python tools/make_avatar.py
-輸出：line-richmenu/avatar-a.png 到 avatar-h.png（八款），avatar-preview.png（縮小成圓形的對照圖）
+輸出：line-richmenu/avatar-a.png 到 avatar-h.png（A 到 N 共十四款），avatar-preview.png、avatar-preview-2.png（縮小成圓形的對照圖）
 重要內容都放在中間 70% 的圓裡，裁成圓形也不會被切到。
 """
 from pathlib import Path
@@ -164,6 +164,77 @@ def avatar_sign():
     return img
 
 
+def eye(d, cx, cy, w, iris_color=ACCENT, white=WHITE, hole=None):
+    """杏仁形眼睛，瞳孔是圖釘。w = 眼睛寬度。"""
+    import math
+    h = w * .58
+    pts = [(cx - w / 2 + w * k / 60, cy - h * .55 * math.sin(math.pi * k / 60)) for k in range(61)]
+    pts += [(cx - w / 2 + w * k / 60, cy + h * .55 * math.sin(math.pi * k / 60)) for k in range(60, -1, -1)]
+    d.polygon(pts, fill=white)
+    r = h * .4
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=iris_color)
+    pin(d, cx, cy - r * .62, r * .36, WHITE if hole is None else hole, hole=iris_color)
+
+
+def text_row(d, y, text, size, fill=WHITE, font=FONT):
+    d.text((S / 2, y), text, font=ImageFont.truetype(font, size), fill=fill, anchor="mm")
+
+
+def avatar_pin_name():
+    """I：上面圖釘，下面「路見臺南」。"""
+    img = Image.new("RGB", (S, S), BRAND)
+    d = ImageDraw.Draw(img)
+    pin(d, S / 2, S * .17, 120, ACCENT)
+    text_row(d, S * .7, "路見臺南", 170)
+    return img
+
+
+def avatar_eye_name():
+    """J：上面眼睛（瞳孔是圖釘），下面「路見臺南」。"""
+    img = Image.new("RGB", (S, S), BRAND)
+    d = ImageDraw.Draw(img)
+    eye(d, S / 2, S * .38, S * .5)
+    text_row(d, S * .7, "路見臺南", 170)
+    return img
+
+
+def avatar_pin_short():
+    """K：上面圖釘，下面大字「路見」（字比 I 大一倍，縮小更清楚）。"""
+    img = Image.new("RGB", (S, S), BRAND)
+    d = ImageDraw.Draw(img)
+    pin(d, S / 2, S * .14, 105, ACCENT)
+    text_row(d, S * .67, "路見", 260)
+    return img
+
+
+def avatar_two_lines():
+    """L：兩行大字「路見／臺南」，「臺南」用橘色。"""
+    img = Image.new("RGB", (S, S), BRAND)
+    d = ImageDraw.Draw(img)
+    text_row(d, S * .35, "路見", 290)
+    text_row(d, S * .66, "臺南", 290, fill=(255, 190, 120))
+    return img
+
+
+def avatar_two_lines_pin():
+    """M：兩行「路見／臺南」，「見」的右上角掛一個小圖釘。"""
+    img = Image.new("RGB", (S, S), BRAND)
+    d = ImageDraw.Draw(img)
+    text_row(d, S * .36, "路見", 280)
+    text_row(d, S * .66, "臺南", 280)
+    pin(d, S * .8, S * .12, 40, ACCENT)
+    return img
+
+
+def avatar_two_lines_light():
+    """N：淺色底兩行字，綠色「路見」、橘色「臺南」。"""
+    img = Image.new("RGB", (S, S), CREAM)
+    d = ImageDraw.Draw(img)
+    text_row(d, S * .35, "路見", 290, fill=BRAND)
+    text_row(d, S * .66, "臺南", 290, fill=ACCENT)
+    return img
+
+
 DESIGNS = [
     ("A", "文字「路見」", avatar_text),
     ("B", "圖釘「南」", avatar_pin),
@@ -173,7 +244,14 @@ DESIGNS = [
     ("F", "淺色底", avatar_light),
     ("G", "「路」字徽章", avatar_badge),
     ("H", "路牌", avatar_sign),
+    ("I", "圖釘＋路見臺南", avatar_pin_name),
+    ("J", "眼睛＋路見臺南", avatar_eye_name),
+    ("K", "圖釘＋路見", avatar_pin_short),
+    ("L", "兩行字", avatar_two_lines),
+    ("M", "兩行字＋圖釘", avatar_two_lines_pin),
+    ("N", "兩行字淺色", avatar_two_lines_light),
 ]
+SECOND = ["B", "C", "I", "J", "K", "L", "M", "N"]  # 第二張對照圖：新款＋前一輪的 B、C
 
 
 def preview(items):
@@ -206,5 +284,6 @@ if __name__ == "__main__":
         im = fn()
         im.save(OUT / ("avatar-" + code.lower() + ".png"), optimize=True)
         items.append((code, name, im))
-    preview(items).save(OUT / "avatar-preview.png")
+    preview(items[:8]).save(OUT / "avatar-preview.png")
+    preview([it for it in items if it[0] in SECOND]).save(OUT / "avatar-preview-2.png")
     print("avatar-a 到 avatar-" + DESIGNS[-1][0].lower() + ".png、avatar-preview.png")
