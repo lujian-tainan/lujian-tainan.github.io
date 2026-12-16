@@ -69,7 +69,14 @@
     }
     return Promise.all([api('issues'), api('meta')]).then(function (res) {
       state.issues = res[0].issues || []; state.meta = res[1];
-    });
+    }).then(function () { $('reportBtn').href = addFriendUrl() || CFG.THREADS_URL || '#'; });
+  }
+
+  // 加好友網址：config.js 有填就用；沒填就用後端給的 Bot basic ID 組出來（和 LINE 機器人用的一樣）
+  function addFriendUrl() {
+    if (CFG.LINE_ADD_FRIEND_URL) return CFG.LINE_ADD_FRIEND_URL;
+    var id = state.meta && state.meta.line_basic_id;
+    return id ? 'https://line.me/R/ti/p/' + encodeURIComponent(id) : '';
   }
 
   /* ---------- 地圖 ---------- */
@@ -394,8 +401,9 @@
 
   function openBot() {
     $('botBox').hidden = false;
-    $('botFoot').innerHTML = CFG.LINE_ADD_FRIEND_URL
-      ? '想在狀態改變時收到通知？<a target="_blank" rel="noopener" href="' + esc(CFG.LINE_ADD_FRIEND_URL) + '">加 LINE 好友</a>' : '';
+    var add = addFriendUrl();
+    $('botFoot').innerHTML = add
+      ? '想在狀態改變時收到通知？<a target="_blank" rel="noopener" href="' + esc(add) + '">加 LINE 好友</a>' : '';
   }
   function closeBot() { $('botBox').hidden = true; }
 
@@ -413,7 +421,7 @@
 
   function lineMsgUrl(text) {
     var id = state.meta && state.meta.line_basic_id;
-    if (!id) return CFG.LINE_ADD_FRIEND_URL || '#';
+    if (!id) return addFriendUrl() || '#';
     return 'https://line.me/R/oaMessage/' + encodeURIComponent(id) + '/?' + encodeURIComponent(text);
   }
 
@@ -438,7 +446,7 @@
   function pageUrl(hash) { return location.href.split('#')[0] + (hash || ''); }
 
   function shareApp() {
-    var add = CFG.LINE_ADD_FRIEND_URL;
+    var add = addFriendUrl();
     shareText('推薦你「路見臺南」：臺南的坑洞、號誌、人行道問題，在 LINE 點幾下就能回報，地圖上看得到誰負責、修了沒。' +
       (add ? '\n加 LINE 好友：' + add : '') + '\n看地圖：', pageUrl());
   }
@@ -821,7 +829,7 @@
   $('summary').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-clear-near]')) clearNear(); });
   window.addEventListener('hashchange', route);
 
-  $('reportBtn').href = CFG.LINE_ADD_FRIEND_URL || CFG.THREADS_URL || '#';
+  $('reportBtn').href = addFriendUrl() || CFG.THREADS_URL || '#';
   $('shareBtn').addEventListener('click', shareApp);
   $('detailBody').addEventListener('click', function (e) {
     var cp = e.target.closest && e.target.closest('[data-copy]');
