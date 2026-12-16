@@ -158,6 +158,16 @@ function append_(name, obj) {
   invalidate_(name);
 }
 
+/** 更新 rows_() 取回的某一列（沒有唯一 key 的分頁用，例如 votes）。 */
+function updateRow_(name, row, patch) {
+  var cols = SCHEMA[name], sh = sheet_(name);
+  Object.keys(patch).forEach(function (k) {
+    var c = cols.indexOf(k);
+    if (c >= 0) sh.getRange(row._row, c + 1).setValue(toCell_(patch[k]));
+    row[k] = patch[k];
+  });
+}
+
 /** 依 key 欄找到第一列，更新 patch 中的欄位。找不到回傳 false。 */
 function update_(name, keyCol, keyVal, patch) {
   var cols = SCHEMA[name];

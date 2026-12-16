@@ -51,6 +51,8 @@ function handleText_(u, text) {
   if ((m = t.match(/^(?:🔀\s*)?(?:另一種困擾|我遇到的是另一種困擾|不同的困擾)\s*#?\s*(I[0-9a-z]+)\s*$/i))) return siblingStart_(u, normId_(m[1]));
   if ((m = t.match(/^(?:不相關|拆開)\s*#?\s*(I[0-9a-z]+)\s*([\s\S]*)$/i))) return unlinkCommand_(u, normId_(m[1]), m[2]);
   if ((m = t.match(/^摺疊\s*#?\s*(T\d{6}[0-9a-z]+)\s*$/i))) return foldCommand_(u, 'T' + m[1].slice(1).toLowerCase());
+  if ((m = t.match(/^確定摺疊\s*#?\s*(T\d{6}[0-9a-z]+)\s*$/i))) return foldConfirm_(u, 'T' + m[1].slice(1).toLowerCase());
+  if ((m = t.match(/^(?:取消|收回)摺疊\s*#?\s*(T\d{6}[0-9a-z]+)\s*$/i))) return foldUndo_(u, 'T' + m[1].slice(1).toLowerCase());
   if ((m = t.match(/^改寫\s*#?\s*(T\d{6}[0-9a-z]+)\s*([\s\S]*)$/i))) return rewriteCommand_(u, 'T' + m[1].slice(1).toLowerCase(), m[2]);
   if ((m = t.match(/^(不)?同意\s*#?\s*(S\d{6}[0-9a-z]+)\s*$/i))) return editVote_(u, 'S' + m[2].slice(1).toLowerCase(), !m[1]);
   if ((m = t.match(/^(?:不追了|停止追蹤)\s*#?\s*(I[0-9a-z]+)\s*$/i))) return unfollow_(u, normId_(m[1]));
@@ -191,6 +193,12 @@ function handlePostback_(u, data) {
   if (p.a === 'near' || p.a === 'obs') return nearbyStart_(u);
   if (p.a === 'pts') return pointsAction_(u, p);
   if (p.a === 'nick') return nickAction_(u, p);
+  if (p.a === 'fold') {
+    var tid = String(p.id || '');
+    if (p.v === 'yes') return foldConfirm_(u, tid);
+    if (p.v === 'undo') return foldUndo_(u, tid);
+    return reply_(u.replyToken, '好，沒有摺疊。');
+  }
   if (p.a === 'fb') return feedbackPick_(u, p.c);
   if (!st) return reply_(u.replyToken, '這個按鈕已經過期了。輸入「回報問題」重新開始 🙏');
 

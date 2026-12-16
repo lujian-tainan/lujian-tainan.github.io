@@ -23,6 +23,10 @@ function lineFetch_(url, payload, method) {
 function reply_(replyToken, messages) {
   if (!replyToken) return;
   if (!Array.isArray(messages)) messages = [messages];
+  if (replyToken === WEB_TOKEN) { // 從網站來的動作：不呼叫 LINE，收起來回給網站（web.gs）
+    if (_webOut) messages.filter(Boolean).forEach(function (m) { _webOut.push(typeof m === 'string' ? { type: 'text', text: m } : m); });
+    return;
+  }
   messages = messages.filter(Boolean).slice(0, 5).map(function (m) {
     return typeof m === 'string' ? { type: 'text', text: m.slice(0, 4900) } : m;
   });

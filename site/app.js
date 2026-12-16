@@ -272,6 +272,109 @@
 
   /* ---------- LINE 連結 ---------- */
 
+  /* ---------- 在網站上直接操作（用 LINE 登入，LIFF） ---------- */
+  // 設定了 LIFF_ID 和 API_URL 才開啟；沒設定時，按鈕照舊打開 LINE。
+  function webOn() { return !!(CFG.LIFF_ID && CFG.API_URL); }
+
+  // 動作按鈕：沒開網站操作時是 LINE 連結；開了就在網站上完成。
+  // ask：要先寫字的（補充、修正…），值是提示文字；'line'：只能在 LINE 做（傳照片）。
+  function actLink(cls, cmd, label, ask) {
+    var attrs = ask === 'line' ? '' : ' data-cmd="' + esc(cmd) + '"' + (ask ? ' data-ask="' + esc(ask) + '"' : '');
+    return '<a class="' + cls + '" target="_blank" rel="noopener" href="' + esc(lineMsgUrl(cmd)) + '"' + attrs + '>' + label + '</a>';
+  }
+
+  var web = { ready: null, prefix: '' };
+
+  function loadLiff() {
+    if (web.ready) return web.ready;
+    web.ready = new Promise(function (res, rej) {
+      if (window.liff) return res();
+      var sc = document.createElement('script');
+      sc.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
+      sc.onload = res;
+      sc.onerror = function () { rej(new Error('LINE 登入元件載入失敗')); };
+      document.head.appendChild(sc);
+    }).then(function () { return window.liff.init({ liffId: CFG.LIFF_ID }); });
+    web.ready.catch(function () { web.ready = null; });
+    return web.ready;
+  }
+
+  // 取得 LINE 登入憑證；沒登入或過期就去登入，回來後自動接著做剛剛的動作。
+  function getToken(pending) {
+    return loadLiff().then(function () {
+      var L = window.liff;
+      var d = L.isLoggedIn() && L.getDecodedIDToken();
+      if (d && d.exp * 1000 > Date.now() + 60000) return L.getIDToken();
+      if (L.isLoggedIn()) L.logout();
+      try { sessionStorage.setItem('lujian-pending', JSON.stringify(pending || null)); } catch (e) { /* 無痕模式 */ }
+      L.login({ redirectUri: location.href });
+      return new Promise(function () {}); // 頁面會跳去登入
+    });
+  }
+
+  function runCmd(body) {
+    openBot();
+    $('botBody').innerHTML = '<p class="hint">處理中…</p>';
+    $('botForm').hidden = true;
+    getToken(body).then(function (tok) {
+      return fetch(CFG.API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ web: true, id_token: tok }, body))
+      }).then(function (r) { return r.json(); });
+    }).then(function (res) {
+      if (res.login && window.liff) { window.liff.logout(); return getToken(body); }
+      renderBot(res);
+      if (res.ok && state.sel) showDetail(state.sel, true);
+    }).catch(function () {
+      renderBot({ ok: false, error: '連不上，請稍後再試，或改用 LINE 操作。' });
+    });
+  }
+
+  function linkify(t) {
+    return esc(t).replace(/https?:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }).replace(/\n/g, '<br>');
+  }
+
+  function renderBot(res) {
+    var html = '';
+    if (!res.ok) html = '<div class="bot-msg">' + esc(res.error || '出了點問題，請稍後再試。') + '</div>';
+    (res.messages || []).forEach(function (m) {
+      html += '<div class="bot-msg">' + linkify(m.text) + '</div>';
+      if (m.buttons && m.buttons.length) {
+        html += '<div class="bot-btns">' + m.buttons.map(function (b) {
+          if (b.uri) return '<a class="secondary" target="_blank" rel="noopener" href="' + esc(b.uri) + '">' + esc(b.label) + '</a>';
+          return '<button type="button" class="secondary"' + (b.pb ? ' data-pb="' + esc(b.pb) + '"' : ' data-say="' + esc(b.say) + '"') + '>' + esc(b.label) + '</button>';
+        }).join('') + '</div>';
+      }
+      if (m.line_only) html += '<p class="hint">這一步要傳位置或照片，請到 LINE 繼續：<a target="_blank" rel="noopener" href="' + esc(lineMsgUrl('')) + '">打開 LINE</a></p>';
+    });
+    $('botBody').innerHTML = html;
+    $('botMe').textContent = res.me ? '你是「' + res.me.name + '」Lv.' + res.me.level + ' ' + res.me.title : '';
+    web.prefix = '';
+    $('botForm').hidden = !res.step;
+    $('botInput').value = '';
+    $('botInput').placeholder = res.step === 'nick' ? '打你想要的暱稱' : '打字回覆';
+    if (res.step) $('botInput').focus();
+  }
+
+  function openBot() {
+    $('botBox').hidden = false;
+    $('botFoot').innerHTML = CFG.LINE_ADD_FRIEND_URL
+      ? '想在狀態改變時收到通知？<a target="_blank" rel="noopener" href="' + esc(CFG.LINE_ADD_FRIEND_URL) + '">加 LINE 好友</a>' : '';
+  }
+  function closeBot() { $('botBox').hidden = true; }
+
+  // 要先寫字的動作：在面板裡寫好再送出，不用切到 LINE
+  function openAsk(prefix, hint, title) {
+    openBot();
+    $('botMe').textContent = '';
+    $('botBody').innerHTML = '<div class="bot-msg"><b>' + esc(title) + '</b><br>' + esc(hint) + '</div>';
+    web.prefix = prefix;
+    $('botForm').hidden = false;
+    $('botInput').value = '';
+    $('botInput').placeholder = '寫在這裡';
+    $('botInput').focus();
+  }
+
   function lineMsgUrl(text) {
     var id = state.meta && state.meta.line_basic_id;
     if (!id) return CFG.LINE_ADD_FRIEND_URL || '#';
@@ -342,9 +445,10 @@
         : k === 'admin' ? '<span class="who">📌 路見臺南</span>'
         : (k === 'edit' ? '<span class="who">✏️ 修正</span>' : '') + (by && by.level !== '' ? byChip(by) : by ? '<span class="by"><b>' + esc(by.name) + '</b></span>' : '<span class="who">民眾</span>');
       var head = '<div class="d">' + esc(t.date) + ' ' + who + (sub ? '<span class="tl-kind">' + esc(sub) + '</span>' : '') +
-        (t.id && !t.folded ? '<a class="tl-fold" target="_blank" rel="noopener" title="覺得這則不是在描述狀況（例如表態、評論別人）？Lv.3 以上的人可以摺疊，3 人摺疊就會收起來" href="' + esc(lineMsgUrl('摺疊 ' + t.id)) + '">摺疊</a>' : '') + '</div>';
+        (t.id && !t.folded ? actLink('tl-fold', '摺疊 ' + t.id, '摺疊') : '') + '</div>';
       var bodyHtml = t.folded
-        ? '<details class="folded"><summary>這則被多人摺疊了（不是在描述狀況）・點開看</summary>' + esc(text) + '</details>'
+        ? '<details class="folded"><summary>這則被多人摺疊了（不是在描述狀況）・點開看</summary>' + esc(text) +
+          '<div class="tl-undo">' + actLink('', '收回摺疊 ' + t.id, '我摺過，按錯了要收回') + '</div></details>'
         : esc(text);
       return { group: group, html: head + bodyHtml, k: k };
     }).reverse();
@@ -406,7 +510,7 @@
       '<div class="hint">對這個問題有貢獻（回報、照片、補充、進度、被採用的修正）的人都會用暱稱列在這裡。不想被列出：在 LINE 傳「我的貢獻」→「不要列出我」。</div></details>';
   }
 
-  function showDetail(id) {
+  function showDetail(id, keep) {
     var base = state.issues.filter(function (i) { return i.id === id; })[0];
     if (!base) { $('detail').hidden = true; return; }
     var p = state.demo || !CFG.API_URL ? Promise.resolve(base) : api('issue', '&id=' + encodeURIComponent(id)).catch(function () { return base; });
@@ -437,20 +541,20 @@
       }
       var open = ['回報中', '已轉介', '處理中', '可能修好了'].indexOf(i.status) >= 0;
       var maybe = i.status === '可能修好了';
-      var line = function (cls, text, label) { return '<a class="' + cls + '" target="_blank" rel="noopener" href="' + esc(lineMsgUrl(text)) + '">' + label + '</a>'; };
+      var line = actLink;
       // 一起維護：人人都能更新進度、補充、提出修正、追蹤
       var help = open
         ? '<div class="help-grid">' +
-          line('secondary', '進度 ' + i.id, '📢 更新進度') +
+          line('secondary', '進度 ' + i.id, '📢 更新進度', '寫下最新進度，例如「打了 1999，說下週會派人看」。留空直接送出，可以從選項挑（已通報 1999、處理中、修好了）。') +
           line('secondary', '追蹤 ' + i.id, '🔎 追蹤' + (i.following ? '（' + i.following + ' 人）' : '')) +
-          line('secondary', '補充 ' + i.id + ' ', '✍️ 補充說明') +
-          line('secondary', '修正 ' + i.id + ' ', '✏️ 標題或位置寫錯了') +
+          line('secondary', '補充 ' + i.id + ' ', '✍️ 補充說明', '寫下你在這裡遇到的狀況，例如什麼時間、遇到什麼困難。會用你的暱稱公開在問題頁；支持或反對的意見不會放上去。') +
+          line('secondary', '修正 ' + i.id + ' ', '✏️ 標題或位置寫錯了', '哪裡寫錯了？例如「是人行道不是騎樓」「位置在對面，靠近公車站那側」。其他人同意後就會改。') +
           line('secondary wide', '另一種困擾 ' + i.id, '🔀 在這裡，我遇到的是另一種困擾') + '</div>' +
-          '<p class="hint">不用申請，每個人都可以。說的人夠多，狀態就會自動更新；寫補充、修正時會顯示你在 LINE 取的暱稱。補充請寫自己遇到的狀況；同一個地點遇到的是不同的困擾，就按「另一種困擾」，會和這個問題並列。</p>'
+          '<p class="hint">' + (webOn() ? '按了直接在這裡完成，第一次會請你用 LINE 登入（同一個 LINE 帳號，在 LINE 裡做的也算在一起）。' : '') + '不用申請，每個人都可以。說的人夠多，狀態就會自動更新；寫補充、修正時會顯示你在 LINE 取的暱稱。補充請寫自己遇到的狀況；同一個地點遇到的是不同的困擾，就按「另一種困擾」，會和這個問題並列。</p>'
         : '';
       var maybeBox = maybe
         ? '<div class="maybe-box"><b>有人說這裡修好了</b><br>路過的話，幫忙拍一張修好後的照片，或告訴我們還沒修好。要正式結案，需要至少一張修好後的照片。' +
-          '<div class="row">' + line('secondary', '修好照片 ' + i.id, '📷 拍修好的照片') + line('secondary', '還在 ' + i.id, '👀 還沒修好') + '</div></div>'
+          '<div class="row">' + line('secondary', '修好照片 ' + i.id, '📷 拍修好的照片（LINE）', 'line') + line('secondary', '還在 ' + i.id, '👀 還沒修好') + '</div></div>'
         : '';
       var edits = (i.edits || []).map(function (e) {
         if (e.kind === 'unlink') {
@@ -492,7 +596,7 @@
               (me ? '<em>就是這一頁</em></div>' : '<em>看這個困擾 →</em></a>');
           }).join('') + '</div>' +
           '<p class="hint">同一個地點，不同的人遇到不同的困擾，每一種都是真的。這裡照回報的先後排列，不比人數；怎麼取捨，是市府和議會要做的決定。' +
-          '<a target="_blank" rel="noopener" href="' + esc(lineMsgUrl('不相關 ' + i.id + ' ')) + '">放在一起不對？提議拆開</a></p></section>';
+          actLink('', '不相關 ' + i.id + ' ', '放在一起不對？提議拆開', '為什麼這幾個困擾不相關？可以留空直接送出。2 人同意就會拆開。') + '</p></section>';
       }
       var burst = i.burst
         ? '<div class="burst">⏱️ 近 ' + i.burst.hours + ' 小時內有 ' + i.burst.recent + ' 人回報或說遇過（共 ' + i.burst.total + ' 人）。人數集中在短時間內，看的時候可以留意。</div>'
@@ -509,10 +613,9 @@
         photos +
         maybeBox +
         '<div class="actions">' +
-        '<a class="primary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('我也遇過 ' + i.id)) + '">🙋 用 LINE 說我也遇過</a>' +
-        (maybe ? '' : '<div class="row"><a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('還在 ' + i.id)) + '">👀 還在</a>' +
-        '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('修好了 ' + i.id)) + '">✅ 修好了</a></div>') +
-        (i.needs_photo ? '<a class="secondary" target="_blank" rel="noopener" href="' + esc(lineMsgUrl('補照片 ' + i.id)) + '">📷 幫忙補照片</a>' : '') +
+        actLink('primary', '我也遇過 ' + i.id, webOn() ? '🙋 我也遇過' : '🙋 用 LINE 說我也遇過') +
+        (maybe ? '' : '<div class="row">' + actLink('secondary', '還在 ' + i.id, '👀 還在') + actLink('secondary', '修好了 ' + i.id, '✅ 修好了') + '</div>') +
+        (i.needs_photo ? actLink('secondary', '補照片 ' + i.id, webOn() ? '📷 幫忙補照片（LINE）' : '📷 幫忙補照片', 'line') : '') +
         '<button type="button" class="secondary share" data-share="' + esc(i.id) + '">📤 分享這個問題</button>' +
         '<div class="hint">每個 LINE 帳號每個問題只算一次。</div></div>' +
         thanks +
@@ -525,8 +628,10 @@
         '<p class="hint">問題編號 ' + esc(i.id) + '。自己打了 1999？在 LINE 傳「案號 ' + esc(i.id) + ' 你的案號」，問題頁會標示「已通報 1999」，讓大家知道已經有人反映過（案號不公開；目前還無法自動查 1999 的處理進度）。</p>' +
         '<p class="hint"><a target="_blank" rel="noopener" href="' + esc(lineMsgUrl('意見回饋 ' + i.id + ' ')) + '">這頁資料有錯，或內容不妥？告訴我們</a></p>';
       var wasHidden = $('detail').hidden;
+      var top = keep ? $('detail').scrollTop : 0;
       $('detail').hidden = false;
-      $('detail').scrollTop = 0;
+      $('detail').scrollTop = top;
+      if (keep) return; // 網站上操作完重新整理：留在原本的位置
       if (isMobile() && wasHidden) sheets.detail.set('half');
       state.sel = i.id;
       // 打開的問題就算被篩選掉（例如已完成），也畫在地圖上
@@ -679,12 +784,39 @@
   }
   function closePhoto() { $('photoBox').hidden = true; $('photoBox').querySelector('img').src = ''; }
   $('photoBox').addEventListener('click', function (e) { if (e.target.tagName !== 'IMG') closePhoto(); });
+
+  // 網站上操作：攔下動作按鈕，不切到 LINE
+  document.addEventListener('click', function (e) {
+    if (!webOn() || !e.target.closest) return;
+    var a = e.target.closest('[data-cmd]');
+    if (!a) return;
+    e.preventDefault();
+    var ask = a.getAttribute('data-ask');
+    if (ask) openAsk(a.getAttribute('data-cmd'), ask, a.textContent.replace(/^[^\u4e00-\u9fff]+/, ''));
+    else runCmd({ say: a.getAttribute('data-cmd') });
+  });
+  $('botBox').addEventListener('click', function (e) {
+    if (e.target === $('botBox') || e.target.closest('.bot-x')) return closeBot();
+    var b = e.target.closest('[data-pb],[data-say]');
+    if (b) runCmd(b.hasAttribute('data-pb') ? { pb: b.getAttribute('data-pb') } : { say: b.getAttribute('data-say') });
+  });
+  $('botForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = $('botInput').value.trim();
+    if (!t && !web.prefix) return;
+    runCmd({ say: (web.prefix + t).trim() });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('botBox').hidden) closeBot(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('photoBox').hidden) closePhoto(); });
 
   load().then(function () {
     $('feedbackLink').href = lineMsgUrl('意見回饋');
     renderChips(); renderStats(); render(); route();
     sheets.panel.refresh();
+    // 剛登入回來：接著做登入前按的那個動作
+    var pending = null;
+    try { pending = JSON.parse(sessionStorage.getItem('lujian-pending') || 'null'); sessionStorage.removeItem('lujian-pending'); } catch (e) { /* 無痕模式 */ }
+    if (webOn() && pending) runCmd(pending);
   }).catch(function (e) {
     $('summary').textContent = '資料載入失敗，請稍後再試。';
     console.error(e);

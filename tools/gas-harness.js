@@ -121,6 +121,11 @@ function fakeClaude(body) {
 function fetchMock(url, opt) {
   opt = opt || {};
   const resp = (code, text, blob) => ({ getResponseCode: () => code, getContentText: () => text, getBlob: () => blob || makeBlob([1, 2, 3]) });
+  if (url === 'https://api.line.me/oauth2/v2.1/verify') {
+    const tok = String(opt.payload.id_token || '');
+    if (!tok.startsWith('good:')) return resp(400, '{"error":"invalid_request"}');
+    return resp(200, JSON.stringify({ sub: tok.slice(5), aud: opt.payload.client_id, exp: Math.floor(Date.now() / 1000) + 3600 }));
+  }
   if (url.startsWith('https://api.line.me')) { calls.line.push({ url, body: JSON.parse(opt.payload || '{}') }); return resp(200, '{}'); }
   if (url.startsWith('https://api-data.line.me')) return resp(200, '', makeBlob([9, 9, 9], 'image/jpeg'));
   if (url.startsWith('https://api.anthropic.com')) {
@@ -796,21 +801,63 @@ console.log('\n== 同一個地點的不同困擾、摺疊、改寫 ==');
   check(lastReplyText().includes('Lv.3'), '等級不夠不能摺疊');
   ['U_F1', 'U_F2', 'U_F3'].forEach((u) => giveLv(u, 50));
   say('U_F1', '摺疊 ' + tid);
-  check(lastReplyText().includes('1/3'), '摺疊計數 1/3');
+  check(lastReplyText().includes('要摺疊這一則嗎') && lastReplyText().includes('汽車常貼很近') && lastQuick().includes('✅ 確定摺疊'), '摺疊前先給他看是哪一則，按確定才算');
+  check(!sheetRows('votes').some((v) => v.kind === 'fold'), '還沒確定前不記票');
+  pb('U_F1', 'a=fold&id=' + tid + '&v=no');
+  check(lastReplyText().includes('沒有摺疊'), '按「不用了」就不摺');
+  pb('U_F1', 'a=fold&id=' + tid + '&v=yes');
+  check(lastReplyText().includes('1/3') && lastQuick().includes('↩️ 收回摺疊'), '確定後計數 1/3，附上收回按鈕');
   say('U_F1', '摺疊 ' + tid);
-  check(lastReplyText().includes('按過了'), '同一個人只算一次');
+  check(lastReplyText().includes('已經摺過') && lastQuick().includes('↩️ 收回摺疊'), '同一個人只算一次，可以收回');
+  pb('U_F1', 'a=fold&id=' + tid + '&v=undo');
+  check(lastReplyText().includes('已收回') && lastReplyText().includes('0/3'), '收回自己的摺疊');
+  pb('U_F1', 'a=fold&id=' + tid + '&v=yes');
+  say('U_F2', '確定摺疊 ' + tid);
   const pushes0 = calls.line.filter((c) => c.url.endsWith('/push')).length;
-  say('U_F2', '摺疊 ' + tid); say('U_F3', '摺疊 ' + tid);
+  say('U_F3', '確定摺疊 ' + tid);
   check(tlOf(gid, '汽車常貼很近').folded === true, '3 人摺疊後，API 標記 folded');
+  say('U_F3', '收回摺疊 ' + tid);
+  check(lastReplyText().includes('重新展開') && !tlOf(gid, '汽車常貼很近').folded, '有人收回、不到 3 人 → 重新展開');
+  say('U_F3', '確定摺疊 ' + tid);
+  check(tlOf(gid, '汽車常貼很近').folded === true, '再摺回去');
   const lastPush = calls.line.filter((c) => c.url.endsWith('/push')).pop();
-  check(calls.line.filter((c) => c.url.endsWith('/push')).length === pushes0 + 1 && lastPush.body.to === S1 && JSON.stringify(lastPush.body).includes('改寫 ' + tid), '通知寫的人可以改寫');
+  check(calls.line.filter((c) => c.url.endsWith('/push')).length === pushes0 + 2 && lastPush.body.to === S1 && JSON.stringify(lastPush.body).includes('改寫 ' + tid), '通知寫的人可以改寫');
   say('U_F1', '改寫 ' + tid + ' 我改一下');
   check(lastReplyText().includes('只能改寫你自己寫的'), '別人不能改寫');
   say(S1, '改寫 ' + tid + ' 晚上騎單車經過這段很暗，汽車常常貼著單車超車');
   const re = tlOf(gid, '貼著單車超車');
   check(re && !re.folded && re.id === tid, '改寫後重新展開');
-  say('U_F1', '摺疊 ' + tid);
+  say('U_F1', '確定摺疊 ' + tid);
   check(lastReplyText().includes('1/3'), '改寫後摺疊重新計算');
+
+  // 網站上直接操作（LINE 登入）
+  const web = (body) => JSON.parse(ctx.doPost({ parameter: {}, postData: { contents: JSON.stringify(Object.assign({ web: true }, body)) } }).getContent());
+  check(/還沒開放/.test(web({ id_token: 'good:U_W1', say: '我也遇過 ' + gid }).error), '沒設定 LINE_LOGIN_CHANNEL_ID 時不開放');
+  props.LINE_LOGIN_CHANNEL_ID = '1650000000';
+  check(web({ id_token: 'bad', say: '我也遇過 ' + gid }).login === true, '憑證不對 → 請他重新登入');
+  const replies0 = calls.line.filter((c) => c.url.endsWith('/reply')).length;
+  const w1 = web({ id_token: 'good:U_W1', say: '我也遇過 ' + gid });
+  check(w1.ok && w1.messages[0].text.includes('遇過') && sheetRows('votes').some((v) => v.issue_id === gid && v.kind === 'vote' && v.user_hash === run(`hashUser_('U_W1')`)),
+    '網站按「我也遇過」：用同一個 LINE 帳號記票：' + w1.messages[0].text.split('\n')[0]);
+  check(calls.line.filter((c) => c.url.endsWith('/reply')).length === replies0, '網站的動作不會呼叫 LINE 回覆');
+  const w2 = web({ id_token: 'good:U_W1', say: '你好' });
+  check(w2.messages[0].text.includes('請到 LINE') && !w2.step, '網站上隨便打字不會開始回報');
+  const w3 = web({ id_token: 'good:U_W1', say: '補充 ' + gid + ' 下午五點這段車很多' });
+  check(w3.step === 'nick' && w3.messages[0].buttons.some((b) => b.pb === 'a=nick&v=__keep'), '網站上第一次補充：一樣先問暱稱，按鈕帶回網站');
+  const w4 = web({ id_token: 'good:U_W1', pb: 'a=nick&v=__keep' });
+  check(w4.messages[0].text.includes('已經放上問題頁') && w4.me && w4.me.name, '選好暱稱後送出補充，回傳自己的暱稱和等級：' + JSON.stringify(w4.me));
+  giveLv('U_W1', 50);
+  const w5 = web({ id_token: 'good:U_W1', say: '摺疊 ' + tid });
+  const yes = w5.messages[0].buttons.find((b) => b.label.includes('確定摺疊'));
+  const w6 = web({ id_token: 'good:U_W1', pb: yes.pb });
+  const undo = w6.messages[0].buttons.find((b) => b.label.includes('收回'));
+  const w7 = web({ id_token: 'good:U_W1', pb: undo.pb });
+  check(w6.messages[0].text.includes('2/3') && w7.messages[0].text.includes('已收回'), '網站上摺疊：確認、收回都在網站完成');
+  const w8 = web({ id_token: 'good:U_W1', say: '另一種困擾 ' + gid });
+  check(w8.step === 'topic' && w8.messages[0].buttons.length > 3, '網站上也能回報「另一種困擾」（從選類別開始）');
+  web({ id_token: 'good:U_W1', say: '取消' });
+  check(web({ id_token: 'good:U_W1', whoami: true }).me.name === w4.me.name, '查自己是誰');
+  check(ctx.doPost({ parameter: {}, postData: { contents: JSON.stringify({ events: [{ type: 'message' }] }) } }).getContent() === 'OK', 'LINE webhook 還是要網址密鑰');
 
   // 不相關：走修正提案的同意流程
   say('U_F1', '不相關 ' + sibId + ' 這是不同路段'); keepNick('U_F1');

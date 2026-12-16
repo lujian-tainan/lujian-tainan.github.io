@@ -1,6 +1,6 @@
 /**
  * 網頁應用程式入口。
- * - doPost：接收 LINE webhook。
+ * - doPost：接收 LINE webhook；或網站用 LINE 登入後送來的動作（body 有 web: true，見 web.gs）。
  * - doGet：提供公開地圖讀取的資料（只輸出可公開的欄位，見 api.gs）。
  *
  * 安全說明：Apps Script 讀不到 HTTP 標頭，所以無法驗證 LINE 的 X-Line-Signature。
@@ -9,9 +9,10 @@
  */
 
 function doPost(e) {
+  var body = parseJson_(e && e.postData && e.postData.contents, null);
+  if (body && body.web === true) return webAction_(body); // 網站：靠 LINE 登入的憑證確認身分，不用網址密鑰
   var key = (e && e.parameter && e.parameter.k) || '';
   if (!key || key !== prop_('WEBHOOK_KEY')) return ok_();
-  var body = parseJson_(e.postData && e.postData.contents, null);
   if (!body || !Array.isArray(body.events)) return ok_();
 
   var cache = CacheService.getScriptCache();

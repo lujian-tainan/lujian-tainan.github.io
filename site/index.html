@@ -73,6 +73,14 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="config.js"></script>
 <div class="photo-box" id="photoBox" hidden role="dialog" aria-label="放大的照片"><button type="button" aria-label="關閉">✕</button><img alt=""></div>
+<div class="bot-box" id="botBox" hidden role="dialog" aria-label="路見臺南">
+  <div class="bot-card">
+    <div class="bot-head"><b>路見臺南</b><span class="bot-me" id="botMe"></span><button type="button" class="bot-x" aria-label="關閉">✕</button></div>
+    <div class="bot-body" id="botBody" aria-live="polite"></div>
+    <form class="bot-form" id="botForm" hidden><textarea id="botInput" rows="3" maxlength="300"></textarea><button type="submit" class="primary">送出</button></form>
+    <div class="bot-foot hint" id="botFoot"></div>
+  </div>
+</div>
 <script src="app.js"></script>
 </body>
 </html>

@@ -572,32 +572,62 @@ function unlinkCommand_(u, issueId, body, prefix) {
 
 /* ---------- 摺疊：不是在描述狀況的補充或進度 ---------- */
 
-/** 「摺疊 T…」：等級夠的人覺得這則不是在描述狀況，夠多人按就摺起來（不刪除，點開還看得到）。 */
+/** 摺疊前的共同檢查；可以摺就回傳 { t, author, key }，不行回傳 { msg }。 */
+function foldCheck_(u, tid) {
+  invalidate_('timeline'); invalidate_('votes');
+  var t = find_('timeline', 'id', tid);
+  var m = t && String(t.source).match(/^user:([^:]+)/);
+  if (!m) return { msg: '找不到 ' + tid + '，或這一則不能摺疊（只有民眾寫的補充和進度可以）。' };
+  if (m[1] === u.hash) return { msg: '自己寫的不能摺疊。想改的話傳「改寫 ' + tid + ' 新的內容」。' };
+  var key = tid + ':' + (Number(t.rev) || 0);
+  var mine = rows_('votes').filter(function (v) { return v.issue_id === key && v.user_hash === u.hash && v.kind === 'fold'; })[0];
+  return { t: t, author: m[1], key: key, mine: mine };
+}
+
+function foldCount_(key) {
+  return rows_('votes').filter(function (v) { return v.issue_id === key && v.kind === 'fold'; }).length;
+}
+
+/** 「摺疊 T…」：先給他看是哪一則、說明摺疊是什麼，按「確定摺疊」才算（避免誤點、打錯編號）。 */
 function foldCommand_(u, tid) {
+  var c = foldCheck_(u, tid);
+  if (c.msg) return reply_(u.replyToken, c.msg);
+  if (c.mine) return reply_(u.replyToken, quick_('你已經摺過這一則了。按錯的話可以收回。', [
+    { label: '↩️ 收回摺疊', data: 'a=fold&id=' + tid + '&v=undo', text: '收回摺疊 ' + tid }]));
+  if (truthy_(c.t.folded)) return reply_(u.replyToken, '這則已經摺起來了，謝謝你 🙏');
+  var need = cfgNum_('fold_min_level'), lv = levelOfUser_(u.hash);
+  if (lv.level < need) return reply_(u.replyToken, '謝謝你 🙏 為了避免有人開新帳號亂摺，升到 Lv.' + need + ' 才能摺疊（你現在是 Lv.' + lv.level + '）。');
+  reply_(u.replyToken, quick_('要摺疊這一則嗎？\n\n「' + String(c.t.text).slice(0, 120) + '」\n\n' +
+    '摺疊是表示「這則不是在描述狀況」，例如只是表態、評論或攻擊別人。' + cfgNum_('fold_needed') + ' 人摺疊就會收起來（不會刪除，點開還看得到）。按錯了之後也可以收回。', [
+    { label: '✅ 確定摺疊', data: 'a=fold&id=' + tid + '&v=yes', text: '確定摺疊 ' + tid },
+    { label: '不用了', data: 'a=fold&id=' + tid + '&v=no', text: '不用了' }]));
+}
+
+/** 按了「確定摺疊」才記一票；夠多人就摺起來，通知寫的人。 */
+function foldConfirm_(u, tid) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  var msg, notify = null;
+  var msg, notify = null, t;
   try {
-    invalidate_('timeline'); invalidate_('votes');
-    var t = find_('timeline', 'id', tid);
-    var m = t && String(t.source).match(/^user:([^:]+)/);
-    if (!m) { msg = '找不到 ' + tid + '，或這一則不能摺疊（只有民眾寫的補充和進度可以）。'; return; }
-    if (m[1] === u.hash) { msg = '自己寫的不能摺疊。想改的話傳「改寫 ' + tid + ' 新的內容」。'; return; }
+    var c = foldCheck_(u, tid);
+    if (c.msg) { msg = c.msg; return; }
+    t = c.t;
+    if (c.mine) { msg = '你已經摺過這一則了，謝謝你 🙌'; return; }
     if (truthy_(t.folded)) { msg = '這則已經摺起來了，謝謝你 🙏'; return; }
     var need = cfgNum_('fold_min_level'), lv = levelOfUser_(u.hash);
-    if (lv.level < need) { msg = '謝謝你 🙏 為了避免有人開新帳號亂摺，升到 Lv.' + need + ' 才能摺疊（你現在是 Lv.' + lv.level + '）。'; return; }
-    var key = tid + ':' + (Number(t.rev) || 0);
-    if (rows_('votes').some(function (v) { return v.issue_id === key && v.user_hash === u.hash && v.kind === 'fold'; })) { msg = '你已經按過了，謝謝你 🙌'; return; }
-    append_('votes', { issue_id: key, user_hash: u.hash, kind: 'fold', created_at: now_() });
-    var n = rows_('votes').filter(function (v) { return v.issue_id === key && v.kind === 'fold'; }).length;
-    var needed = cfgNum_('fold_needed');
+    if (lv.level < need) { msg = '謝謝你 🙏 升到 Lv.' + need + ' 才能摺疊（你現在是 Lv.' + lv.level + '）。'; return; }
+    append_('votes', { issue_id: c.key, user_hash: u.hash, kind: 'fold', created_at: now_() });
+    var n = foldCount_(c.key), needed = cfgNum_('fold_needed');
+    var undo = '\n\n按錯了？按「收回摺疊」，或傳「收回摺疊 ' + tid + '」。';
     if (n >= needed) {
       update_('timeline', 'id', tid, { folded: true });
       clearApiCache_();
-      msg = '已經有 ' + n + ' 人覺得這則不是在描述狀況，摺起來了。內容沒有刪除，點開還看得到；寫的人改寫後就會恢復。';
-      notify = m[1];
+      msg = quick_('已經有 ' + n + ' 人覺得這則不是在描述狀況，摺起來了。內容沒有刪除，點開還看得到；寫的人改寫後就會恢復。' + undo,
+        [{ label: '↩️ 收回摺疊', data: 'a=fold&id=' + tid + '&v=undo', text: '收回摺疊 ' + tid }]);
+      notify = c.author;
     } else {
-      msg = '已記下（' + n + '/' + needed + '）。' + needed + ' 人都這樣覺得，這則就會摺起來。';
+      msg = quick_('已記下（' + n + '/' + needed + '）。' + needed + ' 人都這樣覺得，這則就會摺起來。' + undo,
+        [{ label: '↩️ 收回摺疊', data: 'a=fold&id=' + tid + '&v=undo', text: '收回摺疊 ' + tid }]);
     }
   } finally {
     lock.releaseLock();
@@ -607,6 +637,27 @@ function foldCommand_(u, tid) {
     var to = lineUserIdOf_(notify);
     if (to) push_(to, '你寫的這則被 ' + cfgNum_('fold_needed') + ' 位熱心的人摺起來了：\n「' + String(t.text).slice(0, 60) + '」\n\n' +
       '問題頁希望大家描述自己遇到的狀況，而不是表態或評論別人。想恢復的話，傳「改寫 ' + tid + ' 新的內容」，改好就會重新展開。');
+  }
+}
+
+/** 「收回摺疊 T…」：收回自己那一票；不到門檻就重新展開。 */
+function foldUndo_(u, tid) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  var msg;
+  try {
+    var c = foldCheck_(u, tid);
+    if (c.msg) { msg = c.msg; return; }
+    if (!c.mine) { msg = '你沒有摺過這一則（或它已經改寫過，摺疊重新計算了），不用收回 🙂'; return; }
+    updateRow_('votes', c.mine, { kind: 'fold_undo' });
+    var n = foldCount_(c.key), needed = cfgNum_('fold_needed');
+    var reopen = truthy_(c.t.folded) && n < needed;
+    if (reopen) update_('timeline', 'id', tid, { folded: false });
+    clearApiCache_();
+    msg = '已收回你的摺疊（現在 ' + n + '/' + needed + '）' + (reopen ? '，這則重新展開了。' : '。');
+  } finally {
+    lock.releaseLock();
+    if (msg) reply_(u.replyToken, msg);
   }
 }
 
