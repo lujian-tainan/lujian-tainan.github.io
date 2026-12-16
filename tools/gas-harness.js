@@ -637,6 +637,30 @@ run(`update_('config','key','points_levels',{value:'0 新手,10 老手'}); _cfg 
 check(run(`levelOf_(12).title`) === '老手', 'config 可以改門檻與稱號');
 run(`update_('config','key','points_levels',{value:'0 路過的人,30 留心的人,100 街角觀察家,300 巷弄守望者,800 城市守護者'}); _cfg = null;`);
 
+// 以前同時對帳留下的重複列：自動收回多的那列
+{
+  const keep = pts((p) => String(p.revoked) !== 'true' && p.ref.startsWith('new:'))[0];
+  run(`append_('points', ${JSON.stringify(Object.assign({}, keep, { id: 'Pdup1' }))})`);
+  ctx.syncPoints_();
+  const same = pts((p) => p.ref === keep.ref);
+  check(same.length === 2 && same.filter((p) => String(p.revoked) !== 'true').length === 1 && same.some((p) => String(p.note).includes('重複')), '帳本重複列 → 自動收回多的那列');
+}
+// 同一個等級只恭喜一次
+{
+  const before = pushes().length;
+  run(`notifyLevelUp_(hashUser_('U_L'), { level: 9, title: '測試等級' })`);
+  run(`notifyLevelUp_(hashUser_('U_L'), { level: 9, title: '測試等級' })`);
+  check(pushes().length === before + 1, '同一個等級的升等通知只送一次');
+}
+// LINE 重送同一個事件：只處理一次
+{
+  const replies = () => calls.line.filter((c) => c.url.endsWith('/reply')).length;
+  const r0 = replies();
+  const e1 = ev('U_L', 'message', { webhookEventId: '01DUPTEST', message: { type: 'text', id: 'mdup', text: '我的貢獻' } });
+  post([e1]); post([e1]);
+  check(replies() === r0 + 1, 'LINE 重送的事件（同一個 webhookEventId）只處理一次');
+}
+
 console.log('\n== 說明、分享、問題編號 ==');
 function lastReplyMsgs() { const r = calls.line.filter((c) => c.url.endsWith('/reply')).pop(); return r ? r.body.messages : []; }
 say('U_H', '怎麼用');

@@ -58,8 +58,22 @@ function issueVisible_(iss) {
  * 從各分頁整理出應得的分數，補進 points 分頁；問題下架的分數自動收回；有人升等就用 LINE 恭喜。
  * 每天自動跑一次，也會在你處理例外佇列、改問題狀態、改建議清單、或民眾查「我的貢獻」時跑。
  */
+/**
+ * 對帳要排隊執行：試算表編輯、LINE 的「我的貢獻」、每日排程可能同時觸發，
+ * 沒有鎖的話兩邊都會讀到「還沒補分」的帳本，各補一次分數、各傳一次升等通知。
+ */
 function syncPoints_() {
   if (cfg_('points_enabled') === false) return { added: 0, revoked: 0, levelUps: 0 };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) { log_('syncPoints_ 等不到鎖，這次先跳過'); return { added: 0, revoked: 0, levelUps: 0 }; }
+  try {
+    return syncPointsLocked_();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function syncPointsLocked_() {
   ['points', 'issues', 'reports', 'votes', 'timeline', 'feedback', 'backlog'].forEach(function (n) { invalidate_(n); });
   var issues = {};
   rows_('issues').forEach(function (r) { issues[r.id] = r; });
@@ -120,10 +134,17 @@ function syncPoints_() {
       ref: w.ref, pts: POINTS[w.kind].pts, revoked: false, note: w.issue_id });
   });
 
-  // 問題被下架 → 收回和它有關的分數
+  // 問題被下架 → 收回和它有關的分數；同一個 ref 有兩列以上（以前同時對帳造成的）→ 只留第一列
   var revoked = 0;
+  var seen = {};
   ledger.forEach(function (p) {
     if (truthy_(p.revoked)) return;
+    if (seen[p.ref]) {
+      update_('points', 'id', p.id, { revoked: true, note: (p.note ? p.note + '；' : '') + '重複，自動收回' });
+      revoked++;
+      return;
+    }
+    seen[p.ref] = 1;
     var m = String(p.ref).match(/^(?:new|join|photo|fixed|trk):(I[0-9a-z]+)/i);
     if (m && issues[m[1]] && !issueVisible_(issues[m[1]])) {
       update_('points', 'id', p.id, { revoked: true, note: (p.note ? p.note + '；' : '') + '問題不公開，自動收回' });
@@ -146,6 +167,10 @@ function notifyLevelUp_(userHash, lv) {
   if (cfg_('points_notify') === false) return;
   var id = lineUserIdOf_(userHash);
   if (!id) return;
+  // 同一個等級 6 小時內只恭喜一次（雙重保險）
+  var cache = CacheService.getScriptCache(), key = 'lvup:' + userHash + ':' + lv.level;
+  if (cache.get(key)) return;
+  cache.put(key, '1', 21600);
   push_(id, '🎉 升等了！你現在是 Lv.' + lv.level + '「' + lv.title + '」\n\n' + recentPointsText_(userHash, 5) +
     '\n\n謝謝你讓路變得更好走。傳「我的貢獻」可以看詳細紀錄。');
 }

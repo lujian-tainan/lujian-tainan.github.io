@@ -14,7 +14,14 @@ function doPost(e) {
   var body = parseJson_(e.postData && e.postData.contents, null);
   if (!body || !Array.isArray(body.events)) return ok_();
 
+  var cache = CacheService.getScriptCache();
   body.events.forEach(function (ev) {
+    // LINE 偶爾會重送同一個事件（重新傳送開啟、或逾時重試）：同一個 webhookEventId 只處理一次
+    var eid = ev.webhookEventId;
+    if (eid) {
+      if (cache.get('ev:' + eid)) return;
+      cache.put('ev:' + eid, '1', 3600);
+    }
     try {
       handleEvent_(ev);
     } catch (err) {
