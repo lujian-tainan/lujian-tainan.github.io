@@ -1,0 +1,13 @@
+# 用 wrangler 指令部署時才需要這個檔案；用 Cloudflare 後台貼上程式碼的話可以忽略。
+# 部署前：把下面的 id 換成你自己建立的 KV 命名空間 ID（npx wrangler kv namespace create CACHE 會印出來）。
+name = "lujian-cache"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Apps Script 部署網址，和 site/config.js 的 API_URL 一樣。這個網址本來就公開，不是密碼。
+ORIGIN_URL = "https://script.google.com/macros/s/AKfycbxKV90pN-jCweMtRa0SMwVXEK-2NcvDrCuYUgwIruE76HBtB-C9Xky_KxDXXBrB8zpjiA/exec"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "請換成你的 KV 命名空間 ID"

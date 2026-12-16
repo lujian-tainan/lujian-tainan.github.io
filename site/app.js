@@ -54,9 +54,17 @@
 
   /* ---------- 資料 ---------- */
 
+  // 讀資料：有設定 READ_URL（快取層）就先問它，快很多；它連不上或出錯時，改問 Apps Script。
   function api(action, extra) {
-    var url = CFG.API_URL + (CFG.API_URL.indexOf('?') >= 0 ? '&' : '?') + 'action=' + action + (extra || '');
-    return fetch(url).then(function (r) { return r.json(); });
+    var q = 'action=' + action + (extra || '');
+    var get = function (base) {
+      return fetch(base + (base.indexOf('?') >= 0 ? '&' : '?') + q).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+    };
+    if (!CFG.READ_URL) return get(CFG.API_URL);
+    return get(CFG.READ_URL).catch(function () { return get(CFG.API_URL); });
   }
 
   function load() {
@@ -589,7 +597,8 @@
     var seq = ++detailSeq;
     var remote = !state.demo && !!CFG.API_URL;
     if (remote) showDetailLoading(base, keep);
-    var p = remote ? api('issue', '&id=' + encodeURIComponent(id)).catch(function () { return base; }) : Promise.resolve(base);
+    // keep：剛操作完重新載入，要跳過快取拿最新的
+    var p = remote ? api('issue', '&id=' + encodeURIComponent(id) + (keep ? '&fresh=1' : '')).catch(function () { return base; }) : Promise.resolve(base);
     p.then(function (i) {
       if (seq !== detailSeq) return; // 等的時候又點了別的問題：這個結果不用了
       if (i.error) i = base;
