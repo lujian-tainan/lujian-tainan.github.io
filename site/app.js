@@ -106,6 +106,38 @@
     });
   }
 
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  /* ---------- 淺色／深色 ---------- */
+
+  var themeBtn = document.getElementById('themeBtn');
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  function theme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+  function applyTheme(t, save) {
+    document.documentElement.setAttribute('data-theme', t);
+    if (save) { try { localStorage.setItem('lujian-theme', t); } catch (e) {} }
+    var dark = t === 'dark';
+    themeBtn.textContent = dark ? '☀️' : '🌙';
+    themeBtn.setAttribute('aria-label', dark ? '切換成淺色' : '切換成深色');
+    themeBtn.title = themeBtn.getAttribute('aria-label');
+    if (themeMeta) themeMeta.setAttribute('content', cssVar('--card'));
+    if (state.meta) render();
+  }
+  themeBtn.addEventListener('click', function () { applyTheme(theme() === 'dark' ? 'light' : 'dark', true); });
+  // 沒自己選過的話，手機或電腦切換深色模式時跟著換
+  if (window.matchMedia) {
+    var mq = matchMedia('(prefers-color-scheme: dark)');
+    var follow = function (e) {
+      var saved = null;
+      try { saved = localStorage.getItem('lujian-theme'); } catch (err) {}
+      if (!saved) applyTheme(e.matches ? 'dark' : 'light', false);
+    };
+    if (mq.addEventListener) mq.addEventListener('change', follow); else if (mq.addListener) mq.addListener(follow);
+  }
+  applyTheme(theme(), false);
+
   function drawMap(list) {
     group.clearLayers(); layers = {};
     // 嚴重的畫在最上面
@@ -114,9 +146,9 @@
       if (i.shape === 'segment' && i.lat2) {
         var w = 4 + level(i).n * 1.5;
         var pts = [[i.lat, i.lng], [i.lat2, i.lng2]];
-        var casing = L.polyline(pts, { color: '#fff', weight: w + 4, opacity: 1, interactive: false });
+        var casing = L.polyline(pts, { color: cssVar('--card'), weight: w + 4, opacity: 1, interactive: false });
         layer = L.polyline(pts, { color: markColor(i), weight: w, opacity: i.status === '已完成' ? .6 : 1, lineCap: 'round' });
-        if (state.sel === i.id) casing.setStyle({ color: '#1d2a24', weight: w + 6 });
+        if (state.sel === i.id) casing.setStyle({ color: cssVar('--ink'), weight: w + 6 });
         casing.addTo(group);
         // 線很細不好點：加一條看不見的粗線當點擊範圍
         L.polyline(pts, { color: '#000', weight: 24, opacity: 0 }).on('click', function () { location.hash = 'issue=' + i.id; }).addTo(group);
@@ -446,7 +478,7 @@
       state.near = [pos.coords.latitude, pos.coords.longitude];
       state.q = ''; $('q').value = '';
       if (nearMarker) map.removeLayer(nearMarker);
-      nearMarker = L.circle(state.near, { radius: 1500, color: '#1f6f54', weight: 1, fillOpacity: .06 }).addTo(map);
+      nearMarker = L.circle(state.near, { radius: 1500, color: cssVar('--brand'), weight: 1, fillOpacity: .06 }).addTo(map);
       render();
       focusOn(L.latLng(state.near[0], state.near[1]), 15);
     }, function () { alert('沒有取得位置。也可以直接輸入你的區或里名。'); }, { timeout: 10000 });
