@@ -324,8 +324,13 @@
         .map(function (t) { return '<span class="badge">' + esc(t) + '</span>'; }).join('');
       var where = [i.town, i.village].filter(Boolean).join(' ') + (i.location_desc ? '｜' + i.location_desc : '');
       if (i.shape === 'segment' && i.length_m) where += '｜一段路約 ' + i.length_m + ' 公尺' + (i.direction ? '，' + i.direction : '');
+      var photoGrid = function (list, alt) {
+        return '<div class="photos n' + Math.min(list.length, 3) + '">' + list.map(function (u, k) {
+          return '<button type="button" class="ph" data-photo="' + esc(u) + '" aria-label="放大第 ' + (k + 1) + ' 張' + alt + '"><img loading="lazy" alt="' + alt + '" src="' + esc(u) + '"></button>';
+        }).join('') + '</div>';
+      };
       var photos = (i.photos || []).length
-        ? '<div class="photos">' + i.photos.map(function (u) { return '<img loading="lazy" alt="回報照片" src="' + esc(u) + '">'; }).join('') + '</div>'
+        ? photoGrid(i.photos, '回報照片')
         : '<div class="nophoto">📷 還沒有照片。下次經過時，可以在安全的地方幫忙補一張。</div>';
       var resp = i.agency
         ? '<div class="agency"><span class="k">主管機關（可能）</span><b>' + esc(i.agency) + '</b></div>'
@@ -355,20 +360,29 @@
       var edits = (i.edits || []).map(function (e) {
         var locChanged = e.new_loc !== e.old_loc;
         return '<div class="edit"><div class="d">' + esc(e.by) + ' 建議修改・' + esc(e.created_at) + '</div>' +
-          '<div class="diff"><s>' + esc(e.old_title) + '</s><br>→ <b>' + esc(e.new_title) + '</b>' +
-          (locChanged ? '<br><span class="k">位置說明 →</span> ' + esc(e.new_loc || '（刪除）') : '') + '</div>' +
+          '<div class="diff">' +
+          (e.new_title !== e.old_title ? '<span class="k">標題</span><br><s>' + esc(e.old_title) + '</s><br>→ <b>' + esc(e.new_title) + '</b>' : '') +
+          (e.new_title !== e.old_title && locChanged ? '<br>' : '') +
+          (locChanged ? '<span class="k">位置說明</span><br><s>' + esc(e.old_loc || '（沒有）') + '</s><br>→ <b>' + esc(e.new_loc || '（刪除）') + '</b>' : '') + '</div>' +
           (e.reason ? '<div class="why">「' + esc(e.reason) + '」</div>' : '') +
           '<div class="row">' + line('secondary', '同意 ' + e.id, '👍 對，這樣改') + line('secondary', '不同意 ' + e.id, '👎 不對') + '</div>' +
           '<div class="hint">目前 ' + e.agree + ' 人同意、' + e.disagree + ' 人不同意。2 人同意就會套用。</div></div>';
       }).join('');
       if (edits) edits = '<h3>等大家確認的修改</h3>' + edits;
       var fixedPhotos = (i.fixed_photos || []).length
-        ? '<h3>修好後的照片</h3><div class="photos">' + i.fixed_photos.map(function (u) { return '<img loading="lazy" alt="修好後的照片" src="' + esc(u) + '">'; }).join('') + '</div>'
+        ? '<h3>修好後的照片</h3>' + ((i.photos || []).length
+          ? '<div class="compare"><figure><figcaption>回報時</figcaption>' + photoGrid(i.photos.slice(0, 1), '回報照片') + '</figure>' +
+            '<figure><figcaption>修好後</figcaption>' + photoGrid(i.fixed_photos.slice(0, 1), '修好後的照片') + '</figure></div>' +
+            (i.fixed_photos.length > 1 ? photoGrid(i.fixed_photos.slice(1), '修好後的照片') : '')
+          : photoGrid(i.fixed_photos, '修好後的照片'))
         : '';
       var tlLabel = { user: '民眾', edit: '修正', community: '大家', admin: '' };
       var tl = (i.timeline || []).map(function (t) {
         var k = t.kind || (t.by_tracker ? 'user' : 'admin');
-        return '<li class="tl-' + k + '"><div class="d">' + esc(t.date) + (tlLabel[k] ? '・' + tlLabel[k] : '') + '</div>' + esc(t.text) + '</li>';
+        // 民眾寫的「暱稱 補充：內容」把暱稱和種類標出來
+        var m = k === 'user' && String(t.text).match(/^(.{1,12}?) (補充|進度)：([\s\S]*)$/);
+        var body = m ? '<b>' + esc(m[1]) + '</b> <span class="tl-kind">' + esc(m[2]) + '</span> ' + esc(m[3]) : esc(t.text);
+        return '<li class="tl-' + k + '"><div class="d">' + esc(t.date) + (tlLabel[k] ? '・' + tlLabel[k] : '') + '</div>' + body + '</li>';
       }).join('');
       var ctb = (i.contributors || []).map(function (c) { return esc(c.name) + '<span class="title">・' + esc(c.title) + '</span>'; });
       var thanks = ctb.length ? '<div class="thanks">🙌 <b>一起出力的人：</b>' + ctb.join('、') +
@@ -410,7 +424,10 @@
       $('detail').scrollTop = 0;
       if (isMobile() && wasHidden) sheets.detail.set('half');
       state.sel = i.id;
-      drawMap(filtered());
+      // 打開的問題就算被篩選掉（例如已完成），也畫在地圖上
+      var shown = filtered();
+      if (!shown.some(function (x) { return x.id === i.id; })) shown = shown.concat([i]);
+      drawMap(shown);
       var layer = layers[i.id];
       if (layer) focusOn(layer.getLatLng ? layer.getLatLng() : layer.getBounds().getCenter(), Math.max(map.getZoom(), 16));
       document.title = i.title + '｜路見臺南';
@@ -542,7 +559,21 @@
   $('detailBody').addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-share]');
     if (b) shareIssue(b.getAttribute('data-share'));
+    var ph = e.target.closest && e.target.closest('[data-photo]');
+    if (ph) openPhoto(ph.getAttribute('data-photo'), ph.querySelector('img').alt);
   });
+
+  // 點照片放大；Esc、點背景或關閉鈕收起
+  function openPhoto(src, alt) {
+    var box = $('photoBox');
+    box.querySelector('img').src = src;
+    box.querySelector('img').alt = alt;
+    box.hidden = false;
+    box.querySelector('button').focus();
+  }
+  function closePhoto() { $('photoBox').hidden = true; $('photoBox').querySelector('img').src = ''; }
+  $('photoBox').addEventListener('click', function (e) { if (e.target.tagName !== 'IMG') closePhoto(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('photoBox').hidden) closePhoto(); });
 
   load().then(function () {
     $('feedbackLink').href = lineMsgUrl('意見回饋');

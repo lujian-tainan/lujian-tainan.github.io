@@ -1,0 +1,7 @@
+網站範例資料用的示意照片，由 tools/make_demo_data.py 產生（縮小、裁切、加上「範例照片」字樣）。
+
+pothole*.jpg         https://commons.wikimedia.org/wiki/File:Otro_bache.jpg  CC0
+small-pothole*.jpg, fixed-road.jpg  https://commons.wikimedia.org/wiki/File:Bache_pequeño_CDMX.jpg  CC0（作者 PilinsaurioRex）
+sidewalk*.jpg        https://commons.wikimedia.org/wiki/File:Watch_your_step.jpg  CC0（作者 Tn.kuvat）
+
+fixed-road.jpg 是同一張照片沒有坑洞的區域，只用來示意「修好後的照片」的版面，不是真的修好的照片。

@@ -133,8 +133,23 @@ button, input { font: inherit; }
 .num { background: var(--bg); border-radius: 10px; padding: 8px; text-align: center; }
 .num b { display: block; font-size: 20px; }
 .num span { font-size: 12px; color: var(--muted); }
-.photos { display: grid; gap: 8px; margin: 10px 0; }
-.photos img { width: 100%; border-radius: 10px; background: var(--bg); }
+.photos { display: grid; gap: 6px; margin: 10px 0; grid-template-columns: 1fr; }
+.photos.n2 { grid-template-columns: 1fr 1fr; }
+.photos.n3 { grid-template-columns: 2fr 1fr; grid-auto-rows: 1fr; }
+.photos.n3 .ph:first-child { grid-row: span 2; }
+.photos .ph { display: block; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--bg); cursor: zoom-in; aspect-ratio: 4 / 3; }
+.photos.n3 .ph:first-child { aspect-ratio: auto; }
+.photos .ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
+.photos .ph:hover img { transform: scale(1.03); }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.compare figure { margin: 0; }
+.compare figcaption { font-size: 12px; color: var(--muted); font-weight: 600; }
+.compare .photos { margin: 4px 0 8px; }
+.photo-box { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,.85); display: flex; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
+.photo-box[hidden] { display: none; }
+.photo-box img { max-width: 100%; max-height: 100%; border-radius: 8px; cursor: default; }
+.photo-box button { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); font-size: 18px; cursor: pointer; }
+.timeline .tl-kind { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; margin-right: 2px; }
 .nophoto { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px; font-size: 14px; }
 .actions { display: grid; gap: 8px; margin: 14px 0; }
 .actions a, .track a.secondary { text-align: center; text-decoration: none; padding: 10px; border-radius: 10px; font-weight: 600; }
@@ -170,6 +185,7 @@ button, input { font: inherit; }
 .edit { border: 1px dashed var(--line); border-radius: 10px; padding: 10px; font-size: 14px; margin: 8px 0; }
 .edit .d { color: var(--muted); font-size: 12px; }
 .edit .diff s { color: var(--muted); }
+.edit .diff .k { font-size: 12px; color: var(--muted); font-weight: 600; }
 .edit .why { color: var(--muted); margin-top: 4px; }
 .timeline { list-style: none; padding: 0; margin: 0; font-size: 14px; border-left: 2px solid var(--line); }
 .timeline li { padding: 0 0 8px 12px; position: relative; }
