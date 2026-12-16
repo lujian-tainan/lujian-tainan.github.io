@@ -372,6 +372,27 @@ check(lastReplyText().includes('目前只在臺南'), '外縣市範本');
 const tp = sheetRows('issues').find((r) => r.city === '臺北市');
 check(tp && tp.councilors === '' && tp.agency === '', '外縣市不標議員與機關');
 
+console.log('\n== 公車：多問哪一路、大約幾點 ==');
+const BU = 'U_BUS', BU2 = 'U_BUS2';
+say(BU, '回報問題'); loc(BU, 22.99, 120.20); pb(BU, 'a=shape&v=point'); pb(BU, 'a=topic&v=bus');
+pb(BU, 'a=cond&v=' + encodeURIComponent('班次太少或不準')); pb(BU, 'a=sev&v=skip');
+check(lastReplyText().includes('哪一路公車') && lastQuick().join() === '跳過', '問路線和時間（可以跳過）');
+check(!lastReplyText().includes('道路的哪個位置'), '公車不問道路位置');
+say(BU, '綠17，早上 7 點半');
+check(lastReplyText().includes('收到 🚌') && lastReplyText().includes('照片'), '收到後接著問照片');
+say(BU, '等了 40 分鐘');
+pb(BU, 'a=done');
+check(lastReplyText().includes('🚌 綠17，早上 7 點半'), '確認畫面列出路線和時間');
+pb(BU, 'a=confirm&v=yes');
+const busRep = sheetRows('reports').slice(-1)[0];
+check(busRep.raw_text === '公車路線、時間：綠17，早上 7 點半\n等了 40 分鐘', '路線、時間和補充都存進原文');
+say(BU2, '回報問題'); loc(BU2, 22.80, 120.30); pb(BU2, 'a=shape&v=point'); pb(BU2, 'a=topic&v=bus');
+pb(BU2, 'a=cond&v=skip'); pb(BU2, 'a=sev&v=skip'); pb(BU2, 'a=bus');
+check(lastReplyText().includes('照片'), '按跳過直接到照片');
+pb(BU2, 'a=done');
+check(!lastReplyText().includes('🚌'), '跳過時確認畫面沒有公車那行');
+pb(BU2, 'a=cancel');
+
 console.log('\n== 例外佇列決定 → 公開 ==');
 const exRow = sheetRows('exceptions').find((e) => e.type === '回報內容需確認');
 vm.runInContext(`update_('exceptions','id','${exRow.id}',{decision:'公開'})`, ctx);

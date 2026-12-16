@@ -78,6 +78,8 @@ function handleText_(u, text) {
   if (st && (st.step === 'nick' || st.step === 'pts_name' || st.step === 'trk_name')) return setNickname_(u, t);
   if (st && st.step === 'feedback') return finishFeedback_(u, st, t);
 
+  if (st && st.step === 'bus') return busInfo_(u, st, t);
+
   if (st && (st.step === 'extra' || st.step === 'fix')) {
     var pre = precheckText_(t);
     if (pre.block) {
@@ -100,6 +102,17 @@ function handleText_(u, text) {
 
   // 沒有進行中的流程：把這段文字當作回報的開頭
   return startReport_(u, { text: t.slice(0, 1000) });
+}
+
+/** 公車類別多問的一題：哪一路、大約幾點。班次、脫班要有路線和時間，交通局才查得到紀錄。 */
+function busInfo_(u, st, t) {
+  var pre = precheckText_(t);
+  if (pre.block) st.flags = (st.flags || []).concat(pre.flags);
+  st.busInfo = t.slice(0, 100);
+  st.text = (('公車路線、時間：' + st.busInfo) + (st.text ? '\n' + st.text : '')).slice(0, 1000);
+  st.step = 'extra';
+  setState_(u, st);
+  return askCurrent_(u, st, '收到 🚌 ');
 }
 
 /* ---------- 開始回報 ---------- */
@@ -221,7 +234,10 @@ function handlePostback_(u, data) {
       break;
     case 'sev':
       if (p.v !== 'skip') st.severity = p.v;
-      st.step = st.topic === 'other' || st.topic === 'bus' ? 'extra' : 'pos';
+      st.step = st.topic === 'bus' ? 'bus' : st.topic === 'other' ? 'extra' : 'pos';
+      break;
+    case 'bus':
+      st.step = 'extra';
       break;
     case 'pos':
       if (p.v !== 'skip') st.position = p.v;
@@ -285,6 +301,10 @@ function askCurrent_(u, st, prefix) {
         return { label: s, data: 'a=pos&v=' + encodeURIComponent(s), text: s };
       }).concat([{ label: '跳過', data: 'a=pos&v=skip' }]));
       break;
+    case 'bus':
+      msg = quick_(prefix + '是哪一路公車？大約幾點遇到的？🚌\n直接打字告訴我，例如「綠17，早上 7 點半」。\n不確定或不是特定路線的話，按「跳過」。',
+        [{ label: '跳過', data: 'a=bus' }]);
+      break;
     case 'extra':
       msg = quick_(prefix + (st.photos && st.photos.length ? '已經有照片了。' : '有照片嗎？（選填，手機照片或行車紀錄器截圖都可以）') +
         '\n也可以打一句話補充。沒有的話直接按「完成」。', [
@@ -329,6 +349,7 @@ function confirmMessage_(st, u) {
   if (st.lat2) lines.push('↔️ 約 ' + st.lengthM + ' 公尺' + (st.direction ? '，' + st.direction : ''));
   var tags = [st.condition, st.severity, st.position].filter(Boolean);
   if (tags.length) lines.push('🏷️ ' + tags.join('・'));
+  if (st.busInfo) lines.push('🚌 ' + st.busInfo);
   if (!st.photos || !st.photos.length) lines.push('📷 沒有照片（會標成「待補照片」，之後路過的人可以幫忙補）');
   return quick_(lines.join('\n') + (u ? nickNoticeLine_(u) : ''), [
     { label: '👍 對', data: 'a=confirm&v=yes' }, { label: '✏️ 修改', data: 'a=confirm&v=fix' }, { label: '取消', data: 'a=cancel' }]);
