@@ -18,10 +18,10 @@ ACCENT = (230, 119, 0)
 
 BUTTONS = [
     ("camera", "回報問題", "到家再回報也可以", True),
-    ("map", "看地圖", "大家遇到的問題", False),
-    ("share", "分享給親友", "一起讓路變好", False),
+    ("map", "看地圖", "在地圖上操作", False),
     ("hand", "附近需要幫忙", "路過幫忙看一下", False),
-    ("medal", "我的貢獻", "等級和稱號", False),
+    ("share", "分享給親友", "一起讓路變好", False),
+    ("chat", "社群討論", "Threads 熱點動態", False),
     ("help", "怎麼用", "回報方式說明", False),
 ]
 
@@ -95,6 +95,18 @@ def icon(d, kind, cx, cy, s, fg, bg):
             rr = sr if k % 2 == 0 else si
             star.append((cx + rr * math.cos(a), my + rr * math.sin(a)))
         d.polygon(star, fill=WHITE)
+    elif kind == "chat":
+        # 兩個對話框（不用任何平台的商標）
+        d.rounded_rectangle([cx - s * .5, cy - s * .42, cx + s * .2, cy + s * .08], radius=s * .14, fill=fg)
+        d.polygon([(cx - s * .36, cy + s * .04), (cx - s * .18, cy + s * .04), (cx - s * .4, cy + s * .22)], fill=fg)
+        x0, y0, x1, y1 = cx - s * .16, cy - s * .12, cx + s * .52, cy + s * .36
+        d.rounded_rectangle([x0 - w, y0 - w, x1 + w, y1 + w], radius=s * .14, fill=bg)
+        d.rounded_rectangle([x0, y0, x1, y1], radius=s * .13, fill=ACCENT)
+        d.polygon([(x1 - s * .18, y1 - s * .04), (x1 - s * .02, y1 - s * .04), (x1 + s * .02, y1 + s * .16)], fill=ACCENT)
+        for k in range(3):
+            r = s * .04
+            dx = cx + s * .18 + (k - 1) * s * .14
+            d.ellipse([dx - r, cy + s * .12 - r, dx + r, cy + s * .12 + r], fill=WHITE)
     elif kind == "help":
         r = s * .46
         d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=fg, width=int(w * 1.3))

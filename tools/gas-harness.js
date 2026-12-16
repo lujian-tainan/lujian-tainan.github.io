@@ -887,6 +887,17 @@ say('U_H', '怎麼用');
 check(lastReplyText().includes('【地圖上已經有人回報了】') && !lastReplyText().includes('I+編號'), '說明用「我想…」分段，不用 I+編號 這種寫法');
 check(lastQuick().includes('📤 分享給親友') && lastQuick().includes('🗺️ 看地圖'), '說明下方有按鈕');
 check(lastReplyMsgs()[0].quickReply.items.some((i) => i.action.type === 'message' && i.action.text === '分享'), '按鈕直接送出文字指令');
+check(lastReplyText().includes('【收到通知】') && !lastReplyText().includes('・修正 編號'), 'LINE 說明只講回報、通知和地圖，不列進階指令');
+check(lastQuick().includes('🧵 社群討論'), '說明下方有 Threads 連結');
+say('U_H', '指令');
+check(lastReplyText().includes('修正 編號') && lastReplyText().includes('另一種困擾 編號'), '「指令」列出全部文字指令');
+say('U_H', '社群討論');
+{ const m = lastReplyMsgs()[0];
+  check(m.type === 'template' && m.template.actions[0].uri === 'https://www.threads.com/@lujian.tainan', '社群討論：連到 Threads 帳號'); }
+const savedTU = props.THREADS_USERNAME; delete props.THREADS_USERNAME;
+say('U_H', 'Threads');
+check(lastReplyText().includes('還在準備中'), '還沒設定 Threads 帳號：說還在準備');
+props.THREADS_USERNAME = savedTU;
 say('U_H', '分享');
 const shareMsg = lastReplyMsgs()[0];
 const shareUri = shareMsg.template && shareMsg.template.actions[0].uri;
@@ -900,6 +911,7 @@ check(lastReplyMsgs()[0].type === 'template', '「推薦給朋友」也能分享
 const openIss = sheetRows('issues').find((r) => String(r.public) === 'true' && ['回報中', '已轉介', '處理中'].includes(r.status));
 say('U_H', openIss.id);
 check(lastReplyText().includes(openIss.title) && lastQuick().includes('🙋 我也遇過') && lastQuick().includes('📤 分享這個問題'), '只傳問題編號 → 給按鈕');
+check(lastQuick().includes('🗺️ 在地圖上操作') && !lastQuick().includes('✏️ 修正') && !lastQuick().includes('🔀 另一種困擾'), '問題選單只留常用按鈕，其他導到地圖');
 const issShare = lastReplyMsgs()[0].quickReply.items.find((i) => i.action.label === '📤 分享這個問題').action.uri;
 check(issShare.length <= 1000 && decodeURIComponent(issShare).includes('#issue=' + openIss.id), '分享問題頁網址 ≤ 1000（' + issShare.length + '）');
 say('U_H', 'I999999zzz');

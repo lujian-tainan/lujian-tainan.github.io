@@ -38,6 +38,7 @@ function handleText_(u, text) {
   if (/^(📷\s*)?回報(問題)?$/.test(t)) return startReport_(u, {});
   if (/^(🗺️?\s*)?看地圖$/.test(t)) return reply_(u.replyToken, '地圖在這裡 👉 ' + (prop_('MAP_URL') || '（尚未設定）'));
   if (/^(❓\s*)?怎麼用$/.test(t)) return reply_(u.replyToken, helpMessage_());
+  if (/^(🧵\s*)?(threads|脆|社群|社群討論|看社群)$/i.test(t)) return threadsReply_(u);
   // 舊選單的「我想當觀察員」「我這區的問題」也導到這裡
   if (/^(🙋\s*)?(附近需要幫忙|附近需要幫忙的問題|幫忙看看附近|我想當觀察員|我這區(的問題)?)$/.test(t)) return nearbyStart_(u);
   if (/^(🔎\s*)?(我想當)?追蹤志工$/.test(t)) return followHelp_(u);
@@ -63,7 +64,8 @@ function handleText_(u, text) {
   if (/^取消$/.test(t)) { clearState_(u); return reply_(u.replyToken, '已取消。想回報時輸入「回報問題」就可以重新開始。'); }
 
   if (/^(📤\s*)?(分享|推薦|邀請)(給)?(朋友|親友|好友|家人|鄰居)?$/.test(t)) return shareReply_(u);
-  if (/^(📖\s*)?(說明|使用說明|指令|help)$/i.test(t)) return reply_(u.replyToken, helpMessage_());
+  if (/^(📖\s*)?(說明|使用說明|help)$/i.test(t)) return reply_(u.replyToken, helpMessage_());
+  if (/^(📖\s*)?(指令|全部指令|文字指令)$/.test(t)) return reply_(u.replyToken, commandsText_());
   // 只傳問題編號：直接給按鈕，不用記指令
   if ((m = t.match(/^#?\s*(I\d{6}[0-9a-z]{3,})$/i))) return issueMenu_(u, normId_(m[1]));
   if ((m = t.match(/我也(?:有)?(?:遇過|遇到過?)\s*#?\s*(I[0-9a-z]+)/i))) return voteFromLine_(u, normId_(m[1]), 'vote');
@@ -409,11 +411,11 @@ function finishFillPhoto_(u, st, fileId) {
 
 function welcomeText_() {
   return '歡迎加入路見臺南 👋\n\n這裡可以回報臺南的交通問題：坑洞、號誌、人行道、危險路口……\n\n' +
-    '📷 按選單的「回報問題」開始，點幾個按鈕就完成，照片選填\n🗺️「看地圖」可以看你家附近有哪些問題\n🙋「附近需要幫忙」看看你家附近哪些問題需要有人去看一下\n📤 覺得好用？傳「分享」就能一鍵推薦給親友\n\n' +
+    '📷 按選單的「回報問題」開始，點幾個按鈕就完成，照片選填\n🔔 你回報或追蹤的問題有進度時，我會在這裡通知你\n🗺️「看地圖」看大家回報的問題；補充、修正這些操作在地圖上做最方便\n🙋「附近需要幫忙」看看附近哪些問題需要有人去看一下\n\n' +
     '⚠️ 開車、騎車或走路時，請先停下來，到安全的地方再操作手機。';
 }
 
-/** 「怎麼用」：用「我想…」分段，不要求記指令；下方附按鈕。 */
+/** 「怎麼用」：LINE 負責回報和通知，其他操作導到地圖網站。用「我想…」分段，不要求記指令。 */
 function helpText_() {
   return '📖 路見臺南怎麼用\n\n' +
     '【我看到一個問題，想回報】\n' +
@@ -421,34 +423,65 @@ function helpText_() {
     '① 傳位置（可以拖動圖釘，到家再回報也行）\n' +
     '② 選是哪一類問題\n' +
     '③ 有照片就傳，沒有也沒關係\n\n' +
+    '【收到通知】\n' +
+    '你回報或追蹤的問題，狀態有變化時我會在這裡通知你。通知下面的按鈕（我也遇過、還在、修好了）點一下就好。\n\n' +
     '【地圖上已經有人回報了】\n' +
-    '最簡單：打開地圖，點那個問題，按頁面上的按鈕（我也遇過、還在、修好了、補照片），會自動幫你打好字，按送出就好。\n\n' +
+    '按「看地圖」，點那個問題，問題頁上可以說我也遇過、補充說明、更新進度、提出修正。第一次操作會請你用 LINE 登入，之後就不用切換了。\n\n' +
     '也可以把問題頁最下面「I 開頭的編號」傳給我，例如：\n' +
     'I261203abc\n' +
-    '我會回你幾個按鈕讓你選。\n\n' +
-    '【幫忙把問題顧好】\n' +
-    '每個人都可以，不用申請。按選單「附近需要幫忙」，傳個位置就會列出附近需要有人去看一下的問題。\n' +
-    '在問題頁按按鈕最快，或傳：\n' +
-    '・追蹤 編號：狀態改變時通知你\n' +
-    '・進度 編號：已通報 1999、處理中、修好了\n' +
-    '・補充 編號 內容：補一句說明\n' +
-    '・修正 編號 哪裡要改：標題或位置寫錯了\n' +
-    '說的人夠多，狀態就會自動更新；要結案需要一張修好後的照片。\n\n' +
-    '【其他可以傳的字】\n' +
-    '・分享：把路見臺南推薦給親友\n' +
-    '・我的貢獻：看你的等級、稱號和能做的事\n' +
-    '・我的暱稱：設定或更改公開顯示的暱稱\n' +
-    '・意見回饋：給建議、指出資料錯誤\n' +
-    '・取消：回報到一半不想繼續了\n\n' +
-    '自己打過 1999？傳「案號」兩個字，我會教你怎麼登記。';
+    '我會回你幾個常用的按鈕。\n\n' +
+    '【其他】\n' +
+    '・附近需要幫忙：傳個位置，列出附近需要有人去看一下的問題\n' +
+    '・社群討論：到 Threads 看每週熱點、一起討論\n' +
+    '・回報到一半不想繼續了：傳「取消」\n\n' +
+    '習慣打字的話，傳「指令」可以看全部的文字指令。';
+}
+
+/** 「指令」：給習慣打字的人，完整的文字指令。網站上的按鈕背後也是這些指令。 */
+function commandsText_() {
+  return '⌨️ 文字指令（編號在問題頁最下面，I 開頭）\n\n' +
+    '・我也遇過 編號\n' +
+    '・還在 編號／修好了 編號\n' +
+    '・補照片 編號\n' +
+    '・追蹤 編號／不追了 編號\n' +
+    '・進度 編號：已通報 1999、處理中\n' +
+    '・補充 編號 內容\n' +
+    '・修正 編號 哪裡要改\n' +
+    '・另一種困擾 編號：同一個地點，你遇到的是不同的困擾\n' +
+    '・我的追蹤、我的貢獻、我的暱稱\n' +
+    '・分享、意見回饋、取消\n' +
+    '・案號：自己打過 1999，登記案號的方法\n\n' +
+    '這些在地圖的問題頁上都有按鈕，用 LINE 登入後直接按，不用記。';
 }
 
 function helpMessage_() {
   var items = [{ label: '📷 回報問題', say: '回報問題' }];
   var map = prop_('MAP_URL');
   if (map) items.push({ uri: map, label: '🗺️ 看地圖' });
-  items.push({ label: '📤 分享給親友', say: '分享' }, { label: '🏅 我的貢獻', say: '我的貢獻' }, { label: '💬 意見回饋', say: '意見回饋' });
+  items.push({ label: '🙋 附近需要幫忙', say: '附近需要幫忙' }, { label: '🔎 我的追蹤', say: '我的追蹤' }, { label: '🏅 我的貢獻', say: '我的貢獻' });
+  if (threadsUrl_()) items.push({ uri: threadsUrl_(), label: '🧵 社群討論' });
+  items.push({ label: '📤 分享給親友', say: '分享' }, { label: '💬 意見回饋', say: '意見回饋' });
   return quick_(helpText_(), items);
+}
+
+/** Threads 帳號網址：指令碼屬性 THREADS_URL，沒設定就用 THREADS_USERNAME 組。 */
+function threadsUrl_() {
+  var url = prop_('THREADS_URL');
+  if (url) return url;
+  var name = String(prop_('THREADS_USERNAME') || '').replace(/^@/, '');
+  return name ? 'https://www.threads.com/@' + name : '';
+}
+
+function threadsReply_(u) {
+  var url = threadsUrl_();
+  if (!url) return reply_(u.replyToken, 'Threads 帳號還在準備中，開放後會在這裡告訴你 🙏');
+  reply_(u.replyToken, {
+    type: 'template', altText: '路見臺南的 Threads',
+    template: {
+      type: 'buttons', text: '路見臺南在 Threads 上：每週熱點、修好的好消息，也可以在貼文底下留言討論或回報。',
+      actions: [{ type: 'uri', label: '🧵 打開 Threads', uri: url }]
+    }
+  });
 }
 
 /* ---------- 分享 ---------- */
@@ -502,18 +535,14 @@ function issueMenu_(u, issueId) {
     if (iss.status === '可能修好了') items.push({ label: '📷 拍修好的照片', say: '修好照片 ' + issueId });
     else items.push({ label: '✅ 修好了', data: 'a=vote&id=' + issueId + '&k=fixed', text: '修好了 ' + issueId });
     items.push({ label: '📷 補照片', say: '補照片 ' + issueId });
-    items.push({ label: '📢 更新進度', say: '進度 ' + issueId });
     items.push({ label: '🔎 追蹤', say: '追蹤 ' + issueId });
-    items.push({ label: '✍️ 補充', say: '補充 ' + issueId });
-    items.push({ label: '✏️ 修正', say: '修正 ' + issueId });
-    items.push({ label: '🔀 另一種困擾', say: '另一種困擾 ' + issueId });
   } else if (iss.status === '已完成') {
     items.push({ label: '👀 又壞了（還在）', data: 'a=vote&id=' + issueId + '&k=still', text: '還在 ' + issueId });
   }
   if (prop_('MAP_URL')) {
-    items.push({ uri: issueUrl_(issueId), label: '🔎 看問題頁' });
+    items.push({ uri: issueUrl_(issueId), label: '🗺️ 在地圖上操作' });
     items.push({ uri: shareUrl_(issueShareText_(iss.title, Number(iss.report_count) + Number(iss.vote_count), issueId)), label: '📤 分享這個問題' });
   }
-  var head = '「' + iss.title + '」\n狀態：' + iss.status + (open ? '\n\n你想做什麼？點下面的按鈕：\n・我也遇過：你也碰到這個問題\n・還在／修好了：最近路過看到的樣子\n・補照片：幫忙補一張現場照片\n・更新進度：已通報 1999、處理中\n・追蹤：狀態改變時通知你\n・補充、修正：補一句說明，或改正寫錯的地方\n・另一種困擾：同一個地點，你遇到的是不同的困擾' : '');
+  var head = '「' + iss.title + '」\n狀態：' + iss.status + (open ? '\n\n你想做什麼？點下面的按鈕：\n・我也遇過：你也碰到這個問題\n・還在／修好了：最近路過看到的樣子\n・補照片：幫忙補一張現場照片\n・追蹤：狀態改變時通知你\n\n補充說明、更新進度、提出修正，按「在地圖上操作」到問題頁做。' : '');
   reply_(u.replyToken, items.length ? quick_(head, items) : head);
 }
