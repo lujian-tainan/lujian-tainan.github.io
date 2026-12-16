@@ -137,11 +137,16 @@ function syncPointsLocked_() {
   // 問題被下架 → 收回和它有關的分數；同一個 ref 有兩列以上（以前同時對帳造成的）→ 只留第一列
   var revoked = 0;
   var seen = {};
+  // 這一次對帳自己造成的分數變化。升等只看這個，不重新讀試算表：
+  // 重新讀的話，別的執行剛補進去的分數也會被算成「這次升等」，同一個升等就會恭喜兩次。
+  var delta = {};
+  want.forEach(function (w) { delta[w.user_hash] = (delta[w.user_hash] || 0) + POINTS[w.kind].pts; });
   ledger.forEach(function (p) {
     if (truthy_(p.revoked)) return;
     if (seen[p.ref]) {
       update_('points', 'id', p.id, { revoked: true, note: (p.note ? p.note + '；' : '') + '重複，自動收回' });
       revoked++;
+      delta[p.user_hash] = (delta[p.user_hash] || 0) - Number(p.pts || 0);
       return;
     }
     seen[p.ref] = 1;
@@ -149,14 +154,15 @@ function syncPointsLocked_() {
     if (m && issues[m[1]] && !issueVisible_(issues[m[1]])) {
       update_('points', 'id', p.id, { revoked: true, note: (p.note ? p.note + '；' : '') + '問題不公開，自動收回' });
       revoked++;
+      delta[p.user_hash] = (delta[p.user_hash] || 0) - Number(p.pts || 0);
     }
   });
 
   invalidate_('points');
-  var after = totalsByUser_();
   var ups = 0;
-  Object.keys(after).forEach(function (h) {
-    var a = levelOf_(after[h]), b = levelOf_(before[h] || 0);
+  Object.keys(delta).forEach(function (h) {
+    if (delta[h] <= 0) return;
+    var a = levelOf_((before[h] || 0) + delta[h]), b = levelOf_(before[h] || 0);
     if (a.level > b.level) { ups++; notifyLevelUp_(h, a); }
   });
   if (want.length || revoked) clearApiCache_();
