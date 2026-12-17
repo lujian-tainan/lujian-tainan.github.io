@@ -224,17 +224,18 @@ function handlePostback_(u, data) {
       break;
     case 'topic':
       var tp = topicById_(p.v);
-      if (!tp) return askCurrent_(u, st);
+      if (!tp || (st.lat2 && POINT_ONLY_TOPICS.indexOf(tp.id) >= 0)) return askCurrent_(u, st);
       st.topic = tp.id;
-      st.step = tp.conditions.length ? 'cond' : 'sev';
+      delete st.condition; delete st.severity; delete st.position;
+      st.step = tp.conditions.length ? 'cond' : stepAfterCond_(st);
       break;
     case 'cond':
       if (p.v !== 'skip') st.condition = p.v;
-      st.step = 'sev';
+      st.step = stepAfterCond_(st);
       break;
     case 'sev':
       if (p.v !== 'skip') st.severity = p.v;
-      st.step = st.topic === 'bus' ? 'bus' : st.topic === 'other' ? 'extra' : 'pos';
+      st.step = stepAfterSev_(st);
       break;
     case 'bus':
       st.step = 'extra';
@@ -259,6 +260,36 @@ function handlePostback_(u, data) {
   return askCurrent_(u, st);
 }
 
+/* ---------- 依情境決定下一題 ---------- */
+
+/** 這次回報適用的規則：狀況的規則優先，其次類別的規則。 */
+function contextRule_(st) {
+  return CONTEXT_RULES[st.topic + '/' + (st.condition || '')] || CONTEXT_RULES[st.topic] || {};
+}
+
+/** 位置可以選哪些：依類別、狀況，再依一個點或一段路篩掉不可能的。 */
+function positionChoices_(st) {
+  var rule = contextRule_(st);
+  var list = rule.auto ? [rule.auto] : (rule.pos || POSITIONS);
+  return list.filter(function (p) {
+    if (st.lat2 && p === '路口內') return false; // 一段路不會在路口內
+    if (!st.lat2 && p === '整條路') return false; // 一個點不會是整條路
+    return true;
+  });
+}
+
+function stepAfterCond_(st) {
+  return contextRule_(st).noSev ? stepAfterSev_(st) : 'sev';
+}
+
+function stepAfterSev_(st) {
+  if (st.topic === 'bus') return 'bus';
+  if (st.topic === 'other') return 'extra';
+  var choices = positionChoices_(st);
+  if (choices.length === 1) { st.position = choices[0]; return 'extra'; } // 只有一種可能：直接帶入
+  return choices.length ? 'pos' : 'extra';
+}
+
 /* ---------- 每一題 ---------- */
 
 function askCurrent_(u, st, prefix) {
@@ -281,7 +312,9 @@ function askCurrent_(u, st, prefix) {
         [{ location: true, label: '傳送終點' }, { label: '改成一個點', data: 'a=shape&v=point' }]);
       break;
     case 'topic':
-      msg = quick_(prefix + '是哪一類問題？', topics_().map(function (t) {
+      msg = quick_(prefix + '是哪一類問題？', topics_().filter(function (t) {
+        return !(st.lat2 && POINT_ONLY_TOPICS.indexOf(t.id) >= 0);
+      }).map(function (t) {
         return { label: t.name.slice(0, 20), data: 'a=topic&v=' + t.id, text: t.name };
       }).concat([{ label: '取消', data: 'a=cancel' }]));
       break;
@@ -297,7 +330,7 @@ function askCurrent_(u, st, prefix) {
       }).concat([{ label: '跳過', data: 'a=sev&v=skip' }]));
       break;
     case 'pos':
-      msg = quick_(prefix + '在道路的哪個位置？', POSITIONS.map(function (s) {
+      msg = quick_(prefix + '在道路的哪個位置？', positionChoices_(st).map(function (s) {
         return { label: s, data: 'a=pos&v=' + encodeURIComponent(s), text: s };
       }).concat([{ label: '跳過', data: 'a=pos&v=skip' }]));
       break;

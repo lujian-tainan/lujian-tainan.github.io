@@ -121,6 +121,42 @@ var TOPIC_DEFAULTS = [
 var SEVERITIES = ['輕微', '要小心閃避', '很危險'];
 var POSITIONS = ['機車道或慢車道', '汽車道', '路口內', '人行道或騎樓', '整條路'];
 
+/**
+ * 依「類別／狀況」決定後面的題目怎麼問，不可能的選項就不出現。
+ * 鍵是「類別代碼」或「類別代碼/狀況」（狀況的規則優先）；沒寫到的類別用全部位置。
+ * - pos：可以選的位置（[] 表示不問位置）
+ * - auto：不用問，直接記成這個位置
+ * - noSev：不問嚴重程度（不是安全問題，問「很危險」沒有意義）
+ * 之後還會依「一個點／一段路」再篩：一個點不會是「整條路」，一段路不會在「路口內」。
+ * 只剩一個選項時直接帶入，不問。
+ */
+var LANES = ['機車道或慢車道', '汽車道', '路口內', '整條路'];
+var CONTEXT_RULES = {
+  'road': { pos: LANES },
+  'marking': { pos: LANES },
+  'marking/號誌故障': { auto: '路口內' },
+  'marking/號誌時間不合理': { auto: '路口內' },
+  'marking/標誌被擋住': { pos: ['機車道或慢車道', '汽車道', '路口內', '人行道或騎樓'] },
+  'sidewalk': { auto: '人行道或騎樓' },
+  'sidewalk/沒有人行道': { pos: [] },
+  'intersection': { auto: '路口內' },
+  'parking/佔用車道': { pos: ['機車道或慢車道', '汽車道', '整條路'] },
+  'parking/佔用人行道': { auto: '人行道或騎樓' },
+  'parking/佔用路口': { auto: '路口內' },
+  'parking/佔用公車站': { pos: [] },
+  'school/沒有安全步行空間': { pos: [] },
+  'school/過馬路危險': { pos: [] },
+  'school/接送車輛混亂': { pos: LANES },
+  'scooter/待轉區設計不良': { auto: '路口內' },
+  'scooter/機車停車格不足': { pos: [], noSev: true },
+  'scooter/機車道設計不良': { auto: '機車道或慢車道' },
+  'bus/班次太少或不準': { noSev: true },
+  'bus/站牌資訊不清': { noSev: true },
+  'bus/候車環境差': { noSev: true }
+};
+// 一段路不會出現的類別（路口是一個點）
+var POINT_ONLY_TOPICS = ['intersection'];
+
 /* ---------- 指令碼屬性 ---------- */
 
 function prop_(key, required) {

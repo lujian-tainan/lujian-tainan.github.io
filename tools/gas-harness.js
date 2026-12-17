@@ -327,7 +327,7 @@ loc(D, 23.0000, 120.2100);
 pb(D, 'a=shape&v=segment');
 check(lastReplyText().includes('終點'), '請傳終點');
 loc(D, 23.0040, 120.2100);
-check(lastQuick().length === 10, '傳完終點直接問子議題');
+check(lastQuick().length === 9 && !JSON.stringify(lastQuick()).includes('危險路口'), '傳完終點直接問子議題（一段路不列「危險路口」）');
 pb(D, 'a=topic&v=marking');
 pb(D, 'a=cond&v=skip'); pb(D, 'a=sev&v=skip'); pb(D, 'a=pos&v=skip'); pb(D, 'a=done');
 check(lastReplyText().includes('往北'), '方向：往北');
@@ -379,6 +379,36 @@ check(ctx.roadPath_(23.0, 120.21, 23.004, 120.21) !== '', '恢復後查得到');
   check(ctx.fillRoadPaths().done === 0 && calls.route.length === b2, '管理者填「直線」的不會被補算蓋掉');
   check(ctx.publicIssueObj_(ctx.find_('issues', 'id', seg.id), {}, {}, {}, {}, {}).path === null, '填「直線」時地圖畫直線');
   ctx.update_('issues', 'id', seg.id, { path: seg.path });
+}
+
+console.log('\n== 依情境給選項，不可能的不顯示 ==');
+{
+  const X = 'U_CTX';
+  const q = () => lastQuick().filter((l) => l !== '跳過');
+  const start = (seg) => { say(X, '回報問題'); loc(X, 22.99, 120.21); if (seg) { pb(X, 'a=shape&v=segment'); loc(X, 22.992, 120.21); } else pb(X, 'a=shape&v=point'); };
+  start(false); pb(X, 'a=topic&v=road'); pb(X, 'a=cond&v=' + encodeURIComponent('坑洞')); pb(X, 'a=sev&v=skip');
+  check(JSON.stringify(q()) === JSON.stringify(['機車道或慢車道', '汽車道', '路口內']), '坑洞（一個點）：不列人行道、整條路');
+  pb(X, 'a=cancel');
+  start(true); pb(X, 'a=topic&v=road'); pb(X, 'a=cond&v=skip'); pb(X, 'a=sev&v=skip');
+  check(JSON.stringify(q()) === JSON.stringify(['機車道或慢車道', '汽車道', '整條路']), '坑洞（一段路）：不列路口內，可以選整條路');
+  pb(X, 'a=cancel');
+  start(false); pb(X, 'a=topic&v=sidewalk'); pb(X, 'a=cond&v=' + encodeURIComponent('被佔用')); pb(X, 'a=sev&v=skip');
+  check(lastReplyText().includes('照片') && !lastReplyText().includes('哪個位置'), '人行道類：位置直接帶入，不再問');
+  pb(X, 'a=done');
+  check(lastReplyText().includes('人行道或騎樓'), '確認畫面列出自動帶入的位置');
+  pb(X, 'a=cancel');
+  start(false); pb(X, 'a=topic&v=parking'); pb(X, 'a=cond&v=' + encodeURIComponent('佔用車道')); pb(X, 'a=sev&v=skip');
+  check(JSON.stringify(q()) === JSON.stringify(['機車道或慢車道', '汽車道']), '違停佔用車道：只問哪一種車道');
+  pb(X, 'a=cancel');
+  start(false); pb(X, 'a=topic&v=bus'); pb(X, 'a=cond&v=' + encodeURIComponent('班次太少或不準'));
+  check(lastReplyText().includes('哪一路公車') && !lastReplyText().includes('多嚴重'), '公車班次：不問嚴重程度');
+  pb(X, 'a=cancel');
+  start(false); pb(X, 'a=topic&v=scooter'); pb(X, 'a=cond&v=' + encodeURIComponent('機車停車格不足'));
+  check(lastReplyText().includes('照片') && !lastReplyText().includes('多嚴重'), '機車停車格不足：不問嚴重程度和位置');
+  pb(X, 'a=cancel');
+  start(true); pb(X, 'a=topic&v=intersection');
+  check(lastReplyText().includes('哪一類'), '一段路按了舊的「危險路口」按鈕：重新問類別');
+  pb(X, 'a=cancel');
 }
 
 console.log('\n== 太長的路段請分段 ==');
