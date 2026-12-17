@@ -1,7 +1,7 @@
 /**
  * LINE 回報流程（對話狀態機）。
  * 位置 → 一個點或一段路 →（終點）→ 子議題 → 狀況 → 嚴重程度 → 道路位置 → 選填照片或文字 → 整理 → 確認 → 合併 → 完成
- * 每一題都可以跳過；狀態存在快取裡 1 小時。
+ * 每一題都可以跳過，也隨時可以按「取消」或打「取消」離開；狀態存在快取裡 1 小時。
  */
 
 var STATE_TTL = 3600;
@@ -26,6 +26,21 @@ function parsePostback_(data) {
     if (i > 0) o[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
   });
   return o;
+}
+
+/* ---------- 取消 ---------- */
+
+/** 回報流程的每一步都放這顆，隨時可以離開，不會卡在中間。 */
+var CANCEL_BTN = { label: '✖️ 取消', data: 'a=cancel' };
+var CANCEL_WORDS = /^(?:✖️?\s*)?(?:取消|取消回報|不回報了|不要了|算了|離開|結束|停止|不用了)$/;
+var REPORT_STEPS = ['location', 'shape', 'end', 'topic', 'cond', 'sev', 'pos', 'bus', 'extra', 'confirm', 'fix', 'merge'];
+
+function cancelFlow_(u, st) {
+  clearState_(u);
+  if (st && REPORT_STEPS.indexOf(st.step) >= 0) {
+    return reply_(u.replyToken, quick_('好，已經取消了，剛剛填的都沒有送出。\n想再回報的時候，按下面的「📷 重新回報」就可以。', [{ label: '📷 重新回報', say: '回報問題' }]));
+  }
+  return reply_(u.replyToken, '好，已經取消了。');
 }
 
 /* ---------- 文字 ---------- */
@@ -61,7 +76,7 @@ function handleText_(u, text) {
   if ((m = t.match(/^(?:🚧\s*)?(?:處理中|施工中|在處理了?)\s*#?\s*(I[0-9a-z]+)\s*$/i))) return voteFromLine_(u, normId_(m[1]), 'working');
   if ((m = t.match(/^(?:📷\s*)?修好(?:後的)?照片\s*#?\s*(I[0-9a-z]+)/i))) return startFillPhoto_(u, normId_(m[1]), 'fixed');
   if ((m = t.match(/^(?:💬\s*)?(?:意見回饋|回饋|給建議|我有建議)([\s\S]*)$/))) return feedbackCommand_(u, m[1]);
-  if (/^取消$/.test(t)) { clearState_(u); return reply_(u.replyToken, '已取消。想回報時輸入「回報問題」就可以重新開始。'); }
+  if (CANCEL_WORDS.test(t)) return cancelFlow_(u, st);
 
   if (/^(📤\s*)?(分享|推薦|邀請)(給)?(朋友|親友|好友|家人|鄰居)?$/.test(t)) return shareReply_(u);
   if (/^(📖\s*)?(說明|使用說明|help)$/i.test(t)) return reply_(u.replyToken, helpMessage_());
@@ -93,8 +108,8 @@ function handleText_(u, text) {
     }
     st.text = ((st.text ? st.text + '\n' : '') + t).slice(0, 1000);
     setState_(u, st);
-    return reply_(u.replyToken, quick_('收到。還要補充照片嗎？沒有的話按「完成」。', [
-      { label: '✅ 完成', data: 'a=done' }, { cameraRoll: true, label: '選照片' }, { camera: true, label: '拍照' }
+    return reply_(u.replyToken, quick_('收到 👍 還有照片可以傳；都好了就按「✅ 完成」。', [
+      { label: '✅ 完成', data: 'a=done' }, { cameraRoll: true, label: '選照片' }, { camera: true, label: '拍照' }, CANCEL_BTN
     ]));
   }
 
@@ -125,11 +140,12 @@ function startReport_(u, init) {
   if (init.photo) st.photos.push(init.photo);
   setState_(u, st);
   reply_(u.replyToken, quick_(
-    '請傳送問題的位置 📍\n\n' +
-    '・問題在一個地方（例如一個坑洞）：傳那個地方。\n' +
-    '・問題是一整段路（例如整段標線看不清楚）：先傳「起點」，下一步會請你再傳「終點」。從起點到終點的方向，就是你經過的方向，這樣才知道問題在路的哪一側。\n\n' +
-    '不在現場也沒關係：打開位置後可以拖動地圖上的圖釘，到家再回報就好。\n⚠️ 開車、騎車或走路時，請先停下來，到安全的地方再操作手機。',
-    [{ location: true, label: '傳送位置' }, { label: '取消', data: 'a=cancel' }]));
+    '📍 第一步：問題在哪裡？\n\n' +
+    '按下面的「傳送位置」，把地圖上的圖釘移到問題的地方，再送出。\n' +
+    '不在現場也可以，移動圖釘就好。\n\n' +
+    '如果問題是一整段路，先傳「開始」的地方，等一下會再問「結束」的地方。\n\n' +
+    '⚠️ 開車、騎車時請先停到安全的地方再操作。\n不想回報了，隨時按「✖️ 取消」。',
+    [{ location: true, label: '傳送位置' }, CANCEL_BTN]));
 }
 
 function rateLimit_(u, consume) {
@@ -161,8 +177,8 @@ function handleLocation_(u, m) {
   // 終點
   var len = distanceM_(st.lat, st.lng, m.latitude, m.longitude);
   if (len > cfgNum_('segment_max_m')) {
-    return reply_(u.replyToken, quick_('這一段約 ' + Math.round(len) + ' 公尺，有點長。請分成幾段回報，這次先傳一個比較近的終點 🙏',
-      [{ location: true, label: '重新傳終點' }, { label: '改成一個點', data: 'a=shape&v=point' }]));
+    return reply_(u.replyToken, quick_('這一段大約 ' + Math.round(len) + ' 公尺，有點長。\n請再傳一次，選近一點的「結束」地方 🙏',
+      [{ location: true, label: '重新傳結束的地方' }, { label: '改成一個地方', data: 'a=shape&v=point' }, CANCEL_BTN]));
   }
   st.lat2 = m.latitude; st.lng2 = m.longitude; st.lengthM = Math.round(len);
   st.direction = directionText_(st.lat, st.lng, st.lat2, st.lng2);
@@ -182,8 +198,8 @@ function handleImage_(u, m) {
   st.photos = (st.photos || []).concat([fileId]).slice(0, 3);
   setState_(u, st);
   if (st.step === 'extra') {
-    return reply_(u.replyToken, quick_('收到照片 📷 還有要補充的嗎？沒有的話按「完成」。', [
-      { label: '✅ 完成', data: 'a=done' }, { cameraRoll: true, label: '再選一張' }
+    return reply_(u.replyToken, quick_('照片收到了 📷 想多說幾句可以直接打字；都好了就按「✅ 完成」。', [
+      { label: '✅ 完成', data: 'a=done' }, { cameraRoll: true, label: '再選一張' }, CANCEL_BTN
     ]));
   }
   return askCurrent_(u, st, '收到照片 📷 ');
@@ -203,7 +219,7 @@ function handlePostback_(u, data) {
   var p = parsePostback_(data);
   var st = getState_(u);
 
-  if (p.a === 'cancel') { clearState_(u); return reply_(u.replyToken, '已取消。想回報時輸入「回報問題」就可以重新開始。'); }
+  if (p.a === 'cancel') return cancelFlow_(u, st);
   if (p.a === 'vote') return voteFromLine_(u, p.id, p.k || 'vote');
   if (p.a === 'near' || p.a === 'obs') return nearbyStart_(u);
   if (p.a === 'pts') return pointsAction_(u, p);
@@ -215,7 +231,7 @@ function handlePostback_(u, data) {
     return reply_(u.replyToken, '好，沒有摺疊。');
   }
   if (p.a === 'fb') return feedbackPick_(u, p.c);
-  if (!st) return reply_(u.replyToken, '這個按鈕已經過期了。輸入「回報問題」重新開始 🙏');
+  if (!st) return reply_(u.replyToken, quick_('這個按鈕已經過期了，剛剛的回報沒有送出。\n要重新回報的話，按下面的「📷 重新回報」。', [{ label: '📷 重新回報', say: '回報問題' }]));
 
   switch (p.a) {
     case 'shape':
@@ -250,7 +266,7 @@ function handlePostback_(u, data) {
     case 'confirm':
       if (st.step !== 'confirm') return askCurrent_(u, st);
       if (p.v === 'yes') return afterConfirm_(u, st);
-      if (p.v === 'fix') { st.step = 'fix'; setState_(u, st); return reply_(u.replyToken, '請直接打字告訴我哪裡要改，例如「是人孔蓋不是坑洞」。'); }
+      if (p.v === 'fix') { st.step = 'fix'; setState_(u, st); return askCurrent_(u, st); }
       break;
     case 'merge':
       if (st.step !== 'merge') return askCurrent_(u, st);
@@ -294,54 +310,59 @@ function stepAfterSev_(st) {
 
 function askCurrent_(u, st, prefix) {
   prefix = prefix || '';
-  var skip = { label: '跳過', data: '' };
   var msg;
+  // 「跳過」和「取消」放在最後，每一題都有取消
+  var tail = function (skipData) {
+    return (skipData ? [{ label: '不確定，跳過', data: skipData }] : []).concat([CANCEL_BTN]);
+  };
   switch (st.step) {
     case 'location':
-      msg = quick_(prefix + '請傳送問題的位置 📍（可以拖動圖釘，不一定要在現場）\n如果問題是一整段路，這次先傳「起點」。', [{ location: true, label: '傳送位置' }, { label: '取消', data: 'a=cancel' }]);
+      msg = quick_(prefix + '📍 問題在哪裡？\n按「傳送位置」，把圖釘移到問題的地方再送出。不在現場也可以。', [{ location: true, label: '傳送位置' }, CANCEL_BTN]);
       break;
     case 'shape':
-      msg = quick_(prefix + '這是一個點，還是一段路？\n\n' +
-        '📍 一個點：剛剛傳的位置就是問題所在。\n' +
-        '↔️ 一段路：剛剛傳的位置當作「起點」，接著再傳一次「終點」。從起點往終點，就是你經過的方向（例如往北），可以看出問題在路的哪一側。', [
-        { label: '📍 一個點', data: 'a=shape&v=point' },
-        { label: '↔️ 一段路', data: 'a=shape&v=segment' }]);
+      msg = quick_(prefix + '問題在一個地方，還是一整段路？\n\n' +
+        '📍 一個地方：例如一個坑洞、一個路口\n' +
+        '↔️ 一整段路：例如整段標線都看不清楚（等一下會再請你傳「結束」的地方）', [
+        { label: '📍 一個地方', data: 'a=shape&v=point' },
+        { label: '↔️ 一整段路', data: 'a=shape&v=segment' }, CANCEL_BTN]);
       break;
     case 'end':
-      msg = quick_(prefix + '請傳「終點」📍：沿著你經過的方向，把圖釘拖到這段問題結束的地方。\n剛剛傳的是起點，從起點往終點就是你經過的方向；如果問題只在路的某一側，這樣也能知道是哪一側。',
-        [{ location: true, label: '傳送終點' }, { label: '改成一個點', data: 'a=shape&v=point' }]);
+      msg = quick_(prefix + '📍 這段路在哪裡「結束」？\n剛剛傳的是開始的地方。請再按一次「傳送位置」，順著你經過的方向，把圖釘移到問題結束的地方。',
+        [{ location: true, label: '傳送位置' }, { label: '改成一個地方', data: 'a=shape&v=point' }, CANCEL_BTN]);
       break;
     case 'topic':
-      msg = quick_(prefix + '是哪一類問題？', topics_().filter(function (t) {
+      msg = quick_(prefix + '是哪一類問題？選最接近的一個就好。', topics_().filter(function (t) {
         return !(st.lat2 && POINT_ONLY_TOPICS.indexOf(t.id) >= 0);
       }).map(function (t) {
         return { label: t.name.slice(0, 20), data: 'a=topic&v=' + t.id, text: t.name };
-      }).concat([{ label: '取消', data: 'a=cancel' }]));
+      }).concat([CANCEL_BTN]));
       break;
     case 'cond':
       var tp = topicById_(st.topic);
-      msg = quick_(prefix + '比較接近哪一種狀況？', tp.conditions.map(function (c) {
+      msg = quick_(prefix + '比較像下面哪一種？不確定的話按「不確定，跳過」。', tp.conditions.map(function (c) {
         return { label: c, data: 'a=cond&v=' + encodeURIComponent(c), text: c };
-      }).concat([{ label: '跳過', data: 'a=cond&v=skip' }]));
+      }).concat(tail('a=cond&v=skip')));
       break;
     case 'sev':
-      msg = quick_(prefix + '有多嚴重？', SEVERITIES.map(function (s) {
+      msg = quick_(prefix + '經過那裡時，有多危險？', SEVERITIES.map(function (s) {
         return { label: s, data: 'a=sev&v=' + encodeURIComponent(s), text: s };
-      }).concat([{ label: '跳過', data: 'a=sev&v=skip' }]));
+      }).concat(tail('a=sev&v=skip')));
       break;
     case 'pos':
-      msg = quick_(prefix + '在道路的哪個位置？', positionChoices_(st).map(function (s) {
+      msg = quick_(prefix + '問題在道路的哪個位置？', positionChoices_(st).map(function (s) {
         return { label: s, data: 'a=pos&v=' + encodeURIComponent(s), text: s };
-      }).concat([{ label: '跳過', data: 'a=pos&v=skip' }]));
+      }).concat(tail('a=pos&v=skip')));
       break;
     case 'bus':
-      msg = quick_(prefix + '是哪一路公車？大約幾點遇到的？🚌\n直接打字告訴我，例如「綠17，早上 7 點半」。\n不確定或不是特定路線的話，按「跳過」。',
-        [{ label: '跳過', data: 'a=bus' }]);
+      msg = quick_(prefix + '🚌 是哪一路公車？大約幾點？\n直接打字就好，例如「綠17，早上 7 點半」。\n記不得的話按「不確定，跳過」。',
+        tail('a=bus'));
       break;
     case 'extra':
-      msg = quick_(prefix + (st.photos && st.photos.length ? '已經有照片了。' : '有照片嗎？（選填，手機照片或行車紀錄器截圖都可以）') +
-        '\n也可以打一句話補充。沒有的話直接按「完成」。', [
-        { label: '✅ 完成', data: 'a=done' }, { cameraRoll: true, label: '選照片' }, { camera: true, label: '拍照' }]);
+      msg = quick_(prefix + '最後一步 🙌\n' + (st.photos && st.photos.length
+        ? '照片已經收到了。想多說幾句可以直接打字。'
+        : '有照片的話，按「選照片」或「拍照」；也可以直接打字多說幾句。都可以不用。') +
+        '\n好了就按「✅ 完成」。', [
+        { label: '✅ 完成', data: 'a=done' }, { cameraRoll: true, label: '選照片' }, { camera: true, label: '拍照' }, CANCEL_BTN]);
       break;
     case 'confirm':
       msg = confirmMessage_(st, u);
@@ -350,13 +371,13 @@ function askCurrent_(u, st, prefix) {
       msg = mergeMessage_(st);
       break;
     case 'fix':
-      msg = '請直接打字告訴我哪裡要改。';
+      msg = quick_('哪裡不對？直接打字告訴我就好，例如「是人孔蓋，不是坑洞」。', [CANCEL_BTN]);
       break;
     case 'fillphoto':
-      msg = quick_('請傳一張照片 📷', [{ cameraRoll: true, label: '選照片' }, { camera: true, label: '拍照' }, { label: '取消', data: 'a=cancel' }]);
+      msg = quick_('請傳一張照片 📷', [{ cameraRoll: true, label: '選照片' }, { camera: true, label: '拍照' }, CANCEL_BTN]);
       break;
     default:
-      msg = '輸入「回報問題」就可以開始。';
+      msg = quick_('想回報問題的話，按下面的「📷 回報問題」。', [{ label: '📷 回報問題', say: '回報問題' }]);
   }
   reply_(u.replyToken, msg);
 }
@@ -385,7 +406,7 @@ function confirmMessage_(st, u) {
   if (st.busInfo) lines.push('🚌 ' + st.busInfo);
   if (!st.photos || !st.photos.length) lines.push('📷 沒有照片（會標成「待補照片」，之後路過的人可以幫忙補）');
   return quick_(lines.join('\n') + (u ? nickNoticeLine_(u) : ''), [
-    { label: '👍 對', data: 'a=confirm&v=yes' }, { label: '✏️ 修改', data: 'a=confirm&v=fix' }, { label: '取消', data: 'a=cancel' }]);
+    { label: '👍 對，送出', data: 'a=confirm&v=yes' }, { label: '✏️ 要修改', data: 'a=confirm&v=fix' }, CANCEL_BTN]);
 }
 
 function afterConfirm_(u, st) {
@@ -408,8 +429,9 @@ function mergeMessage_(st) {
     lines.push((i + 1) + '. 「' + c.title + '」' + c.count + ' 人遇過，距離約 ' + c.dist + ' 公尺');
     items.push({ label: '是第 ' + (i + 1) + ' 件', data: 'a=merge&v=' + i, text: '是第 ' + (i + 1) + ' 件' });
   });
-  lines.push('', '是同一件嗎？');
+  lines.push('', '是同一件嗎？是的話，會幫你算進那一件的人數。');
   items.push({ label: '都不是，是新問題', data: 'a=merge&v=none' });
+  items.push(CANCEL_BTN);
   return quick_(lines.join('\n'), items);
 }
 
@@ -439,7 +461,7 @@ function startFillPhoto_(u, issueId, kind) {
   reply_(u.replyToken, quick_((kind === 'fixed'
     ? '請傳一張「' + iss.title + '」修好後的照片 📷\n拍得到原本問題的位置就好。這張照片是結案的依據。\n⚠️ 請在安全的地方拍。'
     : '幫「' + iss.title + '」補一張照片 📷') + nickNoticeLine_(u), [
-    { cameraRoll: true, label: '選照片' }, { camera: true, label: '拍照' }, { label: '取消', data: 'a=cancel' }]));
+    { cameraRoll: true, label: '選照片' }, { camera: true, label: '拍照' }, CANCEL_BTN]));
 }
 
 function finishFillPhoto_(u, st, fileId) {
