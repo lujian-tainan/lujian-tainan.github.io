@@ -36,7 +36,7 @@ function publicIssueObj_(r, topicNames, confirmedCards, follows, contributors, e
     shape: r.shape, lat: round5_(r.lat), lng: round5_(r.lng),
     lat2: r.lat2 ? round5_(r.lat2) : null, lng2: r.lng2 ? round5_(r.lng2) : null,
     direction: r.direction, length_m: r.length_m || null,
-    path: r.shape === 'segment' && r.path ? String(r.path) : null,
+    path: r.shape === 'segment' && r.path && String(r.path) !== PATH_STRAIGHT ? String(r.path) : null,
     city: r.city, town: r.town, village: r.village, village_chief: r.village_chief,
     council_district: r.council_district, councilors: r.councilors, agency: r.agency,
     title: r.title, location_desc: r.location_desc, safety: truthy_(r.safety),

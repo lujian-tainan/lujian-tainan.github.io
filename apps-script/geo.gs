@@ -71,37 +71,61 @@ function shapeDistance_(a, b) {
 
 /* ---------- 一段路：沿著道路的形狀 ---------- */
 
-// OpenStreetMap 社群（FOSSGIS）的步行路線服務：步行不受單行道限制，畫出來是兩點間沿著道路最直接的走法。
-// 免費、量要小（每秒最多一次），所以只在新增一段路時查一次。
-var ROUTE_URL = 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/';
+// OpenStreetMap 社群（FOSSGIS）的路線服務。免費、量要小（每秒最多一次），所以只在新增一段路時查。
+var ROUTE_BASE = 'https://routing.openstreetmap.de/routed-';
+// 試的順序：
+// 1. 開車路線：會沿著主要道路走，回報的一段路多半就是這種。
+// 2. 開車路線反方向：起點往終點剛好逆著單行道時，反過來查就不會繞路（畫線不在乎方向）。
+// 3. 步行路線：人行道、巷弄這類開車到不了的地方。步行路線愛抄小巷近路，所以放最後。
+var ROUTE_TRIES = [{ profile: 'car', reverse: false }, { profile: 'car', reverse: true }, { profile: 'foot', reverse: false }];
+// 路線長度超過直線距離這麼多，就當作繞路或抄錯路，不採用
+var ROUTE_MAX_RATIO = 1.2, ROUTE_MAX_EXTRA_M = 60;
+// 管理者在 path 欄填這個字，地圖就固定畫直線，補算也不會再改它
+var PATH_STRAIGHT = '直線';
 
 /**
- * 問路線服務，拿到起點到終點沿著道路的形狀（Google 編碼折線字串，精度 5）。
- * 查不到、繞太遠（多半是定位偏到別條巷子）或端點離道路太遠時回傳空字串，地圖就照舊畫直線。
+ * 拿到起點到終點沿著道路的形狀（Google 編碼折線字串，精度 5）。
+ * 依 ROUTE_TRIES 的順序試，第一個長度合理、端點貼得到道路的就用；都不行回傳空字串，地圖就畫直線。
  */
 function roadPath_(lat, lng, lat2, lng2) {
   lat = Number(lat); lng = Number(lng); lat2 = Number(lat2); lng2 = Number(lng2);
   if (!lat || !lng || !lat2 || !lng2) return '';
+  var straight = distanceM_(lat, lng, lat2, lng2);
+  var maxLen = Math.max(straight * ROUTE_MAX_RATIO, straight + ROUTE_MAX_EXTRA_M);
+  for (var i = 0; i < ROUTE_TRIES.length; i++) {
+    if (i > 0) Utilities.sleep(1000); // 路線服務的使用規範：每秒最多一次
+    var t = ROUTE_TRIES[i];
+    var p = t.reverse ? [lat2, lng2, lat, lng] : [lat, lng, lat2, lng2];
+    var r = routeOnce_(t.profile, p[0], p[1], p[2], p[3]);
+    if (r === null) return ''; // 服務連不上：不用再試別的
+    if (r && r.distance <= maxLen) return r.geometry;
+  }
+  return '';
+}
+
+/** 問一次路線服務。回傳 { geometry, distance }；找不到合適路線回傳 false；服務連不上回傳 null。 */
+function routeOnce_(profile, lat, lng, lat2, lng2) {
   try {
-    var url = ROUTE_URL + lng.toFixed(6) + ',' + lat.toFixed(6) + ';' + lng2.toFixed(6) + ',' + lat2.toFixed(6) +
-      '?overview=full&geometries=polyline&steps=false';
+    var url = ROUTE_BASE + profile + '/route/v1/driving/' + lng.toFixed(6) + ',' + lat.toFixed(6) + ';' +
+      lng2.toFixed(6) + ',' + lat2.toFixed(6) + '?overview=full&geometries=polyline&steps=false';
     var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'User-Agent': 'lujian-tainan-bot/1.0' } });
-    if (res.getResponseCode() !== 200) return '';
+    if (res.getResponseCode() >= 500) return null;
+    if (res.getResponseCode() !== 200) return false;
     var d = JSON.parse(res.getContentText());
     var r = d && d.code === 'Ok' && d.routes && d.routes[0];
-    if (!r || !r.geometry) return '';
-    var straight = distanceM_(lat, lng, lat2, lng2);
-    if (Number(r.distance) > Math.max(straight * 1.6, straight + 80)) return '';
-    if ((d.waypoints || []).some(function (w) { return Number(w.distance) > 40; })) return '';
-    return String(r.geometry);
+    if (!r || !r.geometry) return false;
+    // 端點離道路太遠：多半是定位不準，畫出來會怪
+    if ((d.waypoints || []).some(function (w) { return Number(w.distance) > 40; })) return false;
+    return { geometry: String(r.geometry), distance: Number(r.distance) };
   } catch (e) {
     log_('路線查詢失敗 ' + e);
-    return '';
+    return null;
   }
 }
 
 /**
  * 管理用：把還沒有道路形狀的「一段路」補算一次（例如功能剛上線，或在試算表改了起點、終點並清空 path 欄）。
+ * path 填了「直線」的不會動。
  * 在 Apps Script 編輯器選這個函式按「執行」。每筆間隔 1 秒，遵守路線服務的使用規範。
  */
 function fillRoadPaths() {

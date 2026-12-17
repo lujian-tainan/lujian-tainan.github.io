@@ -155,8 +155,10 @@ function fetchMock(url, opt) {
     const [a, b] = url.split('/').pop().split('?')[0].split(';').map((s) => s.split(',').map(Number));
     const mid = [(a[0] + b[0]) / 2 + 0.0003, (a[1] + b[1]) / 2];
     const straight = Math.hypot((b[1] - a[1]) * 111000, (b[0] - a[0]) * 102000);
+    const isCar = url.includes('/routed-car/');
+    const far = routeMode === 'detour' || (routeMode === 'carDetour' && isCar);
     return resp(200, JSON.stringify({ code: 'Ok', routes: [{ geometry: encodePolyline([[a[1], a[0]], [mid[1], mid[0]], [b[1], b[0]]]),
-      distance: routeMode === 'detour' ? straight * 3 : straight * 1.1 }],
+      distance: far ? straight * 3 : straight * 1.1 }],
       waypoints: [{ distance: 3 }, { distance: 5 }] }));
   }
   if (url.startsWith('https://nominatim')) return resp(200, JSON.stringify([{ lat: '22.9910', lon: '120.2160' }]));
@@ -345,15 +347,22 @@ const seg = issues.find((r) => r.shape === 'segment');
 check(seg && seg.direction === '往北' && Number(seg.length_m) > 400, '路段已建立（' + (seg && seg.length_m) + ' 公尺）');
 
 console.log('\n== 一段路：沿著道路的形狀 ==');
-check(calls.route.length === 1 && calls.route[0].includes('/routed-foot/') && calls.route[0].includes('120.210000,23.000000;120.210000,23.004000'), '建立路段時問一次步行路線（經度在前）');
+check(calls.route.length === 1 && calls.route[0].includes('/routed-car/') && calls.route[0].includes('120.210000,23.000000;120.210000,23.004000'), '建立路段時先問開車路線（沿主要道路，經度在前）');
 check(seg && seg.path === encodePolyline([[23.0, 120.21], [23.002, 120.2103], [23.004, 120.21]]), '道路形狀存進 path 欄');
 {
   // 這筆在測試裡是待確認（不公開），直接檢查輸出用的物件
   const pub = ctx.publicIssueObj_(seg, {}, {}, {}, {}, {});
   check(pub && pub.path === seg.path, '公開資料帶出 path');
 }
+{
+  routeMode = 'carDetour'; const before = calls.route.length;
+  const p = ctx.roadPath_(23.0, 120.21, 23.004, 120.21);
+  const tried = calls.route.slice(before);
+  check(tried.length === 3 && tried[1].includes('/routed-car/') && tried[1].includes('120.210000,23.004000;120.210000,23.000000') && tried[2].includes('/routed-foot/'), '開車繞路（單行道）時反方向再試，最後才用步行');
+  check(p === encodePolyline([[23.0, 120.21], [23.002, 120.2103], [23.004, 120.21]]), '採用合理的步行路線');
+}
 routeMode = 'detour';
-check(ctx.roadPath_(23.0, 120.21, 23.004, 120.21) === '', '繞太遠（定位偏到別條巷子）就維持直線');
+check(ctx.roadPath_(23.0, 120.21, 23.004, 120.21) === '', '每種路線都繞太遠（例如步行鑽小巷）就維持直線');
 routeMode = 'down';
 check(ctx.roadPath_(23.0, 120.21, 23.004, 120.21) === '', '路線服務連不上就維持直線，不出錯');
 routeMode = 'ok';
@@ -365,6 +374,11 @@ check(ctx.roadPath_(23.0, 120.21, 23.004, 120.21) !== '', '恢復後查得到');
   check(res.done === 1 && calls.route.length === before + 1, '補算舊資料：只算沒有形狀的路段');
   check(ctx.find_('issues', 'id', seg.id).path === seg.path, '補算後寫回 path');
   check(ctx.fillRoadPaths().done === 0, '已經有形狀的不再查');
+  ctx.update_('issues', 'id', seg.id, { path: '直線' });
+  const b2 = calls.route.length;
+  check(ctx.fillRoadPaths().done === 0 && calls.route.length === b2, '管理者填「直線」的不會被補算蓋掉');
+  check(ctx.publicIssueObj_(ctx.find_('issues', 'id', seg.id), {}, {}, {}, {}, {}).path === null, '填「直線」時地圖畫直線');
+  ctx.update_('issues', 'id', seg.id, { path: seg.path });
 }
 
 console.log('\n== 太長的路段請分段 ==');
