@@ -84,8 +84,12 @@ ok(JSON.parse(r.body).note === 'v1', '單一問題可以讀');
 origin.data.A1 = { id: 'A1', note: 'v2' };
 r = await get('action=issue&id=A1');
 ok(r.cache === 'hit' && JSON.parse(r.body).note === 'v1', '沒加 fresh 時用快取');
+age('issue:A1', 10); origin.calls = [];
 r = await get('action=issue&id=A1&fresh=1');
 ok(r.cache === 'miss' && JSON.parse(r.body).note === 'v2', '加 fresh=1 拿到最新的');
+ok(origin.calls[0].endsWith('&fresh=1'), '也請 Apps Script 跳過它的快取');
+r = await get('action=issue&id=A1&fresh=1');
+ok(r.cache === 'hit' && origin.calls.length === 1, '3 秒內連按，不再問 Apps Script');
 r = await get('action=issue&id=A1');
 ok(JSON.parse(r.body).note === 'v2', '之後的讀取也是新的');
 

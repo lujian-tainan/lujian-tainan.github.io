@@ -339,6 +339,8 @@ a.sib:hover { border-color: var(--brand); }
 .locate-btn:hover { color: var(--brand); border-color: var(--brand); }
 .locate-btn.busy svg { animation: locate-pulse 1s ease-in-out infinite; }
 @keyframes locate-pulse { 50% { opacity: .3; } }
+.reload-btn.busy svg { animation: reload-spin .8s linear infinite; }
+@keyframes reload-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .locate-btn.busy svg { animation: none; opacity: .5; } }
 /* 「我的附近」篩選標籤：點了取消 */
 .near-tag { font: inherit; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--brand); background: var(--field); color: var(--brand); cursor: pointer; }

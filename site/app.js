@@ -67,7 +67,9 @@
     return get(CFG.READ_URL).catch(function () { return get(CFG.API_URL); });
   }
 
-  function load() {
+  // fresh：按「重新整理」時跳過快取，直接拿最新的
+  function load(fresh) {
+    var f = fresh ? '&fresh=1' : '';
     if (!CFG.API_URL) {
       state.demo = true;
       $('demoBanner').hidden = false;
@@ -75,7 +77,7 @@
         state.issues = d.issues; state.meta = d.meta;
       });
     }
-    return Promise.all([api('issues'), api('meta')]).then(function (res) {
+    return Promise.all([api('issues', f), api('meta', f)]).then(function (res) {
       state.issues = res[0].issues || []; state.meta = res[1];
     }).then(function () { $('reportBtn').href = addFriendUrl() || CFG.THREADS_URL || '#'; });
   }
@@ -105,6 +107,27 @@
     return b;
   };
   locate.addTo(map);
+  // 「重新整理」：跳過快取，重新拿問題清單；有打開的問題也一起更新
+  var reloadCtl = L.control({ position: 'topright' });
+  reloadCtl.onAdd = function () {
+    var b = L.DomUtil.create('button', 'locate-btn reload-btn');
+    b.type = 'button'; b.id = 'reloadBtn';
+    b.title = '重新整理，拿最新資料'; b.setAttribute('aria-label', '重新整理，拿最新資料');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    L.DomEvent.disableClickPropagation(b);
+    L.DomEvent.on(b, 'click', function () {
+      if (b.classList.contains('busy')) return;
+      b.classList.add('busy');
+      load(true).then(function () {
+        renderChips(); renderStats(); render();
+        if (state.sel && !$('detail').hidden) showDetail(state.sel, true);
+      }).catch(function (e) {
+        alert('沒有拿到最新資料，請稍後再試。'); console.error(e);
+      }).then(function () { b.classList.remove('busy'); });
+    });
+    return b;
+  };
+  reloadCtl.addTo(map);
   L.control.attribution({ position: 'bottomright', prefix: false }).addTo(map);
   // 底圖用 OpenStreetMap，再用 CSS 濾鏡淡化（見 style.css 的 .basemap）：顏色和文字退到背景，問題標記才看得清楚
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {

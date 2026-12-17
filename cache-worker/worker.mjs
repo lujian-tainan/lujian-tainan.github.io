@@ -15,7 +15,8 @@
  *   記憶體：同一個 Worker 執行個體內最快，但隨時可能被回收
  *   KV：跨執行個體、跨地區都看得到。只有內容真的變了才寫入，免費版每天 1000 次寫入很夠用
  *
- * 加上 fresh=1 會跳過快取，直接拿最新的（網頁操作完重新載入時用）。
+ * 加上 fresh=1 會跳過快取，直接拿最新的（網頁操作完重新載入、按「重新整理」時用），
+ * 也請 Apps Script 不要用它自己的快取。3 秒內剛拿過的就不再問，避免被一直按。
  */
 
 // 幾秒內算新鮮（直接回傳）；過了就先回傳舊的、背景更新
@@ -24,6 +25,8 @@ const FRESH = { issues: 60, meta: 300, issue: 60 };
 const MAX_STALE = 7 * 24 * 3600;
 // 記憶體最多放幾筆，避免單一問題的詳細資料無限累積
 const MEM_MAX = 500;
+// fresh=1 的保護：幾秒內剛向 Apps Script 拿過，就直接給剛拿到的，避免一直按重新整理把 Apps Script 打爆
+const MIN_FRESH = 3;
 
 const mem = new Map();
 const pending = new Map(); // 同一筆資料同時只向 Apps Script 要一次
@@ -65,10 +68,10 @@ function remember(key, entry) {
 }
 
 // 向 Apps Script 拿資料。回傳 { body, at, h, keep }；keep=false 表示不該存（例如找不到、出錯）
-async function fromOrigin(env, k) {
+async function fromOrigin(env, k, fresh) {
   const origin = String(env.ORIGIN_URL || '');
   if (!origin) throw new Error('ORIGIN_URL 沒有設定');
-  const res = await fetch(origin + (origin.indexOf('?') >= 0 ? '&' : '?') + k.query, { redirect: 'follow' });
+  const res = await fetch(origin + (origin.indexOf('?') >= 0 ? '&' : '?') + k.query + (fresh ? '&fresh=1' : ''), { redirect: 'follow' });
   const body = await res.text();
   let data;
   try { data = JSON.parse(body); } catch (e) { throw new Error('Apps Script 回傳的不是 JSON（' + res.status + '）'); }
@@ -77,10 +80,10 @@ async function fromOrigin(env, k) {
 }
 
 // 拿新資料並存起來：記憶體一定更新；KV 只有內容變了才寫
-async function refresh(env, k, old) {
+async function refresh(env, k, old, fresh) {
   if (pending.has(k.key)) return pending.get(k.key);
   const p = (async () => {
-    const got = await fromOrigin(env, k);
+    const got = await fromOrigin(env, k, fresh);
     if (!got.keep) return got;
     remember(k.key, got);
     if (env.CACHE && (!old || old.h !== got.h)) {
@@ -112,9 +115,9 @@ export default {
     if (!k) return reply(JSON.stringify({ error: 'unknown action' }), 400);
 
     try {
-      const fresh = url.searchParams.get('fresh') === '1';
       const old = await stored(env, k);
       const age = old ? (Date.now() - old.at) / 1000 : Infinity;
+      const fresh = url.searchParams.get('fresh') === '1' && age >= MIN_FRESH;
 
       if (old && !fresh && age < FRESH[k.action]) return reply(old.body, 200, { 'X-Cache': 'hit' });
       if (old && !fresh && age < MAX_STALE) {
@@ -122,7 +125,7 @@ export default {
         ctx.waitUntil(refresh(env, k, old).catch(() => {}));
         return reply(old.body, 200, { 'X-Cache': 'stale' });
       }
-      const got = await refresh(env, k, old);
+      const got = await refresh(env, k, old, fresh);
       return reply(got.body, 200, { 'X-Cache': 'miss' });
     } catch (e) {
       return reply(JSON.stringify({ error: 'upstream', detail: String(e && e.message || e) }), 502);
@@ -131,4 +134,4 @@ export default {
 };
 
 // 給測試用
-export const _test = { mem, pending, FRESH, MAX_STALE };
+export const _test = { mem, pending, FRESH, MAX_STALE, MIN_FRESH };

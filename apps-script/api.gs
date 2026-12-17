@@ -5,15 +5,16 @@
 
 function apiRoute_(p) {
   var action = p.action || 'issues';
-  if (action === 'issues') return cachedJson_('api:issues', 60, publicIssues_);
+  var fresh = String(p.fresh || '') === '1'; // 網頁按「重新整理」：不用快取，直接讀試算表
+  if (action === 'issues') return cachedJson_('api:issues', 60, publicIssues_, fresh);
   if (action === 'issue') return publicIssue_(String(p.id || ''));
-  if (action === 'meta') return cachedJson_('api:meta', 300, publicMeta_);
+  if (action === 'meta') return cachedJson_('api:meta', 300, publicMeta_, fresh);
   return { error: 'unknown action' };
 }
 
-function cachedJson_(key, ttl, fn) {
+function cachedJson_(key, ttl, fn, fresh) {
   var cache = CacheService.getScriptCache();
-  var hit = cache.get(key);
+  var hit = fresh ? null : cache.get(key);
   if (hit) return JSON.parse(hit);
   var data = fn();
   try { cache.put(key, JSON.stringify(data), ttl); } catch (e) { /* 超過快取大小就不快取 */ }
