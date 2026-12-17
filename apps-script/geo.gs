@@ -69,6 +69,54 @@ function shapeDistance_(a, b) {
     pointSegDist_(b.lat, b.lng, a.lat, a.lng, a.lat2, a.lng2), pointSegDist_(b.lat2, b.lng2, a.lat, a.lng, a.lat2, a.lng2));
 }
 
+/* ---------- 一段路：沿著道路的形狀 ---------- */
+
+// OpenStreetMap 社群（FOSSGIS）的步行路線服務：步行不受單行道限制，畫出來是兩點間沿著道路最直接的走法。
+// 免費、量要小（每秒最多一次），所以只在新增一段路時查一次。
+var ROUTE_URL = 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/';
+
+/**
+ * 問路線服務，拿到起點到終點沿著道路的形狀（Google 編碼折線字串，精度 5）。
+ * 查不到、繞太遠（多半是定位偏到別條巷子）或端點離道路太遠時回傳空字串，地圖就照舊畫直線。
+ */
+function roadPath_(lat, lng, lat2, lng2) {
+  lat = Number(lat); lng = Number(lng); lat2 = Number(lat2); lng2 = Number(lng2);
+  if (!lat || !lng || !lat2 || !lng2) return '';
+  try {
+    var url = ROUTE_URL + lng.toFixed(6) + ',' + lat.toFixed(6) + ';' + lng2.toFixed(6) + ',' + lat2.toFixed(6) +
+      '?overview=full&geometries=polyline&steps=false';
+    var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'User-Agent': 'lujian-tainan-bot/1.0' } });
+    if (res.getResponseCode() !== 200) return '';
+    var d = JSON.parse(res.getContentText());
+    var r = d && d.code === 'Ok' && d.routes && d.routes[0];
+    if (!r || !r.geometry) return '';
+    var straight = distanceM_(lat, lng, lat2, lng2);
+    if (Number(r.distance) > Math.max(straight * 1.6, straight + 80)) return '';
+    if ((d.waypoints || []).some(function (w) { return Number(w.distance) > 40; })) return '';
+    return String(r.geometry);
+  } catch (e) {
+    log_('路線查詢失敗 ' + e);
+    return '';
+  }
+}
+
+/**
+ * 管理用：把還沒有道路形狀的「一段路」補算一次（例如功能剛上線，或在試算表改了起點、終點並清空 path 欄）。
+ * 在 Apps Script 編輯器選這個函式按「執行」。每筆間隔 1 秒，遵守路線服務的使用規範。
+ */
+function fillRoadPaths() {
+  var done = 0, skipped = 0;
+  rows_('issues').forEach(function (r) {
+    if (r.shape !== 'segment' || !r.lat2 || r.path) return;
+    var p = roadPath_(r.lat, r.lng, r.lat2, r.lng2);
+    if (p) { update_('issues', 'id', r.id, { path: p }); done++; } else skipped++;
+    Utilities.sleep(1100);
+  });
+  try { CacheService.getScriptCache().remove('api:issues'); } catch (e) { /* 沒有快取 */ }
+  log_('道路形狀補算完成：' + done + ' 筆，維持直線 ' + skipped + ' 筆');
+  return { done: done, skipped: skipped };
+}
+
 /* ---------- 座標 → 縣市、區、里 ---------- */
 
 /** 查詢國土測繪中心 API。回傳 { city, town, village, villageCode }，查不到就是空字串。 */

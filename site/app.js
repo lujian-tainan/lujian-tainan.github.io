@@ -224,6 +224,29 @@
   }
   applyTheme(theme(), false);
 
+  // 解開後端存的道路形狀（Google 編碼折線，精度 5）→ [[lat, lng], ...]；格式不對就回傳 null
+  function decodePath(str) {
+    if (!str || typeof str !== 'string') return null;
+    var pts = [], i = 0, lat = 0, lng = 0;
+    try {
+      while (i < str.length) {
+        var vals = [0, 0];
+        for (var k = 0; k < 2; k++) {
+          var shift = 0, res = 0, b;
+          do {
+            if (i >= str.length) return null;
+            b = str.charCodeAt(i++) - 63;
+            res |= (b & 0x1f) << shift; shift += 5;
+          } while (b >= 0x20);
+          vals[k] = (res & 1) ? ~(res >> 1) : (res >> 1);
+        }
+        lat += vals[0]; lng += vals[1];
+        pts.push([lat / 1e5, lng / 1e5]);
+      }
+    } catch (e) { return null; }
+    return pts.length >= 2 ? pts : null;
+  }
+
   function drawMap(list) {
     group.clearLayers(); layers = {};
     // 嚴重的畫在最上面
@@ -231,7 +254,8 @@
       var layer;
       if (i.shape === 'segment' && i.lat2) {
         var w = 4 + level(i).n * 1.5;
-        var pts = [[i.lat, i.lng], [i.lat2, i.lng2]];
+        // 有道路形狀就沿著道路畫，沒有就畫起點到終點的直線
+        var pts = decodePath(i.path) || [[i.lat, i.lng], [i.lat2, i.lng2]];
         var casing = L.polyline(pts, { color: cssVar('--card'), weight: w + 4, opacity: 1, interactive: false });
         layer = L.polyline(pts, { color: markColor(i), weight: w, opacity: i.status === '已完成' ? .6 : 1, lineCap: 'round' });
         if (state.sel === i.id) casing.setStyle({ color: cssVar('--ink'), weight: w + 6 });

@@ -17,7 +17,7 @@ var SCHEMA = {
     'shape', 'lat', 'lng', 'lat2', 'lng2', 'direction', 'length_m', 'city', 'town', 'village', 'village_chief',
     'council_district', 'councilors', 'agency', 'title', 'location_desc', 'urgency', 'safety', 'contested_id',
     'needs_photo', 'photo_ids', 'report_count', 'vote_count', 'still_count', 'fixed_count', 'last_seen_at',
-    'case_no', 'status_at', 'prev_status', 'fixed_photo_ids'],
+    'case_no', 'status_at', 'prev_status', 'fixed_photo_ids', 'path'],
   reports: ['id', 'created_at', 'channel', 'user_hash', 'issue_id', 'raw_text', 'photo_file_id', 'photo_public',
     'llm_json', 'flags', 'status'],
   votes: ['issue_id', 'user_hash', 'kind', 'created_at'],

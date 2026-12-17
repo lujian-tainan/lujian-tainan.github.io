@@ -71,6 +71,7 @@ function saveReport_(u, st, choice) {
       topic: st.topic, condition: st.condition || '', severity: st.severity || '', position: st.position || '',
       shape: st.lat2 ? 'segment' : 'point', lat: st.lat, lng: st.lng, lat2: st.lat2 || '', lng2: st.lng2 || '',
       direction: st.direction || '', length_m: st.lengthM || '',
+      path: st.lat2 ? roadPath_(st.lat, st.lng, st.lat2, st.lng2) : '',
       city: geo.city || '', town: geo.town || '', village: geo.village || '', village_chief: geo.chief || '',
       council_district: geo.councilDistrict || '', councilors: geo.councilors || '', agency: geo.agency || '',
       title: title, location_desc: r.location_desc || '', urgency: r.urgency || '', safety: !!r.safety,

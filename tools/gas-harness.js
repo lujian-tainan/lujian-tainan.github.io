@@ -76,7 +76,7 @@ function makeFolder(id) {
     getFoldersByName: () => ({ hasNext: () => false }), createFolder: () => makeFolder('folder-public') };
 }
 
-const calls = { line: [], claude: [], mail: [], threads: [], nlsc: 0 };
+const calls = { line: [], claude: [], mail: [], threads: [], nlsc: 0, route: [] };
 let claudeMode = 'normal';
 
 function fakeClaude(body) {
@@ -119,6 +119,15 @@ function fakeClaude(body) {
   return JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(out) }], stop_reason: 'end_turn', usage: {} });
 }
 
+// Google 編碼折線（和網站解碼用的同一種格式）
+function encodePolyline(pts) {
+  let out = '', pl = 0, pn = 0;
+  const enc = (v) => { v = v < 0 ? ~(v << 1) : v << 1; let s = ''; while (v >= 0x20) { s += String.fromCharCode((0x20 | (v & 0x1f)) + 63); v >>= 5; } return s + String.fromCharCode(v + 63); };
+  for (const [la, ln] of pts) { const a = Math.round(la * 1e5), b = Math.round(ln * 1e5); out += enc(a - pl) + enc(b - pn); pl = a; pn = b; }
+  return out;
+}
+let routeMode = 'ok';
+
 function fetchMock(url, opt) {
   opt = opt || {};
   const resp = (code, text, blob) => ({ getResponseCode: () => code, getContentText: () => text, getBlob: () => blob || makeBlob([1, 2, 3]) });
@@ -139,6 +148,16 @@ function fetchMock(url, opt) {
     const [lng] = url.split('/').slice(-2).map(Number);
     if (lng > 121) return resp(200, '<townVillageItem><ctyName>臺北市</ctyName><townName>大安區</townName><villageName>某里</villageName><villageCode>63000020001</villageCode></townVillageItem>');
     return resp(200, '<townVillageItem><ctyCode>67000</ctyCode><ctyName>臺南市</ctyName><townCode>67000320</townCode><townName>東區</townName><villageCode>67000320001</villageCode><villageName>大學里</villageName></townVillageItem>');
+  }
+  if (url.startsWith('https://routing.openstreetmap.de/')) {
+    calls.route.push(url);
+    if (routeMode === 'down') return resp(503, 'busy');
+    const [a, b] = url.split('/').pop().split('?')[0].split(';').map((s) => s.split(',').map(Number));
+    const mid = [(a[0] + b[0]) / 2 + 0.0003, (a[1] + b[1]) / 2];
+    const straight = Math.hypot((b[1] - a[1]) * 111000, (b[0] - a[0]) * 102000);
+    return resp(200, JSON.stringify({ code: 'Ok', routes: [{ geometry: encodePolyline([[a[1], a[0]], [mid[1], mid[0]], [b[1], b[0]]]),
+      distance: routeMode === 'detour' ? straight * 3 : straight * 1.1 }],
+      waypoints: [{ distance: 3 }, { distance: 5 }] }));
   }
   if (url.startsWith('https://nominatim')) return resp(200, JSON.stringify([{ lat: '22.9910', lon: '120.2160' }]));
   if (url.startsWith('https://graph.threads.net')) {
@@ -324,6 +343,29 @@ pb(D, 'a=confirm&v=yes');
 issues = sheetRows('issues');
 const seg = issues.find((r) => r.shape === 'segment');
 check(seg && seg.direction === '往北' && Number(seg.length_m) > 400, '路段已建立（' + (seg && seg.length_m) + ' 公尺）');
+
+console.log('\n== 一段路：沿著道路的形狀 ==');
+check(calls.route.length === 1 && calls.route[0].includes('/routed-foot/') && calls.route[0].includes('120.210000,23.000000;120.210000,23.004000'), '建立路段時問一次步行路線（經度在前）');
+check(seg && seg.path === encodePolyline([[23.0, 120.21], [23.002, 120.2103], [23.004, 120.21]]), '道路形狀存進 path 欄');
+{
+  // 這筆在測試裡是待確認（不公開），直接檢查輸出用的物件
+  const pub = ctx.publicIssueObj_(seg, {}, {}, {}, {}, {});
+  check(pub && pub.path === seg.path, '公開資料帶出 path');
+}
+routeMode = 'detour';
+check(ctx.roadPath_(23.0, 120.21, 23.004, 120.21) === '', '繞太遠（定位偏到別條巷子）就維持直線');
+routeMode = 'down';
+check(ctx.roadPath_(23.0, 120.21, 23.004, 120.21) === '', '路線服務連不上就維持直線，不出錯');
+routeMode = 'ok';
+check(ctx.roadPath_(23.0, 120.21, 23.004, 120.21) !== '', '恢復後查得到');
+{
+  ctx.update_('issues', 'id', seg.id, { path: '' });
+  const before = calls.route.length;
+  const res = ctx.fillRoadPaths();
+  check(res.done === 1 && calls.route.length === before + 1, '補算舊資料：只算沒有形狀的路段');
+  check(ctx.find_('issues', 'id', seg.id).path === seg.path, '補算後寫回 path');
+  check(ctx.fillRoadPaths().done === 0, '已經有形狀的不再查');
+}
 
 console.log('\n== 太長的路段請分段 ==');
 say(D, '回報問題'); loc(D, 23.0, 120.21); pb(D, 'a=shape&v=segment'); loc(D, 23.05, 120.21);
