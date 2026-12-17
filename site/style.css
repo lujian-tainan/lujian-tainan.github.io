@@ -154,6 +154,7 @@ button, input { font: inherit; }
 .timeline .by b { color: var(--ink); font-weight: 700; }
 .timeline .by .lv { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; margin-left: 4px; }
 .timeline .who { color: var(--muted); }
+.timeline a { overflow-wrap: anywhere; }
 .timeline li.older { display: none; }
 .timeline.expanded li.older, .timeline.filtered li.older { display: list-item; }
 .timeline li[hidden] { display: none !important; }

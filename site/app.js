@@ -380,6 +380,22 @@
     });
   }
 
+  // 管理者紀錄裡的網址變成連結。網址後面緊接的中文標點、括號不算進網址；太長的只顯示前段
+  function linkUrls(t) {
+    var re = /https?:\/\/[^\s<>"'，。、；：！？（）「」『』【】]+/g, out = '', last = 0, m;
+    t = String(t || '');
+    while ((m = re.exec(t))) {
+      var url = m[0].replace(/[.,;:!?)\]]+$/, '');
+      out += esc(t.slice(last, m.index));
+      var label = url.replace(/^https?:\/\/(www\.)?/, '');
+      if (label.length > 40) label = label.slice(0, 38) + '…';
+      out += '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(label) + '</a>';
+      last = m.index + url.length;
+      re.lastIndex = last;
+    }
+    return out + esc(t.slice(last));
+  }
+
   function linkify(t) {
     return esc(t).replace(/https?:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }).replace(/\n/g, '<br>');
   }
@@ -511,7 +527,7 @@
       var bodyHtml = t.folded
         ? '<details class="folded"><summary>這則被多人摺疊了（不是在描述狀況）・點開看</summary>' + esc(text) +
           '<div class="tl-undo">' + actLink('', '收回摺疊 ' + t.id, '我摺過，按錯了要收回') + '</div></details>'
-        : esc(text);
+        : k === 'admin' ? linkUrls(text) : esc(text); // 管理者寫的紀錄可以附原文網址；民眾寫的本來就不能放網址
       return { group: group, html: head + bodyHtml, k: k };
     }).reverse();
     var counts = {};
