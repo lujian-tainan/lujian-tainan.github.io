@@ -1,6 +1,7 @@
 /**
  * 網頁應用程式入口。
- * - doPost：接收 LINE webhook；或網站用 LINE 登入後送來的動作（body 有 web: true，見 web.gs）。
+ * - doPost：接收 LINE webhook；或網站用 LINE 登入後送來的動作（body 有 web: true，見 web.gs）；
+ *   或管理者匯入 Threads 貼文（body 有 admin_import: true，見 import.gs）。
  * - doGet：提供公開地圖讀取的資料（只輸出可公開的欄位，見 api.gs）。
  *
  * 安全說明：Apps Script 讀不到 HTTP 標頭，所以無法驗證 LINE 的 X-Line-Signature。
@@ -11,6 +12,7 @@
 function doPost(e) {
   var body = parseJson_(e && e.postData && e.postData.contents, null);
   if (body && body.web === true) return webAction_(body); // 網站：靠 LINE 登入的憑證確認身分，不用網址密鑰
+  if (body && body.admin_import === true) return adminImport_(body); // 管理者匯入：靠內容裡的專用密鑰，見 import.gs
   var key = (e && e.parameter && e.parameter.k) || '';
   // 被擋下的原因寫進「執行項目」的記錄（不印出密鑰本身），LINE 沒回應時才查得到
   if (!key) { trace_('Webhook 被忽略：網址沒有 ?k= 密鑰'); return ok_(); }

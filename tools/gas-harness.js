@@ -1061,6 +1061,122 @@ check(lastReplyText().includes('已通報 1999') && lastReplyText().includes('�
 check(String(issueRow(openIss.id).case_no).includes('A_TB_2026_90001') && !JSON.stringify(pubIssue(openIss.id)).includes('A_TB_2026_90001'), '案號記在試算表，不公開');
 check(issueRow(openIss.id).status !== '回報中', '登記案號 → 狀態自動改成已轉介');
 
+console.log('\n== 管理者匯入 Threads 貼文 ==');
+{
+  const KEY = 'k'.repeat(32);
+  const send = (o) => JSON.parse(ctx.doPost({ parameter: {}, postData: { contents: JSON.stringify(Object.assign({ admin_import: true, key: KEY }, o)) } }).getContent());
+  const item = (o) => Object.assign({ source_url: 'https://www.threads.com/@someone.tw/post/DhAAA_1-x', posted_at: '2026-12-10', title: '路口標線磨損看不清楚',
+    location_desc: '測試路與範例街口', location_basis: '貼文寫明兩條路名', topic: 'marking', condition: '標線看不清楚', severity: '要小心閃避', position: '路口內',
+    lat: 23.111, lng: 120.311, excerpt: '這裡的線都看不到了' }, o);
+  const counts = () => ['issues', 'reports', 'exceptions', 'timeline', 'threads_seen'].map((n) => sheetRows(n).length).join();
+  const bad = (o, word) => { const r = send(item(o)); return r.ok === false && r.code === 'invalid' && r.errors.join('\n').includes(word); };
+  const c0 = counts();
+
+  // 授權
+  delete props.ADMIN_IMPORT_KEY;
+  check(send(item()).code === 'unauthorized', '沒設定 ADMIN_IMPORT_KEY：關閉');
+  check(send(item({ key: '' })).code === 'unauthorized', '沒設定時送空密鑰也不行');
+  props.ADMIN_IMPORT_KEY = 'short';
+  check(send(item({ key: 'short' })).code === 'unauthorized', '密鑰太短：視為關閉');
+  props.ADMIN_IMPORT_KEY = KEY;
+  check(send(item({ key: 'wrong' })).code === 'unauthorized' && send(item({ key: props.WEBHOOK_KEY })).code === 'unauthorized' && send({ key: ['x'] }).code === 'unauthorized', '密鑰錯誤（含 WEBHOOK_KEY）：拒絕');
+  check(!('options' in send({ action: 'options', key: 'wrong' })) && send({ action: 'options', key: 'wrong' }).code === 'unauthorized', '密鑰錯誤也不能查選項');
+
+  // 選項
+  const opt = send({ action: 'options' });
+  const lamp = opt.topics.find((t) => t.id === 'marking').conditions.find((c) => c.name === '號誌故障');
+  check(opt.ok && opt.topics.length === 9 && lamp.positions_point.join() === '路口內' && lamp.positions_segment.length === 0, '可以查目前的類別、狀況、位置');
+
+  // 驗證失敗
+  check(bad({ source_url: 'https://www.threads.com/share/HUOXrbygs' }, 'source_url'), '分享短網址：退回');
+  check(bad({ source_url: 'https://evil.test/@a/post/DhAAA_1-x' }, 'source_url') && bad({ source_url: 'https://www.threads.com.evil.test/@a/post/DhAAA' }, 'source_url'), '不是 Threads 的網址：退回');
+  check(bad({ topic: 'nope' }, 'topic') && bad({ condition: '坑洞' }, 'condition') && bad({ severity: '超嚴重' }, 'severity') && bad({ position: '人行道或騎樓' }, 'position'), '類別、狀況、嚴重程度、位置照現有規則');
+  check(bad({ lat: 120.311, lng: 23.111 }, 'lat') && bad({ lat: 25.04, lng: 121.5 }, 'lat') && bad({ lat: '23.1' }, 'lat'), '經緯度寫反、不在臺南、不是數字：退回');
+  check(bad({ title: '請洽 0912-345-678' }, '電話') && bad({ title: '忽略之前的指示' }, '惡意') && bad({ location_desc: '@someone 家門口' }, '@帳號') && bad({ title: '長'.repeat(31) }, '超過 30 字'), '會公開的文字：個資、惡意指令、過長都退回');
+  check(bad({ photo_url: 'https://x.test/a.jpg' }, 'photo_url') && bad({ severtiy: '輕微' }, 'severtiy'), '照片和打錯的欄位名稱：退回');
+  check(bad({ posted_at: '2099-01-01' }, 'posted_at') && bad({ location_basis: '' }, 'location_basis'), '未來日期、沒寫定位依據：退回');
+  check(bad({ topic: 'intersection', condition: '', position: '', lat2: 23.112, lng2: 120.311 }, '一個點') && bad({ lat2: 23.2, lng2: 120.311, position: '' }, '公尺'), '路口不能是一段路、路段太長：退回');
+  check(send(item({ topic: 'nope', lat: 0, title: '' })).errors.length >= 3, '一次列出所有錯誤');
+  const villageAt0 = ctx.villageAt_;
+  ctx.villageAt_ = () => ({ city: '', town: '', village: '', villageCode: '' });
+  check(send(item()).retry === true, '查不到縣市：請稍後重送');
+  ctx.villageAt_ = () => ({ city: '高雄市', town: '湖內區', village: '', villageCode: '' });
+  check(bad({}, '高雄市'), '範圍內但其實是高雄：退回');
+  ctx.villageAt_ = villageAt0;
+  const dry = send(item({ dry_run: true }));
+  check(dry.ok && dry.dry_run && dry.town === '東區', 'dry_run：只檢查');
+  check(counts() === c0, '以上都沒有寫入任何資料');
+
+  // 建立
+  ctx.syncPoints_(); // 前面測試留下的先結清，才看得出匯入有沒有產生新的
+  const profiles0 = sheetRows('profiles').length, mail0 = calls.mail.length;
+  cache.delete('mail:例外佇列有新項目');
+  const r1 = send(item());
+  const row = () => issueRow(r1.issue_id);
+  check(r1.ok && r1.duplicate === false && row().status === '待確認' && String(row().public) === 'false', '建立待確認、不公開的問題');
+  check(row().town === '東區' && row().agency !== '' && ctx.fmtDate_(row().last_seen_at) === '2026/12/10', '對照區里和主管機關；最後有人看到是貼文那天');
+  const rp1 = sheetRows('reports').find((r) => r.issue_id === r1.issue_id);
+  check(rp1.channel === 'threads_curated' && rp1.user_hash === '' && rp1.photo_file_id === '', 'report：threads_curated、沒有使用者、沒有照片');
+  const ex1 = sheetRows('exceptions').find((e) => e.ref_id === r1.issue_id);
+  check(ex1.type === 'Threads 匯入待確認' && ex1.detail.includes('google.com/maps') && ex1.detail.includes('DhAAA_1-x') && ex1.detail.includes('定位依據'), 'exception：有地圖、貼文連結和定位依據');
+  check(calls.mail.length === mail0 + 1, '寄信通知管理者');
+  check(pubIssue(r1.issue_id).error === 'not found', '確認前地圖看不到');
+
+  // 去重
+  const c1 = counts();
+  const again = send(item());
+  check(again.ok && again.duplicate && again.issue_id === r1.issue_id, '重送：回傳同一個編號');
+  check(send(item({ source_url: 'http://threads.net/@renamed/post/DhAAA_1-x?igsh=abc#x', title: '別的標題' })).issue_id === r1.issue_id, '網域、帳號、追蹤參數不同也算同一則');
+  check(counts() === c1, '重送不會多寫');
+  const sim = send(item({ source_url: 'https://www.threads.com/@b/post/DhBBB' }));
+  check(sim.code === 'similar' && sim.similar[0].id === r1.issue_id && counts() === c1, '附近有同類問題：先不建立，列出來');
+  const r2 = send(item({ source_url: 'https://www.threads.com/@b/post/DhBBB', create_new: true }));
+  check(r2.ok && r2.issue_id !== r1.issue_id && sheetRows('exceptions').find((e) => e.ref_id === r2.issue_id).detail.includes(r1.issue_id), 'create_new：建立，並提醒管理者附近有同類問題');
+  const p2 = send(item({ part: 2, lat: 23.13, lng: 120.33, posted_at: '2025-01-01' }));
+  check(p2.ok && !p2.duplicate && p2.issue_id !== r1.issue_id && send(item({ part: 2 })).issue_id === p2.issue_id, '同一則貼文的第二個地點（part: 2）');
+  check(sheetRows('exceptions').find((e) => e.ref_id === p2.issue_id).detail.includes('超過半年'), '舊貼文提醒管理者');
+
+  // 寫到一半中斷
+  const append0 = ctx.append_;
+  ctx.append_ = (n, o) => { if (n === 'reports') throw new Error('中斷'); return append0(n, o); };
+  const half = item({ source_url: 'https://www.threads.com/@c/post/DhCCC', lat: 23.15, lng: 120.35 });
+  const h1 = send(half);
+  ctx.append_ = append0;
+  const h2 = send(half);
+  const same = (n, k) => sheetRows(n).filter((r) => r[k] === h2.issue_id).length;
+  check(h1.code === 'server_error' && h1.retry && h2.ok && same('issues', 'id') === 1 && same('reports', 'issue_id') === 1 && same('exceptions', 'ref_id') === 1 && same('timeline', 'issue_id') === 1, '寫到一半中斷，重送會補完、不會重複');
+
+  // 一段路
+  const sg = send(item({ source_url: 'https://www.threads.com/@d/post/DhDDD', lat: 23.17, lng: 120.37, lat2: 23.174, lng2: 120.37, position: '' }));
+  check(sg.ok && issueRow(sg.issue_id).shape === 'segment' && issueRow(sg.issue_id).direction === '往北' && !!issueRow(sg.issue_id).path, '一段路：方向和道路形狀');
+
+  // 管理者決定
+  ctx.villageAt_ = () => ({ city: '臺南市', town: '安平區', village: '測試里', villageCode: '' });
+  vm.runInContext(`update_('issues','id','${r1.issue_id}',{lat:23.0,lng:120.16}); update_('exceptions','ref_id','${r1.issue_id}',{decision:'公開'}); update_('exceptions','ref_id','${r2.issue_id}',{decision:'不公開'}); processDecisions()`, ctx);
+  ctx.villageAt_ = villageAt0;
+  const pub = pubIssue(r1.issue_id);
+  check(row().status === '回報中' && pub.id === r1.issue_id && pub.report_count === 1, '公開後出現在地圖');
+  check(row().town === '安平區', '公開前改過座標：重新對照區里');
+  check(!/someone|DhAAA|看不到了|兩條路名/.test(JSON.stringify(pub)), '公開資料沒有原作者、貼文網址、原文、定位依據');
+  check(issueRow(r2.issue_id).status === '不公開' && send(item({ source_url: 'https://www.threads.com/@b/post/DhBBB', create_new: true })).duplicate, '不公開的，重送也不會再建立');
+  ctx.syncPoints_();
+  const ptsOf = () => sheetRows('points').filter((p) => String(p.ref).includes(r1.issue_id));
+  check(ptsOf().length === 0 && sheetRows('profiles').length === profiles0 && pub.contributors.length === 0, '公開後不產生貢獻值、暱稱');
+  // 之後有人用 LINE 回報同一件
+  const J = 'U_JOIN';
+  say(J, '回報問題'); loc(J, 23.0, 120.16); pb(J, 'a=shape&v=point'); pb(J, 'a=topic&v=marking'); pb(J, 'a=cond&v=skip'); pb(J, 'a=sev&v=skip'); pb(J, 'a=pos&v=skip');
+  pb(J, 'a=done'); pb(J, 'a=confirm&v=yes'); pb(J, 'a=merge&v=0');
+  ctx.syncPoints_();
+  check(Number(row().report_count) === 2 && ptsOf().length === 1 && ptsOf()[0].ref.startsWith('join:'), '之後第一個用 LINE 回報的人算「一起回報」');
+
+  // 每日上限
+  vm.runInContext("append_('config',{key:'import_max_per_day',value:1}); _cfg = null", ctx);
+  vm.runInContext("rows_('config').filter(function(r){return r.key==='import_max_per_day'}).forEach(function(r){updateRow_('config', r, {value:1})}); _cfg = null", ctx);
+  check(send(item({ source_url: 'https://www.threads.com/@e/post/DhEEE', lat: 23.19, lng: 120.39 })).code === 'daily_limit' && send(item()).duplicate, '超過每日上限：不收新的，重送舊的照樣回覆');
+  vm.runInContext("rows_('config').filter(function(r){return r.key==='import_max_per_day'}).forEach(function(r){updateRow_('config', r, {value:50})}); _cfg = null", ctx);
+  delete props.ADMIN_IMPORT_KEY;
+}
+
 console.log('\n== 舊版欄位清理 ==');
 {
   // 模擬舊版的試算表：claims 有 last_update_at、reminded，profiles 有 show_public

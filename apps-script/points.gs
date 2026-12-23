@@ -95,7 +95,8 @@ function syncPointsLocked_() {
   var reports = rows_('reports').slice().sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
   var first = {};
   reports.forEach(function (r) {
-    if (r.channel === 'line' || r.channel === 'threads') { if (!first[r.issue_id]) first[r.issue_id] = r.user_hash || '-'; }
+    // 管理者匯入的也算第一則（沒有 user_hash，不給分）：之後第一個用 LINE 回報的人是「一起回報」，不是「新問題」
+    if (r.channel === 'line' || r.channel === 'threads' || r.channel === IMPORT_CHANNEL) { if (!first[r.issue_id]) first[r.issue_id] = r.user_hash || '-'; }
   });
   reports.forEach(function (r) {
     var iss = issues[r.issue_id];

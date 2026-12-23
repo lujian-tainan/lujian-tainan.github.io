@@ -83,6 +83,7 @@ var CONFIG_DEFAULTS = [
   ['refdata_url', '', '對照資料的網址（第 6 章部署地圖後填入，例如 https://lujian-tainan.github.io/data/）'],
   ['threads_enabled', 'FALSE', 'Threads 串接完成後改成 TRUE'],
   ['threads_autoreply', 'TRUE', '是否自動回覆 Threads 留言'],
+  ['import_max_per_day', 50, '管理者匯入 Threads 貼文，每天最多幾筆（要有 ADMIN_IMPORT_KEY 才會開放）'],
   ['notify_progress', 'TRUE', '問題有進度時，是否用 LINE 推播通知回報者（會用到推播額度）'],
   ['feedback_max_per_day', 5, '同一個 LINE 帳號每天最多送幾則意見回饋'],
   ['feedback_theme_bump', 5, '同一個建議主題累積到幾人，自動升一級優先度（0 表示不升級）'],
@@ -320,8 +321,9 @@ function now_() { return new Date(); }
 
 function newId_(prefix) {
   var d = Utilities.formatDate(new Date(), APP_TZ_(), 'yyMMdd');
-  var r = Math.floor(Math.random() * 46656).toString(36);
-  while (r.length < 3) r = '0' + r;
+  // 4 碼（約 168 萬種）：3 碼在一天新增上百筆時，有一成機率撞號
+  var r = Math.floor(Math.random() * 1679616).toString(36);
+  while (r.length < 4) r = '0' + r;
   return prefix + d + r;
 }
 

@@ -329,6 +329,7 @@ function processDecisions() {
     if (iss && e.decision === '公開') {
       var patch = { public: true, updated_at: now_() };
       if (String(iss.status) === '待確認') patch.status = '回報中';
+      if (e.type === IMPORT_EXCEPTION) { var pp = importPlacePatch_(iss); Object.keys(pp).forEach(function (k) { patch[k] = pp[k]; }); } // import.gs
       if (!iss.photo_ids) {
         var rep = rows_('reports').filter(function (r) { return r.issue_id === iss.id && truthy_(r.photo_public) && r.photo_file_id; })[0];
         if (rep) { patch.photo_ids = publishPhoto_(String(rep.photo_file_id).split(',')[0]); patch.needs_photo = !patch.photo_ids; }
