@@ -2,7 +2,9 @@
  * 管理者匯入：把 Threads 上公開貼文提到的問題，整理後一筆一筆送進「待確認」。
  *
  * - 和 LINE、網站共用同一個網址：doPost 看到 admin_import: true 就轉到這裡。
- * - 身分：內容裡的 key 要和指令碼屬性 ADMIN_IMPORT_KEY 一樣。沒設定（或太短）就整個關閉。
+ * - 身分：密鑰要和指令碼屬性 ADMIN_IMPORT_KEY 一樣。沒設定（或太短）就整個關閉。
+ *   可以放在內容的 key，或網址的 ?import_key=（有些工具的密鑰保管庫只能填網址，Apps Script 又讀不到標頭）。
+ *   內容有 key 就只看內容，沒有才看網址。
  *   這把密鑰會交給外部的整理工具，所以和其他密鑰分開，而且只能做一件事：新增「待確認」的問題。
  *   它不能公開、修改或刪除任何東西；要不要上地圖，一律由管理者在 exceptions 分頁決定。
  * - 同一則貼文只收一次（用貼文代碼判斷，記在 threads_seen），重送會回傳第一次的結果。
@@ -19,11 +21,12 @@ var TAINAN_BOX = { latMin: 22.85, latMax: 23.45, lngMin: 120.0, lngMax: 120.7 };
 var IMPORT_FIELDS = ['admin_import', 'key', 'action', 'dry_run', 'create_new', 'source_url', 'part', 'posted_at', 'excerpt',
   'title', 'location_desc', 'location_basis', 'topic', 'condition', 'severity', 'position', 'lat', 'lng', 'lat2', 'lng2'];
 
-function adminImport_(body) {
+function adminImport_(body, params) {
   var out;
+  var key = body.key !== undefined ? body.key : params && params.import_key;
   try {
     var want = prop_('ADMIN_IMPORT_KEY');
-    if (want.length < IMPORT_KEY_MIN || typeof body.key !== 'string' || body.key !== want) {
+    if (want.length < IMPORT_KEY_MIN || typeof key !== 'string' || key !== want) {
       // 對外不說是沒開放還是密鑰錯；原因只寫在執行記錄
       log_('匯入被拒絕：' + (!want ? '沒有設定 ADMIN_IMPORT_KEY' : want.length < IMPORT_KEY_MIN ? 'ADMIN_IMPORT_KEY 太短，至少 ' + IMPORT_KEY_MIN + ' 個字' : '密鑰不對'));
       out = { ok: false, code: 'unauthorized', error: '未授權' };

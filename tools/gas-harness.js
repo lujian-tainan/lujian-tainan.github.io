@@ -1082,6 +1082,16 @@ console.log('\n== 管理者匯入 Threads 貼文 ==');
   check(send(item({ key: 'wrong' })).code === 'unauthorized' && send(item({ key: props.WEBHOOK_KEY })).code === 'unauthorized' && send({ key: ['x'] }).code === 'unauthorized', '密鑰錯誤（含 WEBHOOK_KEY）：拒絕');
   check(!('options' in send({ action: 'options', key: 'wrong' })) && send({ action: 'options', key: 'wrong' }).code === 'unauthorized', '密鑰錯誤也不能查選項');
 
+  // 密鑰放在網址
+  const sendQ = (q, o) => JSON.parse(ctx.doPost({ parameter: q, postData: { contents: JSON.stringify(Object.assign({ admin_import: true, action: 'options' }, o)) } }).getContent());
+  check(sendQ({ import_key: KEY }).ok, '密鑰放在網址的 import_key：可以');
+  check(['wrong', ''].every((k) => sendQ({ import_key: k }).code === 'unauthorized') && sendQ({}).code === 'unauthorized' && sendQ({ k: KEY }).code === 'unauthorized', '網址密鑰錯誤、空白、沒給、放錯參數：拒絕');
+  check(sendQ({ import_key: KEY }, { key: 'wrong' }).code === 'unauthorized', '內容有 key 就只看內容');
+  props.ADMIN_IMPORT_KEY = '';
+  check(sendQ({ import_key: '' }).code === 'unauthorized', '沒設定時，網址送空密鑰也不行');
+  props.ADMIN_IMPORT_KEY = KEY;
+  check(sendQ({ import_key: KEY }, item({ action: 'import', dry_run: true })).dry_run === true, '網址密鑰也能送資料');
+
   // 選項
   const opt = send({ action: 'options' });
   const lamp = opt.topics.find((t) => t.id === 'marking').conditions.find((c) => c.name === '號誌故障');

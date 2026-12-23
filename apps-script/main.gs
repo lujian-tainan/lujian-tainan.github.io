@@ -12,7 +12,7 @@
 function doPost(e) {
   var body = parseJson_(e && e.postData && e.postData.contents, null);
   if (body && body.web === true) return webAction_(body); // 網站：靠 LINE 登入的憑證確認身分，不用網址密鑰
-  if (body && body.admin_import === true) return adminImport_(body); // 管理者匯入：靠內容裡的專用密鑰，見 import.gs
+  if (body && body.admin_import === true) return adminImport_(body, e.parameter); // 管理者匯入：靠專用密鑰，見 import.gs
   var key = (e && e.parameter && e.parameter.k) || '';
   // 被擋下的原因寫進「執行項目」的記錄（不印出密鑰本身），LINE 沒回應時才查得到
   if (!key) { trace_('Webhook 被忽略：網址沒有 ?k= 密鑰'); return ok_(); }
